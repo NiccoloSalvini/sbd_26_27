@@ -1,16 +1,16 @@
 ---
 title: "Lab — clustering end to end"
-subtitle: "Lecture 13 · room 204"
+subtitle: "Lecture 13 · room 202"
 author: "Prof. Niccolò Salvini"
 institute: "HEMA · Università Cattolica del Sacro Cuore, Rome"
-date: 2026-11-13
+date: 2026-11-09
 date-format: "dddd D MMMM YYYY"
 ---
 
 ## Last time
 
 ::: {.subtitle-frame}
-Lecture 12 · Hierarchical clustering · Mon 9 Nov
+Lecture 12 · Hierarchical clustering
 :::
 
 - Agglomerative clustering merges the two closest groups, over and over — the record is the dendrogram
@@ -21,18 +21,17 @@ Lecture 12 · Hierarchical clustering · Mon 9 Nov
 
 | Time | | Min |
 |---|---|---|
-| 09:00 | Last time · Sets 10–11, the [In class]{.gold} questions | 15' |
-| 09:15 | Step 1 · load and look · **Drill 1** | 30' |
-| 09:45 | Step 2 · prepare: transform, then scale · **Drill 2**, on patients | 25' |
-| 10:10 | Step 3 · explore with a tree on a sample | 20' |
-| 10:30 | [**Break**]{.gold} | [15']{.gold} |
-| 10:45 | Step 4 · decide $k$, deploy with k-means · **Drill 3** | 35' |
-| 11:20 | Step 5 · profile and name · **Drill 4**, the deliverable | 30' |
-| 11:50 | Hand in · what Monday opens with | 10' |
+| 17:00 | Last time · questions | 10' |
+| 17:10 | Step 1 · load and look · **Drill 1** | 25' |
+| 17:35 | Step 2 · prepare: transform, then scale · **Drill 2**, on patients | 20' |
+| 17:55 | [**Break**]{.gold} | [10']{.gold} |
+| 18:05 | Step 4 · decide $k$, deploy with k-means · **Drill 3** | 25' |
+| 18:30 | Step 5 · profile and name · **Drill 4**, the deliverable | 25' |
+| 18:55 | Hand in · what the next lecture opens with | 5' |
 
 : {tbl-colwidths="[14,76,10]"}
 
-One table, one deliverable: **a segmentation a marketing director could act on Monday**. No new theory.
+One table, one deliverable: **a segmentation a marketing director could act on Monday**. No new theory. Step 3, a tree on a sample, is yours to run at home.
 
 ## The table
 
@@ -149,6 +148,10 @@ In pairs · 10 minutes · an invented registry extract: 5 000 adult patients, on
 ## [Section 3]{.section-kicker} Explore {.section-slide background-color="#002f57"}
 
 ## Step 3 — a tree on a sample
+
+::: {.subtitle-frame}
+At home · not in today's two hours, run it before the next lecture
+:::
 
 Six thousand rows is $18$ million pairwise distances — fine. Sixty thousand would not be. The habit: **explore the structure on a sample, deploy on everything**.
 
@@ -270,13 +273,13 @@ In pairs · 10 minutes · your `profile` at seed 26: five of the six medians, an
 
 ## Hand in — optional, ungraded
 
-Bring it to Monday's lecture, or just keep it:
+Bring it to the next lecture, or just keep it:
 
 - your `profile` table
 - your $k$, and the two sentences that justify it
 - the four names
 
-We open Monday's lecture with three of yours on the screen.
+We open the next lecture with three of yours on the screen, with the [In class]{.gold} questions of Sets 10 and 11.
 
 ## Reading
 
