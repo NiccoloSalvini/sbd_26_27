@@ -1,34 +1,97 @@
 ---
 title: "Principal components"
-subtitle: "Lecture 14 · room 202"
+subtitle: "Lecture 14 · room 204"
 author: "Prof. Niccolò Salvini"
 institute: "HEMA · Università Cattolica del Sacro Cuore, Rome"
-date: 2026-11-16
+date: 2026-11-13
 date-format: "dddd D MMMM YYYY"
 ---
 
 ## Last time
 
 ::: {.subtitle-frame}
-Lecture 13 · Lab: clustering end to end · Fri 13 Nov
+Lecture 13 · Lab: clustering end to end · Mon 9 Nov
 :::
 
 - Read the table before touching it; write down what you expect
-- Transform, then scale; a tree on a sample to see the structure, k-means on everything to deploy
+- Transform, then scale; k-means on everything to deploy, a tree on a sample at home
 - Profile in the units people understand — **finished means someone else can act on it**
 
 ## Today
 
 | Time | | Min |
 |---|---|---|
-| 17:00 | Last time · questions | 10' |
-| 17:10 | The idea: a component is a direction, by hand | 35' |
-| 17:45 | Scale, again · **Drill 1** | 15' |
-| 18:00 | [**Break**]{.gold} | [10']{.gold} |
-| 18:10 | How many components, and what they mean · **Drill 2** | 40' |
-| 18:50 | Compression as a model · Set 12 | 10' |
+| 09:00 | Last time · three of your segmentations on the screen | 20' |
+| 09:20 | Sets 10 and 11 · the [In class]{.gold} questions | 20' |
+| 09:40 | The idea: a component is a direction, by hand | 35' |
+| 10:15 | Scale, again · **Drill 1** | 20' |
+| 10:35 | [**Break**]{.gold} | [15']{.gold} |
+| 10:50 | How many components, and what they mean · **Drill 2** | 45' |
+| 11:35 | Compression as a model | 10' |
+| 11:45 | Before the lab · Set 12 · your questions | 15' |
 
 : {tbl-colwidths="[14,76,10]"}
+
+## Your segmentations
+
+::: {.subtitle-frame}
+Three of yours on the screen · Monday's lab · `customers.csv`
+:::
+
+For each one, three questions to the room:
+
+1. Is the `profile` table in units a manager reads (euros, days, purchases) or in z-scores?
+2. Do the two sentences defend $k$ with evidence (the silhouette, the same groups with another seed) or with the elbow alone?
+3. Does each name lead to a **different action**? Two segments with the same action are one segment.
+
+[Monday's answer was *online regulars*, *store loyalists*, *lapsed high-value*, *new and undecided*. Yours can differ and still be right, if the profile backs it.]{.muted}
+
+## Set 10, question 4 · Name the segments
+
+::: {.subtitle-frame}
+[In class]{.gold} · $k = 4$ on the scaled columns of `customers.csv`
+:::
+
+A name a marketing team could use, and one action per segment.
+
+- A good name says **who they are**: *lapsed high-value*, not *cluster 3*, not *medium spenders*
+- Each action is one no other segment gets: win-back, onboarding, protect without discounts
+- Two clusters that resist being told apart, said out loud: **a finding, not a failure**
+
+::: {.callout-tip title="A sentence that defends it"}
+"Segment 3 are lapsed high-value customers: they spent the most and have been silent the longest, so they get a personal win-back now, not the discount email everyone else gets."
+:::
+
+## Set 10, question 5 · The uncomfortable question
+
+::: {.subtitle-frame}
+[In class]{.gold} · a colleague's seven "meaningful" segments
+:::
+
+- k-means draws its boundaries where the means differ, so **different means prove nothing**: they are what the algorithm was asked for. On pure noise it returns seven groups too
+- The within-cluster sum of squares falls every time $k$ grows. A smaller number is not a better segmentation
+- A **real** segment comes back with another seed and on another half of the data, and behaves differently on something it was not built from: next year's spending, who leaves
+
+::: {.callout-tip title="Three sentences"}
+"Seven clusters always look meaningful, because k-means puts the boundaries exactly where the means differ. A real segment comes back with another seed and on half the data. And it behaves differently on something the clustering never saw, like next year's spending."
+:::
+
+## Set 11, question 4 · When the tree is the deliverable
+
+::: {.subtitle-frame}
+[In class]{.gold} · nested groups or a flat partition
+:::
+
+| | The question | Why |
+|---|---|---|
+| **Nesting** | A region groups its hospitals into networks, each network into hub and spokes | funds go to networks, specialists to hubs: two decisions, two levels of one tree |
+| **Flat** | Which of four care pathways each discharged patient follows | one label per patient; nobody acts on how the pathways merge |
+
+: {tbl-colwidths="[14,43,43]"}
+
+::: {.callout-tip title="A sentence that defends it"}
+"The nesting is the answer when a decision is taken at each level of it; when each patient only needs one label, the flat partition is all anybody will use."
+:::
 
 ## Objectives
 
@@ -266,18 +329,18 @@ Hold this thought for week 5. A neural network that learns to compress its input
 
 - `prcomp` on `USArrests`, with and without `scale. = TRUE`. Compare the first loading vector. Which state moved most?
 - Rerun Drill 2: `prcomp` on the six columns of `survival::lung` after `na.omit()`. Do you get 42.6% for PC1? Are your signs the slide's?
-- On `customers.csv` from Friday: PCA on the six behavioural columns. How many components for 80%? Name PC1 and PC2 from the loadings.
+- On `customers.csv` from Monday's lab: PCA on the six behavioural columns. How many components for 80%? Name PC1 and PC2 from the loadings.
 - Then: `kmeans` on the first two scores instead of all six columns. Same segments?
 
 ## Practice: Set 12
 
 ::: {.subtitle-frame}
-[Principal components](../homework/12-pca.html) · about 40 minutes · before Tue 17 Nov
+[Principal components](../homework/12-pca.html) · about 40 minutes · before lecture 15
 :::
 
 1. **Do it** in your own script, with the seed the set gives you.
 2. **Check your numbers on Blackboard**: test *Set 12*. Feedback the moment you submit — as many attempts as you like.
-3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them on Tue 17 Nov, at the start of lecture 15.
+3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them at the start of lecture 15.
 
 [Not graded. The test is a mirror, not an exam.]{.muted}
 

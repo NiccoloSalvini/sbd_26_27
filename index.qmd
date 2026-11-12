@@ -60,8 +60,8 @@ Nothing is graded.
 | 10 | Mon 2 Nov | 17:00–19:00 · 202 | Module 2 opening · software setup check · the unsupervised learning problem | [slides](lectures/10-opening.html) · [setup](setup.qmd) |
 | 11 | Tue 3 Nov | 09:00–12:00 · 204 | k-means clustering · customer segmentation | [slides](lectures/11-kmeans.html) · [practice](homework/10-kmeans.html) |
 | 12 | Mon 9 Nov | 17:00–19:00 · 202 | Hierarchical clustering · hospital and patient grouping | [slides](lectures/12-hierarchical.html) · [practice](homework/11-hierarchical.html) |
-| 13 | Fri 13 Nov | 09:00–12:00 · 204 | Lab — clustering end to end in R | [slides](lectures/13-lab-clustering.html) · [data](materials/customers.csv) |
-| 14 | Mon 16 Nov | 17:00–19:00 · 202 | Principal components · latent drivers of customer behaviour | [slides](lectures/14-pca.html) · [practice](homework/12-pca.html) |
+| 13 | Mon 9 Nov | 17:00–19:00 · 202 | Lab — clustering end to end in R | [slides](lectures/13-lab-clustering.html) · [data](materials/customers.csv) |
+| 14 | Fri 13 Nov | 09:00–12:00 · 204 | Principal components ·latent drivers of customer behaviour | [slides](lectures/14-pca.html) · [practice](homework/12-pca.html) |
 | 15 | Tue 17 Nov | 10:00–13:00 · 204 | Correspondence analysis · dimensions of brand perception · lab | [slides](lectures/15-correspondence.html) · [data](materials/brands.csv) · [practice](homework/13-correspondence.html) |
 | 16 | Mon 23 Nov | 17:00–19:00 · 202 | Decision trees | [slides](lectures/16-trees.html) · [practice](homework/14-trees.html) |
 | 17 | Fri 27 Nov | 10:00–13:00 · 204 | Random forests and gradient boosting · lab | [slides](lectures/17-forests-boosting.html) · [data](materials/churn.csv) · [practice](homework/15-forests-boosting.html) |

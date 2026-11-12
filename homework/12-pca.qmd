@@ -1,6 +1,6 @@
 ---
 title: "Set 12 — principal components"
-subtitle: "After lecture 14 · 16 November · about 40 minutes"
+subtitle: "After lecture 14 · 13 November · about 40 minutes"
 ---
 
 Data: [`customers.csv`](../materials/customers.csv), the six numeric columns.
