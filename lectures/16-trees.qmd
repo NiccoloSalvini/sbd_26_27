@@ -291,7 +291,7 @@ $$
 \text{RSS}(T) \;+\; \alpha \,|T|
 $$
 
-where $|T|$ is the number of leaves. Larger $\alpha$: smaller tree. Choose $\alpha$ by **cross-validation** — the same logic as choosing $\lambda$ in LASSO, and for the same reason.
+where $|T|$ is the number of leaves. Larger $\alpha$: smaller tree. Choose $\alpha$ by **cross-validation**, as in the loop of the Module 1 lab: try each value, keep the one that predicts new data best.
 
 ::: {.callout-important title="Attention"}
 `rpart` does this for you, and prints the cross-validation table as `cptable`. Read it. Pick the `cp` at the minimum `xerror` — or the simplest tree within one standard error of it. The default tree it draws is *not* the pruned one.
