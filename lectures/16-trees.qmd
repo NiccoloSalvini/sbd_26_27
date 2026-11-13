@@ -21,7 +21,7 @@ Lecture 13 · Lab: clustering end to end · Mon 9 Nov
 
 | Time | | Min |
 |---|---|---|
-| 10:00 | Last time · three of your segmentations on the screen | 20' |
+| 10:00 | Last time · what a tree is, where it comes from | 20' |
 | 10:20 | Growing a tree: one split, by hand · **Drill 1** | 50' |
 | 11:10 | [**Break**]{.gold} | [15']{.gold} |
 | 11:25 | Too far, and back: pruning · **Drill 2** | 40' |
@@ -30,19 +30,57 @@ Lecture 13 · Lab: clustering end to end · Mon 9 Nov
 
 : {tbl-colwidths="[14,76,10]"}
 
-## Your segmentations
+## What a tree looks like {.nostretch}
 
 ::: {.subtitle-frame}
-Three of yours on the screen · Monday's lab · `customers.csv`
+Three questions that sort heart-attack patients by risk · read it from the top
 :::
 
-For each one, three questions to the room:
+![](media/tree-anatomy.png){width=72%}
 
-1. Is the `profile` table in units a manager reads (euros, days, purchases) or in z-scores?
-2. Do the two sentences defend $k$ with evidence (the silhouette, the same groups with another seed) or with the elbow alone?
-3. Does each name lead to a **different action**? Two segments with the same action are one segment.
+Start at the root, answer, follow the branch: **every patient ends in exactly one leaf**.
 
-[Monday's answer was *online regulars*, *store loyalists*, *lapsed high-value*, *new and undecided*. Yours can differ and still be right, if the profile backs it.]{.muted}
+## A tree is not a dendrogram
+
+::: {.subtitle-frame}
+Both hang upside down with the leaves at the bottom. That is where the likeness ends
+:::
+
+| | Decision tree · today | Dendrogram · lecture 12 |
+|---|---|---|
+| **Learning** | supervised: there is a $y$ to predict | unsupervised: no $y$ |
+| **You read it** | top down: question, answer, next | bottom up: points merge |
+| **A node is** | a question on one variable | two groups that merge |
+| **A leaf is** | a group and one prediction | one observation |
+| **Height says** | how many questions down | the distance at the merge |
+| **You decide** | where to stop: pruning, today | where to cut |
+
+: {tbl-colwidths="[18,41,41]"}
+
+## Where trees come from
+
+::: {.subtitle-frame}
+Sixty years, three communities, one idea: ask one question at a time
+:::
+
+| When | Who | What for |
+|---|---|---|
+| 1963 | Morgan and Sonquist · survey researchers | **AID**: the groups in a survey that differ most |
+| 1984 | Breiman, Friedman, Olshen, Stone · statisticians | **CART**, today's method · in R, `rpart`, written at the Mayo Clinic |
+| 1986 | Quinlan · computer scientist | **ID3**, then C4.5 (1993): the same idea in machine learning |
+| Today | anyone with a table of data | the building block of forests and boosting, lecture 17 |
+
+: {tbl-colwidths="[10,38,52]"}
+
+## The tree you just read was the first in the book
+
+::: {.subtitle-frame}
+Breiman et al., 1984 · heart-attack patients, UCSD Medical Center · 19 measurements in the first 24 hours
+:::
+
+- The question: which patients are at high risk of not surviving 30 days?
+- Nineteen measurements in, **three questions out**: a doctor can ask them at the bedside, and check each one
+- Today: emergency-department decision rules, credit decisions, churn and fraud screening. Anywhere the decision has to be explained to the person it falls on
 
 ## Objectives
 
