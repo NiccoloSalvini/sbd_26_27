@@ -62,6 +62,7 @@ Nothing is graded.
 | 12 | Mon 9 Nov | 17:00–19:00 · 202 | Hierarchical clustering · hospital and patient grouping | [slides](lectures/12-hierarchical.html) · [practice](homework/11-hierarchical.html) |
 | 13 | Mon 9 Nov | 17:00–19:00 · 202 | Lab — clustering end to end in R | [slides](lectures/13-lab-clustering.html) · [data](materials/customers.csv) |
 | 16 | Fri 13 Nov | 10:00–13:00 · 204 | Decision trees | [slides](lectures/16-trees.html) · [practice](homework/14-trees.html) |
+| 16b | Mon 16 Nov | 17:00–19:00 · 202 | Regression trees · length of stay, birth weight, ozone alerts | [slides](lectures/16b-regression-trees.html) |
 | 17 | Fri 27 Nov | 10:00–13:00 · 204 | Random forests and gradient boosting · lab | [slides](lectures/17-forests-boosting.html) · [data](materials/churn.csv) · [practice](homework/15-forests-boosting.html) |
 | 18 | Mon 30 Nov | 17:00–19:00 · 202 | Neural networks | [slides](lectures/18-neural-networks.html) · [practice](homework/16-neural-networks.html) |
 | 19 | Fri 4 Dec | 10:00–13:00 · 204 | Lab — neural networks, and when not to reach for them | [slides](lectures/19-lab-neural-networks.html) |

@@ -1,0 +1,276 @@
+---
+title: "Regression trees"
+subtitle: "Lecture 16b · room 202"
+author: "Prof. Niccolò Salvini"
+institute: "HEMA · Università Cattolica del Sacro Cuore, Rome"
+date: 2026-11-16
+date-format: "dddd D MMMM YYYY"
+---
+
+## Last time
+
+::: {.subtitle-frame}
+Lecture 16 · Decision trees · Fri 13 Nov
+:::
+
+- A tree asks one yes/no question at a time, always the one that leaves the two groups purest
+- Grown to the end it memorises the data; pruned by cross-validation, the 1-SE tree is the one to print
+- **The tree is the explanation**: read it to the clinic, leaf by leaf
+
+## Today
+
+| Time | | Min |
+|---|---|---|
+| 17:00 | Last time · questions | 5' |
+| 17:05 | A leaf predicts a number: one split, by hand | 20' |
+| 17:25 | A tree for the obstetric unit · In R · **Drill 1** | 25' |
+| 17:50 | [**Break**]{.gold} | [10']{.gold} |
+| 18:00 | Tree or line? The cross-validated error · **Drill 2** | 25' |
+| 18:25 | Steps, not lines: interactions and the edge of the data · **Drill 3** | 30' |
+| 18:55 | Before the lab | 5' |
+
+: {tbl-colwidths="[14,76,10]"}
+
+## Objectives
+
+- Grow a regression tree by hand: the split that lowers the residual sum of squares most
+- Prune it and read it the way an obstetric unit would, leaf by leaf
+- Compare it honestly with a linear regression, on cross-validated error
+- See what steps can do that a line cannot, and what they cannot do at all
+
+## Why a manager cares
+
+::: {.subtitle-frame}
+The answer is a number, and the decision is about groups
+:::
+
+| | A number to predict | The decision | What the tree gives |
+|---|---|---|---|
+| **Hospital** | length of stay | beds per ward next week | patient groups and their average stay |
+| **Obstetric unit** | birth weight | who goes to the high-risk clinic | the mothers whose babies weigh least |
+| **Retailer** | basket value | who gets the premium offer | spending groups and their rules |
+
+: {tbl-colwidths="[18,22,30,30]"}
+
+A regression gives one formula for everybody; a tree gives **a few groups and their averages**, and a rule a nurse applies at the desk.
+
+## [Section 1]{.section-kicker} A leaf predicts a number {.section-slide background-color="#002f57"}
+
+## Same tree, a number in each leaf
+
+On Friday each leaf predicted a class. Now $y$ is a number, and two things change:
+
+- A leaf predicts **the mean of $y$** for the training cases that reach it
+- A split is scored by the **residual sum of squares** of its two sides, summed over the leaves:
+
+$$
+\text{RSS} \;=\; \sum_{\text{leaves } m} \; \sum_{i \in m} \left(y_i - \bar y_m\right)^2
+$$
+
+The algorithm is Friday's: try every variable and every cut point, keep the split with the lowest RSS, then repeat inside each side.
+
+::: {.callout-note}
+The prediction is a **staircase**: flat inside a leaf, a jump at every split. Hold that picture until Section 4.
+:::
+
+## By hand: one split
+
+::: {.subtitle-frame}
+Eight patients, age and length of stay (days)
+:::
+
+Ages 48, 55, 61, 67, 72, 78, 84, 90; stays 3, 4, 3, 5, 8, 9, 7, 12. Mean 6.375, **RSS 71.9**.
+
+| Candidate | Left: mean · RSS | Right: mean · RSS | RSS after |
+|---|---|---|---|
+| `age < 64` | 3.33 · 0.67 | 8.20 · 26.80 | 27.47 |
+| `age < 69.5` | 3.75 · 2.75 | 9.00 · 14.00 | **16.75** |
+| `age < 75` | 4.60 · 17.20 | 9.33 · 12.67 | 29.87 |
+
+: {tbl-colwidths="[22,28,28,22]"}
+
+**`age < 69.5` wins**: one question removes 77% of the RSS, 71.9 down to 16.75. Every patient under 69.5 is predicted 3.75 days, every patient over it 9.
+
+[All seven cut points were tried; these are the best three. Run it in R and nothing happens: `rpart` will not split fewer than 20 cases (`minsplit = 20`) unless you tell it `minsplit = 2`.]{.muted}
+
+## By hand, drawn {.nostretch}
+
+![](media/regtree-byhand.png){width=70%}
+
+The dotted lines are the residuals the RSS squares and adds: 2.75 left, 14 right, 9 of it the 90-year-old's 12 days.
+
+## [Section 2]{.section-kicker} A tree for the obstetric unit {.section-slide background-color="#002f57"}
+
+## In R
+
+```{.r code-line-numbers="1-4|6-8|10|12-14|16"}
+library(MASS); library(rpart)
+d <- birthwt                                       # 189 births, Springfield (USA), 1986
+d$weight <- round(d$lwt * 0.4536, 1)               # mother's weight: pounds to kg
+d$ui <- factor(d$ui, labels = c("no", "yes"))      # uterine irritability; race, smoke, ht the same way
+
+set.seed(16)
+fit <- rpart(bwt ~ age + weight + race + smoke + ptl + ht + ui + ftv,
+             data = d, method = "anova")           # "anova": y is a number, in grams
+
+printcp(fit)                                       # the same table as Friday's
+
+cpt <- fit$cptable; i <- which.min(cpt[, "xerror"])
+ok  <- cpt[, "xerror"] < cpt[i, "xerror"] + cpt[i, "xstd"]   # within one standard error
+pruned <- prune(fit, cp = cpt[which(ok)[1], "CP"])           # the smallest such tree
+
+print(pruned)
+```
+
+## The table, read for a number
+
+| `nsplit` | 0 | 1 | 2 | 4 | 5 | 6 | 7 | 9 |
+|---|---|---|---|---|---|---|---|---|
+| `rel error` | 1.00 | 0.92 | 0.83 | 0.75 | 0.72 | 0.71 | 0.69 | 0.67 |
+| `xerror` | 1.01 | 1.04 | 0.87 | 0.86 | **0.82** | 0.87 | 0.88 | 0.91 |
+| `xstd` | 0.102 | 0.106 | 0.090 | 0.085 | 0.082 | 0.087 | 0.087 | 0.092 |
+
+- `rel error` is now the RSS over the root's RSS, so **1 − `rel error` is the R²** on the training data
+- Minimum `xerror` 0.82 at 5 splits; plus its `xstd`, 0.90. The smallest tree under 0.90 has **2 splits, three leaves**
+- Its R² is 1 − 0.83 = **0.17**. Birth weight is mostly what these eight columns do not measure
+
+## [Drill 1]{.drill-kicker} Who goes to the high-risk clinic?
+
+::: {.subtitle-frame}
+In pairs · 10 minutes · the three-leaf tree, as `print(pruned)` gives it · 59 of the 189 babies weighed under 2 500 g
+:::
+
+| Leaf | Path | Mothers | Mean birth weight | Babies under 2 500 g |
+|---|---|---|---|---|
+| A | `weight < 49.65` kg | 42 | 2 549 g | 21 · 50% |
+| B | `weight ≥ 49.65` · uterine irritability | 17 | 2 405 g | 10 · 59% |
+| C | `weight ≥ 49.65` · no irritability | 130 | 3 143 g | 28 · 22% |
+
+: {tbl-colwidths="[8,40,12,18,22]"}
+
+1. Read leaf B aloud: one sentence a midwife understands, with its numbers
+2. The clinic takes every mother whose *predicted* weight is under 2 500 g. Who goes?
+3. The clinic has 60 places. Which leaves do you send? One sentence for the head of obstetrics.
+
+## [Drill 1 · answer]{.drill-kicker} The mean says one leaf; the babies say two
+
+- **B**: "Mothers of 49.65 kg or more with uterine irritability: their 17 babies averaged 2 405 g, and 10 of them were under 2 500."
+- **By the prediction, only B goes**: 2 405 g is under the line, A's 2 549 g is 49 g over it
+- **But half of A's babies weighed under 2 500 g**, 21 of 42. Send A and B: **59 mothers, 31 of the 59 underweight babies**. Leaf C keeps the other 28, spread over 130 mothers
+
+::: {.callout-tip title="A sentence that defends it"}
+"Leaves A and B, 59 mothers for 60 places: the tree's prediction sends only B, but A's average sits 49 g above the line while half its babies are below it, and together they hold 31 of the 59 underweight babies."
+:::
+
+## [Section 3]{.section-kicker} Tree or line? {.section-slide background-color="#002f57"}
+
+## The honest comparison
+
+A tree is easy to read. That is not the same as predicting well. Compare it with what you already have, **on cases neither model has seen**:
+
+- Cross-validation, as in Module 1: ten folds, each fold fitted on nine tenths and tested on the tenth
+- Inside each fold the tree is grown and pruned again: its size is part of the model
+- Report the **root mean squared error**, in grams: how far a prediction typically lands from the baby
+
+```{.r}
+rmse <- sqrt(mean((d$bwt[test] - predict(model, d[test, ]))^2))
+```
+
+The baseline to beat is the dullest model there is: **everyone gets the average**, 2 945 g.
+
+## [Drill 2]{.drill-kicker} Tree or line for the obstetric unit?
+
+::: {.subtitle-frame}
+In pairs · 10 minutes · `birthwt`, 10-fold cross-validation, the same folds for every model
+:::
+
+| Model | Cross-validated RMSE |
+|---|---|
+| Everyone gets the average (2 945 g) | 733 g |
+| Three-leaf tree (1-SE, pruned in each fold) | 713 g |
+| Tree pruned at the minimum `xerror` | 687 g |
+| Linear regression, all eight columns | **674 g** |
+
+: {tbl-colwidths="[70,30]"}
+
+1. Which model predicts best, and by how many grams does it beat the average?
+2. The tree is easier to read. Is that worth 39 g?
+3. *What can we act on?*, asks the head of obstetrics. Which of the two models can answer?
+
+## [Drill 2 · answer]{.drill-kicker} Here the line wins
+
+- **Best: the line**, 674 g, 59 g better than the average. The three-leaf tree beats the average by only 20 g
+- **39 g is a lot when the whole gain is 59**: the tree keeps a third of what the line achieves. It is a triage rule, not a model of birth weight
+- **Smoking is not in the three-leaf tree.** The line puts a number on every column: smokers' babies 352 g lighter, other things equal, and smoking is something the unit can act on
+
+::: {.callout-tip title="A sentence that defends it"}
+"The line: it predicts best, 674 g against 713, and it puts a number on smoking, 352 g lighter babies with everything else held equal, which the three-leaf tree never mentions; the tree is for deciding who goes to the clinic, not for predicting a weight."
+:::
+
+[Folds: `set.seed(1)`; each fold's tree: `set.seed(16)`. On Section 4's ozone data the line wins too, 22.8 ppb against 23.2.]{.muted}
+
+## [Section 4]{.section-kicker} Steps, not lines {.section-slide background-color="#002f57"}
+
+## What a staircase can and cannot do {.nostretch}
+
+![](media/regtree-ozone.png){width=70%}
+
+New York, summer 1973, 116 days. The tree (navy, three splits) climbs in steps; the line (gold) climbs straight and, **under 15.8 °C, predicts negative ozone**.
+
+## Steps buy you two things, and cost you one
+
+- **Thresholds**: the tree says ozone stays around 19 ppb up to 25 °C, then jumps. A line spreads that jump over the whole range
+- **Interactions, found for free**: a split on wind can appear on one side of the temperature split and not on the other. A line gives every day the same effect of wind unless you write the interaction yourself
+- **No extrapolation**: past the hottest day in the data the tree repeats its last leaf, 90 ppb, forever. The line keeps climbing, 119 ppb at 43 °C, whether or not ozone does
+
+::: {.callout-important title="Attention"}
+Neither model knows anything about a day hotter than any it has seen. The tree hides it by going flat, the line by going straight. Before you quote a prediction, check that the case is **inside the range of the data**.
+:::
+
+## [Drill 3]{.drill-kicker} The heatwave alert
+
+::: {.subtitle-frame}
+In pairs · 10 minutes · `rpart(Ozone ~ temp + wind)`, 3 splits · 25 of 116 days above 70 ppb
+:::
+
+| Leaf | Path | Days | Mean ozone | Days above 70 ppb |
+|---|---|---|---|---|
+| A | `temp < 28.05` · `wind ≥ 11.5` km/h | 69 | 22 ppb | 0 |
+| B | `temp < 28.05` · `wind < 11.5` km/h | 10 | 56 ppb | 2 |
+| C | `28.05 ≤ temp < 30.85` | 20 | 63 ppb | 6 |
+| D | `temp ≥ 30.85` | 17 | 90 ppb | 17 |
+
+: {tbl-colwidths="[8,44,10,18,20]"}
+
+1. Wind appears only on the cooler days. What does that mean, in words?
+2. Tomorrow: 40 °C, wind 6.4 km/h. Tree: 90 ppb; `lm`: 108. Hottest day in the data: 36.1 °C. Which number do you quote?
+3. Do you alert asthma patients and their GPs? One sentence.
+
+## [Drill 3 · answer]{.drill-kicker} Alert, and quote neither number
+
+- **Wind**: on mild days still air keeps ozone high (56 ppb against 22); above 28 °C the tree splits on temperature again, not on wind. That is an **interaction**, and nobody asked the tree for it
+- **Neither number is a forecast**. 90 is the average of the 17 days between 31.1 and 36.1 °C; 108 is a straight line drawn past the hottest day on record
+- **Send the alert anyway**: every one of the 17 days above 30.85 °C was over 70 ppb, and both models agree it will be well over
+
+::: {.callout-tip title="A sentence that defends it"}
+"Send the alert: every day above 31 °C in our data was over 70 ppb, so tomorrow at 40 °C almost certainly will be too; how far over we cannot say, because we have never seen a day that hot."
+:::
+
+[The line adds 3.3 ppb per °C and takes off 1.9 ppb per km/h of wind, on every day alike.]{.muted}
+
+## A leaf is an average. Before you act on it, look at who is inside it, and at whether today's case could have been.  {.statement}
+
+## Before the lab
+
+- Run the In R block. Do you get three leaves and the split at 49.65 kg? Change `set.seed(16)` to 17: does the pruned tree change?
+- `airquality`: build `temp` and `wind` as on the slides (°C, km/h), grow `rpart(Ozone ~ temp + wind)`, prune at 1-SE. How many splits are left, and is wind still in?
+- Rebuild Drill 2 with the Module 1 cross-validation loop: ten folds, the tree against `lm`. Do you get 713 and 674?
+- `customers.csv`: a regression tree for `monetary`. Which question is at the top? Is it the variable you would have guessed?
+
+[Set 14 stays open until lecture 17: it is on classification trees, and nothing in it changes.]{.muted}
+
+## Reading
+
+- **ISLR** §8.1.1 — regression trees, the *Hitters* salaries; §8.1.4 — trees versus linear models, the picture behind Section 4
+- **Provost & Fawcett** chapter 3 — *Introduction to predictive modelling*: the tree as a set of rules, read again with numbers in the leaves
+- Reference: `?rpart` (`method = "anova"`), `?printcp`, `?prune`
