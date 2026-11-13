@@ -21,13 +21,13 @@ Lecture 13 · Lab: clustering end to end · Mon 9 Nov
 
 | Time | | Min |
 |---|---|---|
-| 09:00 | Last time · three of your segmentations on the screen | 20' |
-| 09:20 | Sets 10 and 11 · the [In class]{.gold} questions | 20' |
-| 09:40 | Growing a tree: one split, by hand · **Drill 1** | 45' |
-| 10:25 | [**Break**]{.gold} | [15']{.gold} |
-| 10:40 | Too far, and back: pruning · **Drill 2** | 35' |
-| 11:15 | Reading the tree you printed · **Drill 3** | 25' |
-| 11:40 | Before the lab · Set 14 · your questions | 20' |
+| 10:00 | Last time · three of your segmentations on the screen | 20' |
+| 10:20 | Sets 10 and 11 · the [In class]{.gold} questions | 20' |
+| 10:40 | Growing a tree: one split, by hand · **Drill 1** | 45' |
+| 11:25 | [**Break**]{.gold} | [15']{.gold} |
+| 11:40 | Too far, and back: pruning · **Drill 2** | 35' |
+| 12:15 | Reading the tree you printed · **Drill 3** | 25' |
+| 12:40 | Before the lab · Set 14 · your questions | 20' |
 
 : {tbl-colwidths="[14,76,10]"}
 
