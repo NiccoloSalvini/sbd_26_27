@@ -28,14 +28,16 @@ have a reason:
 
 Objectives → *Why a manager cares* → sections, each with intuition, method, a
 worked example by hand, In R → **a drill where a section's explanation ends** →
-an *Attention* callout for the trap → one `.statement` slide → *Before the lab* →
+an *Attention* callout for the trap → *Before the lab* →
 *Practice: Set n* → Reading (ISLR chapter, Provost & Fawcett chapter, package
-reference).
+reference). No closing one-line `.statement` slide ("A tree is a model you can
+argue with…"): Niccolò finds it adds nothing, and it was cut from every deck
+still to come on 13 Nov 2026.
 
 - A lecture file sets title, subtitle (`Lecture n · room`), author, ISO `date`, and
   content, and nothing visual: colours and fonts are the theme's job.
 - Section slides: `## [Section n]{.section-kicker} Title {.section-slide background-color="#002f57"}`.
-  One-line slide: `## Text {.statement}`.
+  The theme still has `## Text {.statement}`, but no deck closes on one.
 - Code blocks are display-only (`{.r}`), never executed at render: the site builds
   without R. Every number a slide prints is computed in R first, in a scratch
   script, and the slide says it the way R prints it.

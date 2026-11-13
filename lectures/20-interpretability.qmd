@@ -282,8 +282,6 @@ In pairs · 10 minutes · a simulated district of 20 000 adults · 1 000 care-ma
 "We will rank patients on predicted illness, not predicted cost: on cost, inner-area patients needed one more chronic condition to get a place, because distance, not health, kept their bills low."
 :::
 
-## A model you cannot explain is a decision you cannot defend. Choose how much accuracy that is worth to you.  {.statement}
-
 ## Before Friday
 
 - Run importance and PDP on last week's forest. Which top-3 variable has a *non-monotone* PDP? What does that mean for the offer?

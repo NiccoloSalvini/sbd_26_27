@@ -258,8 +258,6 @@ In pairs · 10 minutes · `rpart(Ozone ~ temp + wind)`, 3 splits · 25 of 116 da
 
 [The line adds 3.3 ppb per °C and takes off 1.9 ppb per km/h of wind, on every day alike.]{.muted}
 
-## A leaf is an average. Before you act on it, look at who is inside it, and at whether today's case could have been.  {.statement}
-
 ## Before the lab
 
 - Run the In R block. Do you get three leaves and the split at 49.65 kg? Change `set.seed(16)` to 17: does the pruned tree change?

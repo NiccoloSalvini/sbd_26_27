@@ -382,8 +382,6 @@ Ungraded, but bring it Wednesday:
 - Your validation figure, with the chosen `size` and `alpha` marked
 - One paragraph: *which model would you deploy for this company, and what would you tell the CFO about the one you did not choose?* Then one sentence: would your answer change if the rows were patients and the label a readmission?
 
-## The question is never "can a neural network do this?" It can. The question is whether anything simpler could — and it usually can.  {.statement}
-
 ## Reading
 
 - **ISLR** §10.3–10.4 — CNNs and RNNs, for the vocabulary; §10.6, *when to use deep learning*, for the argument you heard today

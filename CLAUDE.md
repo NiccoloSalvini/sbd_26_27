@@ -375,9 +375,10 @@ the schedule**, all in this format; Module 1 (Prof. Arbia) is PDFs in `slides/`.
 Start a new deck from `10-opening.qmd`. Every deck follows one shape, and a
 deck that skips a step should have a reason: Objectives → *Why a manager cares*
 → sections (intuition, method, a worked example by hand, In R), **a drill
-where a section's explanation ends** → an *Attention* callout for the trap → one
-`.statement` slide → *Before the lab* → Reading (ISLR chapter, Provost & Fawcett
-chapter, package reference). Section slides carry `[Section n]{.section-kicker}`.
+where a section's explanation ends** → an *Attention* callout for the trap →
+*Before the lab* → Reading (ISLR chapter, Provost & Fawcett chapter, package
+reference). No closing one-line `.statement` slide: Niccolò finds it adds
+nothing (13 Nov 2026). Section slides carry `[Section n]{.section-kicker}`.
 
 A **drill** is the class working, not listening, and it comes once the
 explanation it tests is finished, never forced into the middle of one: a section

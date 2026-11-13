@@ -243,8 +243,6 @@ The deliverable's second paragraph: a 30-day readmission model, built step by st
 
 Same seven steps, same table of models. Would you deploy the same model, at the same 0.5 cut? Write the second paragraph: what changes, and why.
 
-## Every tree in a forest is wrong. The forest is right because they are wrong in different ways.  {.statement}
-
 ## Practice: Set 15
 
 ::: {.subtitle-frame}

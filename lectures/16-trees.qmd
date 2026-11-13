@@ -22,12 +22,11 @@ Lecture 13 · Lab: clustering end to end · Mon 9 Nov
 | Time | | Min |
 |---|---|---|
 | 10:00 | Last time · three of your segmentations on the screen | 20' |
-| 10:20 | Sets 10 and 11 · the [In class]{.gold} questions | 20' |
-| 10:40 | Growing a tree: one split, by hand · **Drill 1** | 45' |
-| 11:25 | [**Break**]{.gold} | [15']{.gold} |
-| 11:40 | Too far, and back: pruning · **Drill 2** | 35' |
-| 12:15 | Reading the tree you printed · **Drill 3** | 25' |
-| 12:40 | Before the lab · Set 14 · your questions | 20' |
+| 10:20 | Growing a tree: one split, by hand · **Drill 1** | 50' |
+| 11:10 | [**Break**]{.gold} | [15']{.gold} |
+| 11:25 | Too far, and back: pruning · **Drill 2** | 40' |
+| 12:05 | Reading the tree you printed · **Drill 3** | 30' |
+| 12:35 | Before the lab · Set 14 · your questions | 25' |
 
 : {tbl-colwidths="[14,76,10]"}
 
@@ -44,53 +43,6 @@ For each one, three questions to the room:
 3. Does each name lead to a **different action**? Two segments with the same action are one segment.
 
 [Monday's answer was *online regulars*, *store loyalists*, *lapsed high-value*, *new and undecided*. Yours can differ and still be right, if the profile backs it.]{.muted}
-
-## Set 10, question 4 · Name the segments
-
-::: {.subtitle-frame}
-[In class]{.gold} · $k = 4$ on the scaled columns of `customers.csv`
-:::
-
-A name a marketing team could use, and one action per segment.
-
-- A good name says **who they are**: *lapsed high-value*, not *cluster 3*, not *medium spenders*
-- Each action is one no other segment gets: win-back, onboarding, protect without discounts
-- Two clusters that resist being told apart, said out loud: **a finding, not a failure**
-
-::: {.callout-tip title="A sentence that defends it"}
-"Segment 3 are lapsed high-value customers: they spent the most and have been silent the longest, so they get a personal win-back now, not the discount email everyone else gets."
-:::
-
-## Set 10, question 5 · The uncomfortable question
-
-::: {.subtitle-frame}
-[In class]{.gold} · a colleague's seven "meaningful" segments
-:::
-
-- k-means draws its boundaries where the means differ, so **different means prove nothing**: they are what the algorithm was asked for. On pure noise it returns seven groups too
-- The within-cluster sum of squares falls every time $k$ grows. A smaller number is not a better segmentation
-- A **real** segment comes back with another seed and on another half of the data, and behaves differently on something it was not built from: next year's spending, who leaves
-
-::: {.callout-tip title="Three sentences"}
-"Seven clusters always look meaningful, because k-means puts the boundaries exactly where the means differ. A real segment comes back with another seed and on half the data. And it behaves differently on something the clustering never saw, like next year's spending."
-:::
-
-## Set 11, question 4 · When the tree is the deliverable
-
-::: {.subtitle-frame}
-[In class]{.gold} · nested groups or a flat partition
-:::
-
-| | The question | Why |
-|---|---|---|
-| **Nesting** | A region groups its hospitals into networks, each network into hub and spokes | funds go to networks, specialists to hubs: two decisions, two levels of one tree |
-| **Flat** | Which of four care pathways each discharged patient follows | one label per patient; nobody acts on how the pathways merge |
-
-: {tbl-colwidths="[14,43,43]"}
-
-::: {.callout-tip title="A sentence that defends it"}
-"The nesting is the answer when a decision is taken at each level of it; when each patient only needs one label, the flat partition is all anybody will use."
-:::
 
 ## Objectives
 
@@ -407,8 +359,6 @@ In pairs · 10 minutes · Drill 2's four-leaf tree, as `print()` gives it · `pe
 | Stability | | change the data a little, get a different tree |
 
 The last two rows are one problem, and lecture 17 is one answer: **many trees**.
-
-## A tree is a model you can argue with, branch by branch. Keep that in mind in lecture 17, when you give it up.  {.statement}
 
 ## Before the lab
 

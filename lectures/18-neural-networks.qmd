@@ -345,8 +345,6 @@ In pairs · 10 minutes · `nnet` on `MASS::Pima.tr` (200 women) · errors on `Pi
 
 [Mean of ten seeds per row, `decay = 0`, `maxit = 2000`, inputs scaled with the training means. With `decay = 0.01` the best network reaches 20.6%: still behind.]{.muted}
 
-## A neural network is a regression that learned to bend. Whether it needed to is the question you must answer before you fit one.  {.statement}
-
 ## Before the lab
 
 - Run the block. Change `size` to 1 and compare its predicted probabilities with `glm(family = binomial)` on the same rows: how close are they, and why?
