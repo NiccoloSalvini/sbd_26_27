@@ -43,9 +43,7 @@ The test checks the numbers; the exam asks you to justify a choice. That is why 
 |---|---|---|---|---|
 | 10 | 3 Nov | k-means and customer segmentation | [set](homework/10-kmeans.qmd) | — |
 | 11 | 9 Nov | Hierarchical clustering | [set](homework/11-hierarchical.qmd) | — |
-| 12 | 16 Nov | Principal components | [set](homework/12-pca.qmd) | — |
-| 13 | 17 Nov | Correspondence analysis | [set](homework/13-correspondence.qmd) | — |
-| 14 | 23 Nov | Decision trees | [set](homework/14-trees.qmd) | — |
+| 14 | 13 Nov | Decision trees | [set](homework/14-trees.qmd) | — |
 | 15 | 27 Nov | Random forests and gradient boosting | [set](homework/15-forests-boosting.qmd) | — |
 | 16 | 30 Nov | Neural networks · *Python* | [set](homework/16-neural-networks.qmd) | — |
 | 17 | 9 Dec | Interpretability | [set](homework/17-interpretability.qmd) | — |

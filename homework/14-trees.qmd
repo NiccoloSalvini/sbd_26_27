@@ -1,6 +1,6 @@
 ---
 title: "Set 14 — decision trees"
-subtitle: "After lecture 16 · 23 November · about 40 minutes"
+subtitle: "After lecture 16 · 13 November · about 40 minutes"
 ---
 
 Data: [`churn.csv`](../materials/churn.csv) — 7 000 telecom customers, 28.5%

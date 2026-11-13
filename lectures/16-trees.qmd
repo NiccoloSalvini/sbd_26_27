@@ -1,41 +1,103 @@
 ---
 title: "Decision trees"
-subtitle: "Lecture 16 · room 202"
+subtitle: "Lecture 16 · room 204"
 author: "Prof. Niccolò Salvini"
 institute: "HEMA · Università Cattolica del Sacro Cuore, Rome"
-date: 2026-11-23
+date: 2026-11-13
 date-format: "dddd D MMMM YYYY"
 ---
 
 ## Last time
 
 ::: {.subtitle-frame}
-Lecture 15 · Correspondence analysis · Tue 17 Nov
+Lecture 13 · Lab: clustering end to end · Mon 9 Nov
 :::
 
-- A contingency table becomes row and column profiles; chi-square distance, then PCA on it
-- The map shows which profiles resemble each other — the distance *between* a brand and an attribute is not to be read
-- **A perception map tells you where you are, and who is standing next to you**
+- Read the table before touching it; write down what you expect
+- Transform, then scale; k-means on everything to deploy, a tree on a sample at home
+- Profile in the units people understand — **finished means someone else can act on it**
 
 ## Today
 
 | Time | | Min |
 |---|---|---|
-| 17:00 | Last time · Set 13, the [In class]{.gold} questions | 10' |
-| 17:10 | Growing a tree: one split, by hand · **Drill 1** | 45' |
-| 17:55 | [**Break**]{.gold} | [10']{.gold} |
-| 18:05 | Too far, and back: pruning · **Drill 2** | 30' |
-| 18:35 | Reading the tree you printed · **Drill 3** | 20' |
-| 18:55 | Set 14 | 5' |
+| 09:00 | Last time · three of your segmentations on the screen | 20' |
+| 09:20 | Sets 10 and 11 · the [In class]{.gold} questions | 20' |
+| 09:40 | Growing a tree: one split, by hand · **Drill 1** | 45' |
+| 10:25 | [**Break**]{.gold} | [15']{.gold} |
+| 10:40 | Too far, and back: pruning · **Drill 2** | 35' |
+| 11:15 | Reading the tree you printed · **Drill 3** | 25' |
+| 11:40 | Before the lab · Set 14 · your questions | 20' |
 
 : {tbl-colwidths="[14,76,10]"}
+
+## Your segmentations
+
+::: {.subtitle-frame}
+Three of yours on the screen · Monday's lab · `customers.csv`
+:::
+
+For each one, three questions to the room:
+
+1. Is the `profile` table in units a manager reads (euros, days, purchases) or in z-scores?
+2. Do the two sentences defend $k$ with evidence (the silhouette, the same groups with another seed) or with the elbow alone?
+3. Does each name lead to a **different action**? Two segments with the same action are one segment.
+
+[Monday's answer was *online regulars*, *store loyalists*, *lapsed high-value*, *new and undecided*. Yours can differ and still be right, if the profile backs it.]{.muted}
+
+## Set 10, question 4 · Name the segments
+
+::: {.subtitle-frame}
+[In class]{.gold} · $k = 4$ on the scaled columns of `customers.csv`
+:::
+
+A name a marketing team could use, and one action per segment.
+
+- A good name says **who they are**: *lapsed high-value*, not *cluster 3*, not *medium spenders*
+- Each action is one no other segment gets: win-back, onboarding, protect without discounts
+- Two clusters that resist being told apart, said out loud: **a finding, not a failure**
+
+::: {.callout-tip title="A sentence that defends it"}
+"Segment 3 are lapsed high-value customers: they spent the most and have been silent the longest, so they get a personal win-back now, not the discount email everyone else gets."
+:::
+
+## Set 10, question 5 · The uncomfortable question
+
+::: {.subtitle-frame}
+[In class]{.gold} · a colleague's seven "meaningful" segments
+:::
+
+- k-means draws its boundaries where the means differ, so **different means prove nothing**: they are what the algorithm was asked for. On pure noise it returns seven groups too
+- The within-cluster sum of squares falls every time $k$ grows. A smaller number is not a better segmentation
+- A **real** segment comes back with another seed and on another half of the data, and behaves differently on something it was not built from: next year's spending, who leaves
+
+::: {.callout-tip title="Three sentences"}
+"Seven clusters always look meaningful, because k-means puts the boundaries exactly where the means differ. A real segment comes back with another seed and on half the data. And it behaves differently on something the clustering never saw, like next year's spending."
+:::
+
+## Set 11, question 4 · When the tree is the deliverable
+
+::: {.subtitle-frame}
+[In class]{.gold} · nested groups or a flat partition
+:::
+
+| | The question | Why |
+|---|---|---|
+| **Nesting** | A region groups its hospitals into networks, each network into hub and spokes | funds go to networks, specialists to hubs: two decisions, two levels of one tree |
+| **Flat** | Which of four care pathways each discharged patient follows | one label per patient; nobody acts on how the pathways merge |
+
+: {tbl-colwidths="[14,43,43]"}
+
+::: {.callout-tip title="A sentence that defends it"}
+"The nesting is the answer when a decision is taken at each level of it; when each patient only needs one label, the flat partition is all anybody will use."
+:::
 
 ## Objectives
 
 - Grow a tree by hand: one split, one impurity calculation, one decision
 - Understand why trees overfit on purpose, and how pruning fixes it
 - Read a fitted tree the way a manager, or a clinician, can — because that is the point of them
-- Set up Friday: why one tree is weak and a hundred are strong
+- Set up lecture 17: why one tree is weak and a hundred are strong
 
 ## Why a manager cares
 
@@ -341,29 +403,29 @@ In pairs · 10 minutes · Drill 2's four-leaf tree, as `print()` gives it · `pe
 | Interpretability | unmatched — the model is the explanation | |
 | Interactions | found automatically | |
 | Scale, transformations | irrelevant — splits are ordinal | |
-| Accuracy | | usually beaten by everything on Friday |
+| Accuracy | | usually beaten by everything in lecture 17 |
 | Stability | | change the data a little, get a different tree |
 
-The last two rows are one problem, and Friday's lecture is one answer: **many trees**.
+The last two rows are one problem, and lecture 17 is one answer: **many trees**.
 
-## A tree is a model you can argue with, branch by branch. Keep that in mind on Friday, when you give it up.  {.statement}
+## A tree is a model you can argue with, branch by branch. Keep that in mind in lecture 17, when you give it up.  {.statement}
 
 ## Before the lab
 
 - Run today's block. Prune at the 1-SE `cp` instead of the minimum. How many leaves do you lose? Does test error move?
 - Do you get Drill 2's table? `set.seed(16)`, then `rpart(type ~ ., data = MASS::Pima.tr, method = "class")` and `printcp()`
-- Fit a tree on `customers.csv` with the k-means segment you built in the lab on Fri 13 Nov as the target. Which variable is at the top? Is that the variable *you* would have named the segments by?
+- Fit a tree on `customers.csv` with the k-means segment you built in the lab on Mon 9 Nov as the target. Which variable is at the top? Is that the variable *you* would have named the segments by?
 - Bootstrap: `d[sample(nrow(d), replace = TRUE), ]` three times, three trees. Compare the top splits.
 
 ## Practice: Set 14
 
 ::: {.subtitle-frame}
-[Decision trees](../homework/14-trees.html) · about 40 minutes · before Fri 27 Nov
+[Decision trees](../homework/14-trees.html) · about 40 minutes · before lecture 17
 :::
 
 1. **Do it** in your own script, with the seed the set gives you.
 2. **Check your numbers on Blackboard**: test *Set 14*. Feedback the moment you submit — as many attempts as you like.
-3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them on Fri 27 Nov, at the start of lecture 17.
+3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them at the start of lecture 17.
 
 [Not graded. The test is a mirror, not an exam.]{.muted}
 
