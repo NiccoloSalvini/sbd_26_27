@@ -3,14 +3,14 @@ title: "Neural networks"
 subtitle: "Lecture 18 · room 202"
 author: "Prof. Niccolò Salvini"
 institute: "HEMA · Università Cattolica del Sacro Cuore, Rome"
-date: 2026-11-30
+date: 2026-11-23
 date-format: "dddd D MMMM YYYY"
 ---
 
 ## Last time
 
 ::: {.subtitle-frame}
-Lecture 17 · Random forests and boosting · Fri 27 Nov
+Lecture 17 · Random forests and boosting · Tue 17 Nov
 :::
 
 - Bagging averages away a tree's variance; a random forest decorrelates the trees with `mtry`
@@ -349,17 +349,16 @@ In pairs · 10 minutes · `nnet` on `MASS::Pima.tr` (200 women) · errors on `Pi
 
 - Run the block. Change `size` to 1 and compare its predicted probabilities with `glm(family = binomial)` on the same rows: how close are they, and why?
 - Rerun one row of Drill 2 on `Pima.tr` with your own seed, then the same row with `decay = 0.01`. Does the test error move?
-- Reread lecture 14, last section: *autoencoders*. Friday we make the connection.
 
 ## Practice: Set 16
 
 ::: {.subtitle-frame}
-[Neural networks, in Python](../homework/16-neural-networks.html) · about 40 minutes · before Fri 4 Dec
+[Neural networks, in Python](../homework/16-neural-networks.html) · about 40 minutes · before Fri 27 Nov
 :::
 
 1. **Do it** in your own script, with the seed the set gives you.
 2. **Check your numbers on Blackboard**: test *Set 16*. Feedback the moment you submit — as many attempts as you like.
-3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them at the lab on Fri 4 Dec.
+3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them at the lab on Fri 27 Nov.
 
 [Not graded. The test is a mirror, not an exam.]{.muted}
 

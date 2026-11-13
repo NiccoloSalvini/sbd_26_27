@@ -3,14 +3,14 @@ title: "Interpretability"
 subtitle: "Lecture 20 · room 202"
 author: "Prof. Niccolò Salvini"
 institute: "HEMA · Università Cattolica del Sacro Cuore, Rome"
-date: 2026-12-09
+date: 2026-11-30
 date-format: "dddd D MMMM YYYY"
 ---
 
 ## Last time
 
 ::: {.subtitle-frame}
-Lecture 19 · Lab: neural networks · Fri 4 Dec
+Lecture 19 · Lab: neural networks · Fri 27 Nov
 :::
 
 - Three sets, not two: tune on validation, report on test, touched once
@@ -291,12 +291,12 @@ In pairs · 10 minutes · a simulated district of 20 000 adults · 1 000 care-ma
 ## Practice: Set 17
 
 ::: {.subtitle-frame}
-[Interpretability](../homework/17-interpretability.html) · about 40 minutes · before Fri 11 Dec
+[Interpretability](../homework/17-interpretability.html) · about 40 minutes · before Fri 4 Dec
 :::
 
 1. **Do it** in your own script, with the seed the set gives you.
 2. **Check your numbers on Blackboard**: test *Set 17*. Feedback the moment you submit — as many attempts as you like.
-3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them on Fri 11 Dec, at the start of lecture 21.
+3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them on Fri 4 Dec, at the start of lecture 21.
 
 [Not graded. The test is a mirror, not an exam.]{.muted}
 

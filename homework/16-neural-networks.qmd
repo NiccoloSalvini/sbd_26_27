@@ -1,6 +1,6 @@
 ---
 title: "Set 16 — neural networks"
-subtitle: "After lecture 18 · 30 November · about 45 minutes · Python"
+subtitle: "After lecture 18 · 23 November · about 45 minutes · Python"
 ---
 
 Data: [`churn.csv`](../materials/churn.csv). This set is in **Python**, like the
@@ -47,7 +47,7 @@ the mechanism: what does an unscaled column do to the gradient of the weights
 attached to it?
 
 ## 5 · The recommendation [In class]{.badge-class}
-[We discuss this one in lecture 19, on 4 Dec — bring your answer.]{.muted}
+[We discuss this one in lecture 19, on 27 Nov — bring your answer.]{.muted}
 
 You now have a network, and from Set 15 a forest and a boosting model, all
 scored on the same test rows.

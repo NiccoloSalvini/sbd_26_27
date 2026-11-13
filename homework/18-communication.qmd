@@ -1,6 +1,6 @@
 ---
 title: "Set 18 — dashboards, uncertainty, and the story"
-subtitle: "After lecture 21 · 11 December · about 40 minutes"
+subtitle: "After lecture 21 · 4 December · about 40 minutes"
 ---
 
 No dataset. Bring your churn results from Sets 14 to 17.

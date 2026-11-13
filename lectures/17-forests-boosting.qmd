@@ -3,17 +3,17 @@ title: "Random forests and gradient boosting"
 subtitle: "Lecture 17 · room 204"
 author: "Prof. Niccolò Salvini"
 institute: "HEMA · Università Cattolica del Sacro Cuore, Rome"
-date: 2026-11-27
+date: 2026-11-17
 date-format: "dddd D MMMM YYYY"
 ---
 
 ## Last time
 
 ::: {.subtitle-frame}
-Lecture 16 · Decision trees · Mon 23 Nov
+Lectures 16 and 16b · Decision and regression trees · Fri 13 and Mon 16 Nov
 :::
 
-- A tree asks one question at a time, choosing the split that most reduces impurity (Gini)
+- A tree asks one question at a time, choosing the split that leaves the groups purest: Gini for a class, RSS for a number
 - Grown to the end it memorises the training set; pruning with `cp` and cross-validation brings it back
 - **A tree is a model you can argue with** — and a small change in the data grows a different one
 
@@ -21,12 +21,12 @@ Lecture 16 · Decision trees · Mon 23 Nov
 
 | Time | | Min |
 |---|---|---|
-| 10:00 | Last time · Set 14, the [In class]{.gold} questions | 15' |
-| 10:15 | Many trees: bagging and random forests · **Drill 1** | 50' |
-| 11:05 | Boosting: learn from the mistakes, slowly · **Drill 2** | 35' |
-| 11:40 | [**Break**]{.gold} | [15']{.gold} |
-| 11:55 | Lab: churn, end to end · then the same pipeline in a hospital | 60' |
-| 12:55 | Set 15 | 5' |
+| 16:00 | Last time · Set 14, the [In class]{.gold} questions | 15' |
+| 16:15 | Many trees: bagging and random forests · **Drill 1** | 50' |
+| 17:05 | Boosting: learn from the mistakes, slowly · **Drill 2** | 35' |
+| 17:40 | [**Break**]{.gold} | [15']{.gold} |
+| 17:55 | Lab: churn, end to end · then the same pipeline in a hospital | 60' |
+| 18:55 | Set 15 | 5' |
 
 : {tbl-colwidths="[14,76,10]"}
 
@@ -94,16 +94,16 @@ Bagging's trees look alike because they all grab the same strong variable at the
 $m = p$ *is* bagging. `ranger` and `randomForest` default to $\sqrt{p}$. It is the one setting worth touching; try $p/3$ and $\sqrt p$ and keep the better OOB error.
 :::
 
-## [Drill 1]{.drill-kicker} Monday's tree was one draw
+## [Drill 1]{.drill-kicker} Friday's tree was one draw
 
 ::: {.subtitle-frame}
-In pairs · 10 minutes · Monday's data: trained on `Pima.tr` (200 women), tested on `Pima.te` (332)
+In pairs · 10 minutes · Friday's data: trained on `Pima.tr` (200 women), tested on `Pima.te` (332)
 :::
 
 | Model | First split | Test error |
 |---|---|---|
 | 10 bootstrap trees | `glu` 8 times, `npreg` once, `age` once | 23.2–38.0% |
-| Monday's tree, 4 leaves | `glu < 123.5` | 25.6% |
+| Friday's tree, 4 leaves | `glu < 123.5` | 25.6% |
 | Bagging, 500 trees, $m = 7$ | — | 25.6% |
 | Random forest, 500 trees, $m = 2$ | — | 23.8% |
 
@@ -114,7 +114,7 @@ In pairs · 10 minutes · Monday's data: trained on `Pima.tr` (200 women), teste
 
 ## [Drill 1 · answer]{.drill-kicker} Average the lottery
 
-- **Three variables at the root** in ten samples, `glu`'s cut moving from 111.5 to 144.5, test errors from 23.2% to 38.0%: a single tree is one draw from a wide lottery, and Monday's tree was one of them
+- **Three variables at the root** in ten samples, `glu`'s cut moving from 111.5 to 144.5, test errors from 23.2% to 38.0%: a single tree is one draw from a wide lottery, and Friday's tree was one of them
 - **Averaging 500 draws** beats almost every draw: the forest is better than 9 of the 10 trees, and with five other seeds it stays between 23.5% and 25.0%
 - **Forest against bagging** is close here: with 7 variables, five seeds give 23.5–25.0% against 24.1–24.7%. The big gain is averaging at all
 
@@ -193,7 +193,7 @@ In pairs · 10 minutes · trained on `Pima.tr`, scored on the same 332 women of 
 | Model | Accuracy | Invited | Diabetic caught | AUC |
 |---|---|---|---|---|
 | Logistic regression | 80.1% | 89 | 66 | 0.866 |
-| Monday's four-leaf tree | 74.4% | 82 | 53 | 0.728 |
+| Friday's four-leaf tree | 74.4% | 82 | 53 | 0.728 |
 | Random forest, 500 trees | 78.0% | 94 | 65 | 0.830 |
 | Boosting, 60 rounds (`xgb.cv`) | 76.2% | 106 | 68 | 0.829 |
 
@@ -203,7 +203,7 @@ In pairs · 10 minutes · trained on `Pima.tr`, scored on the same 332 women of 
 ## [Drill 2 · answer]{.drill-kicker} The baseline wins this one
 
 - **Logistic regression** is best on both: 80.1% accuracy, AUC 0.866. With 200 women and 7 measurements there is little left for trees to find that a straight line on the log-odds misses
-- **Forest and boosting** clearly beat Monday's tree (AUC 0.83 against 0.73), not the baseline. Boosting catches the most diabetic women, 68, by inviting the most, 106
+- **Forest and boosting** clearly beat Friday's tree (AUC 0.83 against 0.73), not the baseline. Boosting catches the most diabetic women, 68, by inviting the most, 106
 
 ::: {.callout-tip title="A sentence that defends it"}
 "The logistic regression: it ranks the women best, and every GP can be told which measurements raised the patient's risk and by how much; the forest would cost that explanation and buy nothing."
@@ -246,17 +246,17 @@ Same seven steps, same table of models. Would you deploy the same model, at the 
 ## Practice: Set 15
 
 ::: {.subtitle-frame}
-[Random forests and gradient boosting](../homework/15-forests-boosting.html) · about 40 minutes · before Mon 30 Nov
+[Random forests and gradient boosting](../homework/15-forests-boosting.html) · about 40 minutes · before Mon 23 Nov
 :::
 
 1. **Do it** in your own script, with the seed the set gives you.
 2. **Check your numbers on Blackboard**: test *Set 15*. Feedback the moment you submit — as many attempts as you like.
-3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them on Mon 30 Nov, at the start of lecture 18.
+3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them on Mon 23 Nov, at the start of lecture 18.
 
 [Not graded. The test is a mirror, not an exam.]{.muted}
 
 ## Reading
 
 - **ISLR** §8.2 — bagging, random forests, boosting; then §8.2.5 for BART if curious
-- **Provost & Fawcett** chapter 8 — *Visualising model performance*: ROC and AUC, which the lab uses and Monday's tree lecture did not
+- **Provost & Fawcett** chapter 8 — *Visualising model performance*: ROC and AUC, which the lab uses and Friday's tree lecture did not
 - Reference: `?ranger`, `?xgboost`, `?xgb.cv`

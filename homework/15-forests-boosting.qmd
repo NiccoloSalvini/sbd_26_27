@@ -1,6 +1,6 @@
 ---
 title: "Set 15 — random forests and gradient boosting"
-subtitle: "After lecture 17 · 27 November · about 45 minutes"
+subtitle: "After lecture 17 · 17 November · about 45 minutes"
 ---
 
 Data: [`churn.csv`](../materials/churn.csv), the same split as Set 14
@@ -29,7 +29,7 @@ alike and the ensemble *worse*?
 
 ## 3 · Boosting is a different idea [In class]{.badge-class}
 
-[We discuss this one in lecture 18, on 30 Nov — bring your answer.]{.muted}
+[We discuss this one in lecture 18, on 23 Nov — bring your answer.]{.muted}
 
 Fit gradient boosting (`xgboost` or `gbm`) with a small learning rate and enough
 rounds, using early stopping on a validation fold.
@@ -48,7 +48,7 @@ it is the most useful single fact in this lecture.
 
 ## 5 · Importance, and its price [In class]{.badge-class}
 
-[We discuss this one in lecture 18, on 30 Nov — bring your answer.]{.muted}
+[We discuss this one in lecture 18, on 23 Nov — bring your answer.]{.muted}
 
 Extract variable importance from the forest, and SHAP or gain from the boosting.
 

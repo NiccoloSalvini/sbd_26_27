@@ -3,14 +3,14 @@ title: "Lab — neural networks, and when not to reach for them"
 subtitle: "Lecture 19 · room 204"
 author: "Prof. Niccolò Salvini"
 institute: "HEMA · Università Cattolica del Sacro Cuore, Rome"
-date: 2026-12-04
+date: 2026-11-27
 date-format: "dddd D MMMM YYYY"
 ---
 
 ## Last time
 
 ::: {.subtitle-frame}
-Lecture 18 · Neural networks · Mon 30 Nov
+Lecture 18 · Neural networks · Mon 23 Nov
 :::
 
 - The perceptron: weights, a threshold, and an update rule you can run by hand
@@ -376,7 +376,7 @@ In pairs · 10 minutes · invented requests, real kinds of project
 
 ## Deliverable
 
-Ungraded, but bring it Wednesday:
+Ungraded, but bring it Monday:
 
 - The five-model table, filled, on the test rows
 - Your validation figure, with the chosen `size` and `alpha` marked

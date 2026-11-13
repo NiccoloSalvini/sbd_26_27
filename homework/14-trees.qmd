@@ -29,7 +29,7 @@ customers sit in that leaf.
 
 ## 2 · The first split is not an accident [In class]{.badge-class}
 
-[We discuss this one in lecture 17, on 27 Nov — bring your answer.]{.muted}
+[We discuss this one in lecture 17, on 17 Nov — bring your answer.]{.muted}
 
 Look at the root split.
 
@@ -47,7 +47,7 @@ trading?
 
 ## 4 · Instability, demonstrated [In class]{.badge-class}
 
-[We discuss this one in lecture 17, on 27 Nov — bring your answer.]{.muted}
+[We discuss this one in lecture 17, on 17 Nov — bring your answer.]{.muted}
 
 Refit the tree on a bootstrap sample of the training rows. Do it three times.
 
