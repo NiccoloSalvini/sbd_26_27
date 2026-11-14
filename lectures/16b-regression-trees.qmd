@@ -7,22 +7,24 @@ date: 2026-11-16
 date-format: "dddd D MMMM YYYY"
 ---
 
-## Last time
+## A tree is a triage {.nostretch}
 
-::: {.subtitle-frame}
-Lecture 16 · Decision trees · Fri 13 Nov
-:::
+![](media/tree-triage.png){width=72%}
 
-- A tree asks one yes/no question at a time, always the one that leaves the two groups purest
-- Grown to the end it memorises the data; pruned by cross-validation, the 1-SE tree is the one to print
-- **The tree is the explanation**: read it to the clinic, leaf by leaf
+One yes/no question at a time, and at the end a decision. In a tree the **data choose the questions**, not the head of the ward.
+
+## Which question would you ask first? {.nostretch}
+
+![](media/tree-which-question.png){width=72%}
+
+Ten patients, five diabetic (gold). The tree picks the question that leaves each group **closest to one colour**. [Invented numbers.]{.muted}
 
 ## Today
 
 | Time | | Min |
 |---|---|---|
-| 17:00 | Last time · questions | 5' |
-| 17:05 | A leaf predicts a number: one split, by hand | 20' |
+| 17:00 | A tree in two pictures · questions | 10' |
+| 17:10 | A leaf predicts a number: one split, by hand | 15' |
 | 17:25 | A tree for the obstetric unit · In R · **Drill 1** | 25' |
 | 17:50 | [**Break**]{.gold} | [10']{.gold} |
 | 18:00 | Tree or line? The cross-validated error · **Drill 2** | 25' |
@@ -55,6 +57,12 @@ The answer is a number, and the decision is about groups
 A regression gives one formula for everybody; a tree gives **a few groups and their averages**, and a rule a nurse applies at the desk.
 
 ## [Section 1]{.section-kicker} A leaf predicts a number {.section-slide background-color="#002f57"}
+
+## Today the leaf says a number {.nostretch}
+
+![](media/tree-leaf-number.png){width=72%}
+
+Eight patients and their days in hospital. Same kind of question; each leaf answers with **the average of its patients**.
 
 ## Same tree, a number in each leaf
 
