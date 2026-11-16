@@ -15,14 +15,14 @@ Lectures 16 and 16b · Decision and regression trees · Fri 13 and Mon 16 Nov
 
 - A tree asks one question at a time, choosing the split that leaves the groups purest: Gini for a class, RSS for a number
 - Grown to the end, **182 leaves for 189 births**: 14 g off on the births it grew on, about 880 g on births it did not see. It memorised the mothers; pruning with `cp` and cross-validation brings it back
-- **One tree is one draw**: the same births drawn again eight times gave eight different trees, with five different first questions. Today: grow many and average
+- **One tree is one draw**: the same births drawn again eight times gave eight different trees, with five different first questions. Today: grow many and average, on Friday's 200 women
 
 ## Today
 
 | Time | | Min |
 |---|---|---|
 | 16:00 | Last time · Set 14, the [In class]{.gold} questions | 15' |
-| 16:15 | Many trees: bagging and random forests · **Drill 1** | 50' |
+| 16:15 | Many trees: bagging and random forests, on Friday's 200 women · **Drill 1** | 50' |
 | 17:05 | A forest in R: the error without a test set, importance · **Drill 2** | 35' |
 | 17:40 | [**Break**]{.gold} | [15']{.gold} |
 | 17:55 | Lab: churn, end to end · then the same pipeline in a hospital | 60' |
@@ -32,65 +32,140 @@ Lectures 16 and 16b · Decision and regression trees · Fri 13 and Mon 16 Nov
 
 ## Objectives
 
-- Understand why averaging many bad trees gives one good model — and the one trick that makes it work
-- Tell a **tree**, **bagging** and a **random forest** apart in a sentence each
-- Fit a forest, tune the one setting that matters, and read the OOB error and variable importance
-- Lab: a churn model end to end, with a test error you would sign — and the same choice made for a hospital
+- Why 500 unstable trees, averaged, give one stable model
+- A **tree**, **bagging**, a **random forest**: one sentence each
+- In R: fit a forest, read its error without a test set, and which variables did the work
+- Lab: a churn model end to end, and the model you would deploy
 
 ## Why a manager cares
 
 ::: {.subtitle-frame}
-On a table of customers, or of patients, this is the model that usually wins
+On a table of patients, or of customers, this is the model that usually wins
 :::
 
 | | Predict | So that |
 |---|---|---|
-| **Telecom** | who cancels next month | the retention calls reach the customers about to leave |
-| **Hospital** | who is readmitted within 30 days, who misses the appointment | the nurse's call, the reminder, the double booking reach the right patients |
+| **Health district** · today's example | which women are diabetic, from 7 routine measurements | the invitations to the blood test reach the women at risk |
+| **Telecom** · today's lab | who cancels next month | the retention calls reach the customers about to leave |
 
-: {tbl-colwidths="[16,36,48]"}
+: {tbl-colwidths="[24,36,40]"}
 
 - On such tables a **random forest** is among the best models there are, with almost no tuning
 - The price is the tree's one virtue: you can no longer read the model. Lecture 20 is about living with that
 
+## Today's patients: Friday's 200 women
+
+| Pregnancies | Glucose | Blood pressure | Skin fold | BMI | Family history | Age | Diabetic |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 5 | 86 | 68 | 28 | 30.2 | 0.364 | 24 | no |
+| 7 | 195 | 70 | 33 | 25.1 | 0.163 | 55 | [yes]{style="color:#b8860b;font-weight:700"} |
+| 5 | 77 | 82 | 41 | 35.8 | 0.156 | 35 | no |
+| 0 | 165 | 76 | 43 | 47.9 | 0.259 | 26 | no |
+| ⋮ | | | | | | | ⋮ |
+
+- `Pima.tr`, in the MASS package: **200 women, 7 measurements, 68 diabetic**. Friday's tree was grown on them
+- Every clip, picture and drill today uses these 200. The forest is then tested on **332 other women**, `Pima.te`
+
 ## [Section 1]{.section-kicker} Many trees {.section-slide background-color="#002f57"}
 
-## The variance problem, and averaging
+## One tree misses; many trees, averaged, land close
 
-A single tree is unstable: high variance. Statistics has one universal remedy for variance — **average**.
+<svg viewBox="0 0 1000 330" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="18" text-anchor="middle" style="width:100%;max-height:330px;display:block;margin:0 auto">
+  <g fill="none" stroke="#c9d1d9" stroke-width="2">
+    <circle cx="250" cy="175" r="120"/><circle cx="250" cy="175" r="80"/><circle cx="250" cy="175" r="40"/>
+    <circle cx="750" cy="175" r="120"/><circle cx="750" cy="175" r="80"/><circle cx="750" cy="175" r="40"/>
+  </g>
+  <circle cx="250" cy="175" r="5" fill="#5f6b75"/><circle cx="750" cy="175" r="5" fill="#5f6b75"/>
+  <text x="250" y="200" fill="#5f6b75" font-size="13">right answer</text>
+  <text x="250" y="34" fill="#002f57" font-weight="600">One tree</text>
+  <text x="750" y="34" fill="#002f57" font-weight="600">500 trees, each grown on a different sample</text>
+  <circle cx="318" cy="112" r="10" fill="#002f57"/>
+  <text x="250" y="324" fill="#5f6b75" font-size="16">it can miss in any direction</text>
+  <g class="fragment" fill="#8a96a1">
+    <circle cx="670" cy="125" r="7"/><circle cx="810" cy="85" r="7"/><circle cx="850" cy="195" r="7"/>
+    <circle cx="710" cy="270" r="7"/><circle cx="780" cy="245" r="7"/><circle cx="645" cy="185" r="7"/>
+    <circle cx="835" cy="135" r="7"/><circle cx="690" cy="80" r="7"/><circle cx="765" cy="115" r="7"/>
+    <circle cx="730" cy="215" r="7"/><circle cx="820" cy="260" r="7"/><circle cx="660" cy="235" r="7"/>
+    <text x="750" y="324" fill="#5f6b75" font-size="16">each one still misses, in its own direction</text>
+  </g>
+  <g class="fragment">
+    <circle cx="747" cy="179" r="11" fill="#b8860b"/>
+    <line x1="760" y1="179" x2="878" y2="179" stroke="#b8860b" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="884" y="185" fill="#b8860b" font-weight="600" text-anchor="start">their average</text>
+  </g>
+</svg>
 
-$$
-\operatorname{Var}\!\left(\tfrac{1}{B}\sum_{b=1}^{B} \hat f_b\right) \;=\; \frac{\sigma^2}{B} \qquad \text{if the } \hat f_b \text{ are independent}
-$$
+Each tree has seen a different sample of patients, so each one misses in its own direction. **Average them, and the misses cancel out.** [Statisticians call a tree's wobble *high variance*: 500 independent trees would divide it by 500, $\sigma^2/B$.]{.muted}
 
-Fit $B$ trees, average their predictions (or vote), and the variance falls like $1/B$.
-
-Except you have **one** training set. Where do $B$ independent trees come from?
+But we have **one** sample of 200 women. Where do 500 samples come from?
 
 ## One training set, many samples
 
 {{< video media/Bootstrap.mp4 width="880" height="495" >}}
 
-Ten patients, ten draws with replacement: 6 different patients in the sample, 4 left out. With the 200 women of `Pima.tr`, about **63% in, 37% out**.
+Ten of the 200 women, ten draws with replacement: 6 different women in the sample, 4 left out. With all 200 women of `Pima.tr`, about **63% in, 37% out**.
 
 ## Bagging: bootstrap, then aggregate
 
-1. Draw a **bootstrap sample**: $n$ rows *with replacement* from the training data
-2. Grow a full, unpruned tree on it
-3. Repeat $B$ times — 500 is typical
-4. Predict by averaging (regression) or majority vote (classification)
+<svg viewBox="0 0 1100 370" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" text-anchor="middle" style="width:100%;max-height:330px;display:block;margin:0 auto">
+  <g fill="#b8860b" font-weight="700" font-size="17">
+    <text x="335" y="26">① Draw</text><text x="585" y="26">② Grow</text><text x="800" y="26">③ Vote</text><text x="1010" y="26">④ Count</text>
+  </g>
+  <g fill="#5f6b75" font-size="14">
+    <text x="335" y="46">200 women, with replacement</text><text x="585" y="46">a full tree, no pruning</text><text x="800" y="46">on a new woman</text><text x="1010" y="46">the majority wins</text>
+  </g>
+  <g stroke="#5f6b75" stroke-width="2">
+    <line x1="165" y1="215" x2="250" y2="110"/><line x1="165" y1="215" x2="250" y2="200"/><line x1="165" y1="215" x2="250" y2="330"/>
+    <line x1="420" y1="110" x2="545" y2="110"/><line x1="420" y1="200" x2="545" y2="200"/><line x1="420" y1="330" x2="545" y2="330"/>
+    <line x1="625" y1="110" x2="765" y2="110"/><line x1="625" y1="200" x2="765" y2="200"/><line x1="625" y1="330" x2="765" y2="330"/>
+    <line x1="835" y1="110" x2="935" y2="215"/><line x1="835" y1="200" x2="935" y2="215"/><line x1="835" y1="330" x2="935" y2="215"/>
+  </g>
+  <rect x="15" y="185" width="150" height="60" rx="4" fill="#002f57"/>
+  <text x="90" y="211" fill="#fff" font-weight="600">200 women</text>
+  <text x="90" y="232" fill="#fff" opacity=".8" font-size="14">Pima.tr</text>
+  <g>
+    <rect x="250" y="84" width="170" height="52" rx="4" fill="#fff" stroke="#002f57" stroke-width="2"/>
+    <rect x="250" y="174" width="170" height="52" rx="4" fill="#fff" stroke="#002f57" stroke-width="2"/>
+    <rect x="250" y="304" width="170" height="52" rx="4" fill="#fff" stroke="#002f57" stroke-width="2"/>
+    <g fill="#002f57" font-weight="600"><text x="335" y="106">sample 1</text><text x="335" y="196">sample 2</text><text x="335" y="326">sample 500</text></g>
+    <g fill="#5f6b75" font-size="13"><text x="335" y="126">some twice, some never</text><text x="335" y="216">some twice, some never</text><text x="335" y="346">some twice, some never</text></g>
+    <text x="335" y="272" fill="#5f6b75" font-size="26">⋮</text><text x="585" y="272" fill="#5f6b75" font-size="26">⋮</text><text x="800" y="272" fill="#5f6b75" font-size="26">⋮</text>
+  </g>
+  <g>
+    <g stroke="#002f57" stroke-width="2">
+      <line x1="585" y1="98" x2="568" y2="114"/><line x1="585" y1="98" x2="602" y2="114"/>
+      <line x1="585" y1="188" x2="568" y2="204"/><line x1="585" y1="188" x2="602" y2="204"/>
+      <line x1="585" y1="318" x2="568" y2="334"/><line x1="585" y1="318" x2="602" y2="334"/>
+    </g>
+    <g fill="#002f57"><rect x="571" y="86" width="28" height="13" rx="2"/><rect x="571" y="176" width="28" height="13" rx="2"/><rect x="571" y="306" width="28" height="13" rx="2"/></g>
+    <g fill="#e9edf1" stroke="#002f57" stroke-width="1.5">
+      <rect x="556" y="114" width="24" height="12" rx="2"/><rect x="590" y="114" width="24" height="12" rx="2"/>
+      <rect x="556" y="204" width="24" height="12" rx="2"/><rect x="590" y="204" width="24" height="12" rx="2"/>
+      <rect x="556" y="334" width="24" height="12" rx="2"/><rect x="590" y="334" width="24" height="12" rx="2"/>
+    </g>
+    <g fill="#5f6b75" font-size="13"><text x="585" y="146">tree 1</text><text x="585" y="236">tree 2</text><text x="585" y="366">tree 500</text></g>
+  </g>
+  <g font-weight="700" font-size="18">
+    <rect x="765" y="94" width="70" height="32" rx="16" fill="#b8860b"/><text x="800" y="116" fill="#fff">yes</text>
+    <rect x="765" y="184" width="70" height="32" rx="16" fill="#e9edf1"/><text x="800" y="206" fill="#5f6b75">no</text>
+    <rect x="765" y="314" width="70" height="32" rx="16" fill="#b8860b"/><text x="800" y="336" fill="#fff">yes</text>
+  </g>
+  <rect x="935" y="185" width="150" height="60" rx="4" fill="#b8860b"/>
+  <text x="1010" y="210" fill="#fff" font-size="14">majority</text>
+  <text x="1010" y="234" fill="#fff" font-weight="700" font-size="19">yes</text>
+</svg>
 
-Each tree sees about **63%** of the rows; the other 37% are *out of bag* for that tree. Predict those with it, and you get a test error **for free, without a test set**: the **OOB error**.
+**Bagging** = **b**ootstrap **agg**regat**ing**. For a number, step ④ is the average.
 
 ::: {.callout-note}
-The bootstrap samples are not independent — they share most of their rows. So the trees are correlated, and the variance does not fall all the way to $\sigma^2/B$. That gap is what the next idea closes.
+The 500 samples share most of their women, so the trees look alike and the average helps less than it could. The next two clips: why, and the fix.
 :::
 
 ## One patient, five hundred trees
 
 {{< video media/ForestVote.mp4 width="880" height="495" >}}
 
-A woman of `Pima.te` (glucose 193, BMI 34.9, age 25). The first five trees split 3 to 2; with 500 trees **62% say diabetic**, and she was. [`ranger`, $m = 2$, `seed = 17`.]{.muted}
+A new woman, one of the 332 of `Pima.te` (glucose 193, BMI 34.9, age 25). The first five trees split 3 to 2; with 500 trees **62% say diabetic**, and she was. [`ranger`, $m = 2$, `seed = 17`.]{.muted}
 
 ## Trees that all start alike
 
@@ -100,109 +175,200 @@ The first question of 500 trees on `Pima.tr`. All seven variables on offer: **40
 
 ## Random forests: one more trick
 
-Bagging's trees look alike because they all grab the same strong variable at the top. Correlated trees average badly.
+<svg viewBox="0 0 1100 250" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="15" text-anchor="middle" style="width:100%;max-height:250px;display:block;margin:0 auto">
+  <g text-anchor="start">
+    <text x="0" y="56" fill="#002f57" font-weight="700" font-size="19">Bagging</text>
+    <text x="0" y="78" fill="#5f6b75" font-size="14">all 7 on offer</text>
+  </g>
+  <g fill="#fff" stroke="#002f57" stroke-width="2">
+    <rect x="368" y="36" width="110" height="44" rx="4"/><rect x="486" y="36" width="110" height="44" rx="4"/><rect x="604" y="36" width="110" height="44" rx="4"/>
+    <rect x="722" y="36" width="110" height="44" rx="4"/><rect x="840" y="36" width="110" height="44" rx="4"/><rect x="958" y="36" width="110" height="44" rx="4"/>
+  </g>
+  <rect x="250" y="36" width="110" height="44" rx="4" fill="#b8860b"/>
+  <g fill="#002f57">
+    <text x="305" y="63" fill="#fff" font-weight="700">glucose</text><text x="423" y="63">age</text><text x="541" y="63">family history</text><text x="659" y="63">BMI</text>
+    <text x="777" y="63">pregnancies</text><text x="895" y="63">skin fold</text><text x="1013" y="63">blood pressure</text>
+  </g>
+  <text x="250" y="104" fill="#b8860b" font-size="14" text-anchor="start">wins almost every first question: the trees all look alike</text>
+  <g class="fragment">
+    <g text-anchor="start">
+      <text x="0" y="176" fill="#002f57" font-weight="700" font-size="19">Random forest</text>
+      <text x="0" y="198" fill="#5f6b75" font-size="14">2 drawn at random,</text>
+      <text x="0" y="216" fill="#5f6b75" font-size="14">at every question</text>
+    </g>
+    <g fill="#f3f5f7" stroke="#d5dbe1" stroke-width="2">
+      <rect x="250" y="156" width="110" height="44" rx="4"/><rect x="486" y="156" width="110" height="44" rx="4"/>
+      <rect x="722" y="156" width="110" height="44" rx="4"/><rect x="840" y="156" width="110" height="44" rx="4"/><rect x="958" y="156" width="110" height="44" rx="4"/>
+    </g>
+    <g fill="#002f57"><rect x="368" y="156" width="110" height="44" rx="4"/><rect x="604" y="156" width="110" height="44" rx="4"/></g>
+    <g fill="#a3adb6">
+      <text x="305" y="183">glucose</text><text x="541" y="183">family history</text>
+      <text x="777" y="183">pregnancies</text><text x="895" y="183">skin fold</text><text x="1013" y="183">blood pressure</text>
+    </g>
+    <g fill="#fff" font-weight="700"><text x="423" y="183">age</text><text x="659" y="183">BMI</text></g>
+    <text x="250" y="224" fill="#5f6b75" font-size="14" text-anchor="start">glucose is not on offer at this question: another variable gets its turn</text>
+  </g>
+</svg>
 
-**At every split, consider only a random subset of $m$ of the $p$ predictors.** Typically $m \approx \sqrt{p}$.
-
-- The strong variable is unavailable in most splits, so trees are forced to use others
-- They become **decorrelated**, and the average gets much better
-- That single line is the entire difference between bagging and a random forest
+At **every** question the tree may choose only among $m$ variables drawn at random: here $m = 2$ of $p = 7$. The trees become different from each other, and **their average gets better**. That one line is the whole difference between bagging and a random forest.
 
 ::: {.callout-important title="Attention"}
-$m = p$ *is* bagging. `ranger` and `randomForest` default to $\sqrt{p}$. It is the one setting worth touching; try $p/3$ and $\sqrt p$ and keep the better OOB error.
+$m = p$ *is* bagging. `ranger` and `randomForest` default to $m \approx \sqrt{p}$: 2 of 7 here. It is the one setting worth touching: try $p/3$ too, and keep the $m$ with the lower OOB error (next section).
 :::
 
 ## [Drill 1]{.drill-kicker} Friday's tree was one draw
 
 ::: {.subtitle-frame}
-In pairs · 10 minutes · Friday's data: trained on `Pima.tr` (200 women), tested on `Pima.te` (332)
+In pairs · 10 minutes · grown on `Pima.tr` (200 women), tested on `Pima.te` (332 other women)
 :::
 
-| Model | First split | Test error |
+| Model | First question | Test error |
 |---|---|---|
-| 10 bootstrap trees | `glu` 8 times, `npreg` once, `age` once | 23.2–38.0% |
-| Friday's tree, 4 leaves | `glu < 123.5` | 25.6% |
-| Bagging, 500 trees, $m = 7$ | — | 25.6% |
-| Random forest, 500 trees, $m = 2$ | — | 23.8% |
+| 10 trees, one per bootstrap sample | glucose 7 times (cut from 124.5 to 166), BMI, pregnancies, age | 24.7% to 32.8% |
+| Friday's tree, 4 leaves | glucose < 123.5 | 25.6% |
+| Bagging, 500 trees, $m = 7$ | — | 25.0% |
+| Forest, 500 trees, $m = 2$ | — | 23.5% |
 
-: {tbl-colwidths="[34,44,22]"}
+: {tbl-colwidths="[33,48,19]"}
 
-1. Ten samples of the same women: how many first questions? What does that say about *the* tree?
-2. Tree 7 (root `age < 28.5`) scored 23.2%, better than the forest. Deploy it? One sentence.
+1. Ten samples of the same 200 women: how many different first questions? What does that say about Friday's tree?
+2. One of the ten trees, or the forest: which do you deploy? One sentence.
 
 ## [Drill 1 · answer]{.drill-kicker} Average the lottery
 
-- **Three variables at the root** in ten samples, `glu`'s cut moving from 111.5 to 144.5, test errors from 23.2% to 38.0%: a single tree is one draw from a wide lottery, and Friday's tree was one of them
-- **Averaging 500 draws** beats almost every draw: the forest is better than 9 of the 10 trees, and with five other seeds it stays between 23.5% and 25.0%
-- **Forest against bagging** is close here: with 7 variables, five seeds give 23.5–25.0% against 24.1–24.7%. The big gain is averaging at all
+<svg viewBox="0 0 1000 182" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="15" style="width:100%;max-height:182px;display:block;margin:0 auto">
+  <g text-anchor="start" font-weight="600">
+    <text x="80" y="22" fill="#5f6b75">One tree, ten bootstrap samples: 24.7% to 32.8%</text>
+    <text x="80" y="92" fill="#b8860b">Random forest, six seeds: 23.2% to 24.1%</text>
+  </g>
+  <g fill="#8a96a1">
+    <circle cx="668" cy="50" r="7"/><circle cx="794" cy="43" r="7"/><circle cx="794" cy="57" r="7"/><circle cx="626" cy="43" r="7"/>
+    <circle cx="269" cy="50" r="7"/><circle cx="647" cy="50" r="7"/><circle cx="563" cy="50" r="7"/><circle cx="626" cy="57" r="7"/>
+    <circle cx="332" cy="50" r="7"/><circle cx="836" cy="50" r="7"/>
+  </g>
+  <g fill="#b8860b">
+    <circle cx="164" cy="124" r="7"/><circle cx="185" cy="104" r="7"/><circle cx="185" cy="117" r="7"/><circle cx="185" cy="130" r="7"/>
+    <circle cx="185" cy="143" r="7"/><circle cx="227" cy="124" r="7"/>
+  </g>
+  <line x1="80" y1="156" x2="920" y2="156" stroke="#c9d1d9" stroke-width="2"/>
+  <g fill="#5f6b75" text-anchor="middle" font-size="14">
+    <text x="80" y="178">22%</text><text x="220" y="178">24%</text><text x="360" y="178">26%</text><text x="500" y="178">28%</text>
+    <text x="640" y="178">30%</text><text x="780" y="178">32%</text><text x="920" y="178">34%</text>
+  </g>
+</svg>
+
+- **Four different first questions** in ten samples; glucose's cut moves from 124.5 to 166. Friday's tree was one of these draws
+- One tree: wrong **25% to 33%** of the time, depending on the women it saw. The forest: **23.5%** (23.2–24.1% over six seeds), better than all ten. Bagging: 25.0%
 
 ::: {.callout-tip title="A sentence that defends it"}
-"No: I know tree 7 was the lucky one only because I looked at the test women; picked in advance, a single tree lands anywhere from 23% to 38%, the forest lands near 24% whatever the seed."
+"The forest: one tree is a lottery ticket, wrong 25% to 33% of the time; the forest averages 500 tickets and lands near 23.5% whatever the seed."
 :::
 
 ## [Section 2]{.section-kicker} A forest in R {.section-slide background-color="#002f57"}
 
 ## In R
 
-```{.r code-line-numbers="1-3|5|7-8|10"}
-library(tidyverse); library(ranger); library(ISLR2)
-d <- Default |> mutate(default = factor(default))
-set.seed(1); tr <- sample(nrow(d), 7000)
+```{.r code-line-numbers="1|2-3|5|6|8-9"}
+library(MASS); library(ranger)               # Pima.tr and Pima.te: Friday's women
+rf <- ranger(type ~ ., data = Pima.tr, num.trees = 500, mtry = 2,
+             importance = "impurity", seed = 17)
 
-rf <- ranger(default ~ ., data = d[tr, ], num.trees = 500, importance = "impurity", probability = TRUE)
+rf$prediction.error                          # OOB error: 0.275, without a test set
+sort(rf$variable.importance, decreasing = TRUE)   # which variables did the work
 
-rf$prediction.error                                   # OOB Brier score: an error without a test set
-sort(rf$variable.importance, decreasing = TRUE)       # which variables did the work
-
-pred <- predict(rf, d[-tr, ])$predictions[, "Yes"]   # probability of default, held-out rows
+pred <- predict(rf, Pima.te)$predictions     # yes or no for the 332 test women
+mean(pred != Pima.te$type)                   # test error: about 23%
 ```
+
+The lab runs these same lines on the churn file, after a train/test split.
+
+## Out of bag: a test for free
+
+<svg viewBox="0 0 1100 250" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" text-anchor="middle" style="width:100%;max-height:250px;display:block;margin:0 auto">
+  <rect x="0" y="40" width="230" height="140" rx="6" fill="#e9edf1"/>
+  <text x="115" y="80" fill="#002f57" font-weight="700" font-size="19">Woman 1</text>
+  <text x="115" y="110" fill="#002f57">glucose 86 · age 24</text>
+  <text x="115" y="140" fill="#002f57">not diabetic</text>
+  <text x="665" y="30" fill="#002f57" font-weight="600">the 500 trees of the forest</text>
+  <rect x="290" y="44" width="468" height="44" fill="#c9d1d9"/>
+  <rect x="758" y="44" width="292" height="44" fill="#b8860b"/>
+  <text x="524" y="72" fill="#002f57">308 had her in their sample: they stay silent</text>
+  <text x="904" y="72" fill="#fff" font-weight="700">192 never saw her</text>
+  <g class="fragment">
+    <polygon points="758,88 1050,88 1050,150 290,150" fill="#b8860b" opacity=".12"/>
+    <rect x="290" y="150" width="669" height="44" fill="#e9edf1" stroke="#5f6b75" stroke-width="1.5"/>
+    <rect x="959" y="150" width="91" height="44" fill="#b8860b"/>
+    <text x="624" y="178" fill="#002f57">169 of them say <tspan font-weight="700">not diabetic</tspan></text>
+    <text x="1004" y="178" fill="#fff" font-weight="700">23 yes</text>
+    <text x="670" y="234" fill="#002f57" font-weight="600">Majority: not diabetic. Right for her ✓</text>
+  </g>
+</svg>
+
+::: {.fragment}
+Each woman is missing from about a third of the 500 samples. Ask her only the trees that never saw her, and compare with her real answer. **Wrong for 55 of the 200 women: OOB error = 55 / 200 = 27.5%**, a test error without a test set.
+:::
 
 ## What the forest tells you, without a test set
 
 :::: {.columns}
-::: {.column width="42%"}
+::: {.column width="34%"}
 | $m$ | OOB error |
 |---|---|
-| 2 | **27.5%** |
+| 2, default | **27.5%** |
 | 3 | 29.0% |
-| 7 = bagging | 29.0% |
+| 7, bagging | 29.0% |
+
+: {tbl-colwidths="[52,48]"}
+
+Keep the lowest: $m = 2$.
 :::
-::: {.column width="58%"}
-| Importance, $m = 2$ | |
-|---|---|
-| `glu` glucose | **21.9** |
-| `age` · `ped` family history · `bmi` | 14.5 · 13.2 · 13.0 |
-| `npreg` · `skin` · `bp` | 9.4 · 9.1 · 8.3 |
+::: {.column width="66%"}
+<svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" style="width:100%;max-height:270px;display:block">
+  <text x="0" y="20" fill="#002f57" font-weight="600">Importance, m = 2: who did the work</text>
+  <g text-anchor="end" fill="#002f57">
+    <text x="150" y="61">glucose</text><text x="150" y="99">age</text><text x="150" y="137">family history</text><text x="150" y="175">BMI</text>
+    <text x="150" y="213">pregnancies</text><text x="150" y="251">skin fold</text><text x="150" y="289">blood pressure</text>
+  </g>
+  <rect x="160" y="42" width="330" height="26" fill="#b8860b"/>
+  <g fill="#002f57">
+    <rect x="160" y="80" width="219" height="26"/><rect x="160" y="118" width="199" height="26"/><rect x="160" y="156" width="196" height="26"/>
+    <rect x="160" y="194" width="142" height="26"/><rect x="160" y="232" width="137" height="26"/><rect x="160" y="270" width="125" height="26"/>
+  </g>
+  <g fill="#5f6b75" font-size="15">
+    <text x="498" y="61" fill="#b8860b" font-weight="700">21.9</text><text x="387" y="99">14.5</text><text x="367" y="137">13.2</text><text x="364" y="175">13.0</text>
+    <text x="310" y="213">9.4</text><text x="305" y="251">9.1</text><text x="293" y="289">8.3</text>
+  </g>
+</svg>
 :::
 ::::
 
-**OOB error**: each woman predicted only by the trees that never saw her; keep the $m$ with the lowest. **Importance**: the Gini each variable removed, over every split of every tree.
+**Importance**: how much each variable cleaned the leaves (Gini removed), added up over every question of every tree.
 
 ::: {.callout-important title="Attention"}
 Importance says **how much** a variable is used, not in which direction. "Age matters" is not "older women are at higher risk".
 :::
 
-[`ranger` on `Pima.tr`, 200 women, 500 trees, `seed = 17`.]{.muted}
-
 ## [Drill 2]{.drill-kicker} Which model invites the patients?
 
 ::: {.subtitle-frame}
-In pairs · 10 minutes · trained on `Pima.tr`, scored on the same 332 women of `Pima.te` (109 diabetic) · cut at 0.5
+In pairs · 10 minutes · grown on `Pima.tr`, scored on the same 332 women of `Pima.te` (109 diabetic)
 :::
 
 | Model | Accuracy | Invited | Diabetic caught | AUC |
 |---|---|---|---|---|
 | Logistic regression | 80.1% | 89 | 66 | 0.866 |
 | Friday's four-leaf tree | 74.4% | 82 | 53 | 0.728 |
-| Random forest, 500 trees | 78.0% | 94 | 65 | 0.830 |
+| Random forest, 500 trees | 76.5% | 95 | 63 | 0.823 |
 
 1. Which model ranks the women best? Which is the most accurate?
 2. Every GP must be able to say why their patient was invited to the test. Which model do you deploy? Defend it in one sentence.
 
+[Invited: probability above 0.5. For the forest, more than half of the 500 trees say yes.]{.muted}
+
 ## [Drill 2 · answer]{.drill-kicker} The baseline wins this one
 
 - **Logistic regression** is best on both: 80.1% accuracy, AUC 0.866. With 200 women and 7 measurements there is little left for trees to find that a straight line on the log-odds misses
-- **The forest** clearly beats Friday's tree (AUC 0.830 against 0.728) and catches 65 diabetic women against 53, but not the baseline
+- **The forest** clearly beats Friday's tree (AUC 0.823 against 0.728) and catches 63 diabetic women against 53, but not the baseline
 
 ::: {.callout-tip title="A sentence that defends it"}
 "The logistic regression: it ranks the women best, and every GP can be told which measurements raised the patient's risk and by how much; the forest would cost that explanation and buy nothing."
@@ -214,7 +380,7 @@ In pairs · 10 minutes · trained on `Pima.tr`, scored on the same 332 women of 
 
 ## Churn, end to end
 
-`churn.csv` on Blackboard: 7 000 telecom customers, 18 predictors, `churn` yes/no.
+Your turn, on new data: the same steps you just saw on the 200 women. `churn.csv` on Blackboard: 7 000 telecom customers, 18 predictors, `churn` yes/no.
 
 1. Split 70/30, **stratified** on `churn` — it is 28.5% yes, and a random split can drift
 2. Logistic regression: the baseline nobody may skip

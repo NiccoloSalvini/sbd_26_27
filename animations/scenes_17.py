@@ -43,11 +43,11 @@ class ForestVote(Stage):
         # the patient, left
         card = RoundedRectangle(width=2.9, height=2.5, corner_radius=0.15, stroke_width=2.5, color=CREAM)
         card.move_to([-5.3, 1.3, 0])
-        lines = VGroup(label("one patient", 24, GOLD), label("glucose 193", 22), label("BMI 34.9", 22), label("age 25", 22))
+        lines = VGroup(label("a new woman", 24, GOLD), label("glucose 193", 22), label("BMI 34.9", 22), label("age 25", 22))
         lines.arrange(DOWN, buff=0.22).move_to(card)
         arrow = Arrow([-3.75, 1.3, 0], [-2.85, 1.3, 0], color=MUTED, stroke_width=4, buff=0)
         self.play(FadeIn(card), FadeIn(lines), run_time=1.0)
-        cap(self, "One patient. Is she diabetic?")
+        cap(self, "A new woman, not one of the 200. Is she diabetic?")
         self.wait(2.8)
 
         # five trees
@@ -64,7 +64,7 @@ class ForestVote(Stage):
         cap(self, "One tree says yes.")
         self.wait(2.4)
         show(1)
-        cap(self, "A tree grown on another sample of patients says no.")
+        cap(self, "A tree grown on another sample of the 200 says no.")
         self.wait(3.2)
         for k in (2, 3, 4):
             show(k, 0.5)
@@ -131,7 +131,7 @@ from scenes_16b import AGE, STAY, patient_axes, fmt, RED
 
 # ---------------------------------------------------------------- Bootstrap
 class Bootstrap(Stage):
-    """Ten patients, drawn ten times with replacement, twice. The draws come from
+    """Ten of the 200 women of Pima.tr, drawn ten times with replacement, twice. The draws come from
     numpy's default_rng with the seeds below; the 63% / 37% of the last picture is
     1 - (1 - 1/200)^200 for the 200 women of Pima.tr."""
     WAIT_SCALE = 1.0
@@ -142,11 +142,11 @@ class Bootstrap(Stage):
         xs = [-4.95 + 1.1 * k for k in range(10)]
         src = VGroup(*[VGroup(Circle(radius=0.34, color=CREAM, stroke_width=3).move_to([x, 2.35, 0]),
                               label(str(k + 1), 24).move_to([x, 2.35, 0])) for k, x in enumerate(xs)])
-        t_src = label("ten patients", 22, MUTED).move_to([-5.3, 3.2, 0], aligned_edge=LEFT)
+        t_src = label("ten of the 200 women", 22, MUTED).move_to([-5.3, 3.2, 0], aligned_edge=LEFT)
         t_smp = label("a sample of ten, drawn with replacement", 22, MUTED).move_to([-5.3, 0.75, 0], aligned_edge=LEFT)
         slots = VGroup(*[Circle(radius=0.34, color=MUTED, stroke_width=1.5).move_to([x, -0.1, 0]) for x in xs])
         self.play(FadeIn(src), FadeIn(t_src), run_time=1.2)
-        cap(self, "Ten patients, one training set. We want many different trees.")
+        cap(self, "Ten of the 200 women: one training set. We want many different trees.")
         self.wait(3.2)
         self.play(FadeIn(slots), FadeIn(t_smp), run_time=0.8)
 
@@ -161,23 +161,23 @@ class Bootstrap(Stage):
                 self.play(c.animate.move_to(slots[j].get_center()), run_time=0.7 if slow else 0.3)
                 copies.add(c)
                 if first and j == 0:
-                    cap(self, "Draw one patient at random, copy it, and put it back.")
+                    cap(self, "Draw one woman at random, copy her, and put her back.")
                     self.wait(1.6)
                 if first and j == 2:
-                    cap(self, "Draw again: the same patient can come out twice.")
+                    cap(self, "Draw again: the same woman can come out twice.")
                     self.wait(1.2)
             out = [i for i in range(10) if i not in draws]
             marks = VGroup(*[src[i][0].copy().set_color(RED).set_stroke(width=5) for i in out])
-            tally = label(f"{10 - len(out)} different patients in the sample · {len(out)} left out", 24)
+            tally = label(f"{10 - len(out)} different women in the sample · {len(out)} left out", 24)
             tally.move_to([0, -1.25, 0])
             self.play(FadeIn(marks), FadeIn(tally), run_time=0.8)
             return VGroup(copies, marks, tally), len(out)
 
         one, n_out = sample(self.SEEDS[0], True)
-        cap(self, f"Ten draws: some patients twice, {n_out} never. Red: left out.")
+        cap(self, f"Ten draws: some women twice, {n_out} never. Red: left out.")
         self.wait(4.0)
         self.play(FadeOut(one), run_time=0.7)
-        cap(self, "Do it again: another sample, other patients left out.")
+        cap(self, "Do it again: another sample, other women left out.")
         two, _ = sample(self.SEEDS[1], False)
         self.wait(3.2)
 
@@ -191,9 +191,9 @@ class Bootstrap(Stage):
         l_out = label(f"{round(100 * (1 - share))}% left out", 22, RED).next_to(oob, UP, buff=0.12).align_to(oob, RIGHT)
         self.play(FadeOut(two[2]), run_time=0.4)
         self.play(GrowFromEdge(inb, LEFT), GrowFromEdge(oob, LEFT), FadeIn(l_in), FadeIn(l_out), run_time=1.2)
-        cap(self, "With 200 patients: each sample holds about 63% of them.")
+        cap(self, "With all 200 women: each sample holds about 63% of them.")
         self.wait(4.0)
-        cap(self, "One tree per sample. The patients left out test it for free.")
+        cap(self, "One tree per sample. The women left out test it for free.")
         self.wait(4.4)
 
 
