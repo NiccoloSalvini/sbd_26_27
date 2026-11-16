@@ -55,12 +55,6 @@ On a table of customers, or of patients, this is the model that usually wins
 
 ## [Section 1]{.section-kicker} Many trees {.section-slide background-color="#002f57"}
 
-## One patient, five hundred trees
-
-{{< video media/ForestVote.mp4 width="880" height="495" >}}
-
-A woman of `Pima.te` (glucose 193, BMI 34.9, age 25). The first five trees split 3 to 2; with 500 trees **62% say diabetic**, and she was. [`ranger`, $m = 2$, `seed = 17`.]{.muted}
-
 ## The variance problem, and averaging
 
 A single tree is unstable: high variance. Statistics has one universal remedy for variance — **average**.
@@ -72,6 +66,12 @@ $$
 Fit $B$ trees, average their predictions (or vote), and the variance falls like $1/B$.
 
 Except you have **one** training set. Where do $B$ independent trees come from?
+
+## One training set, many samples
+
+{{< video media/Bootstrap.mp4 width="880" height="495" >}}
+
+Ten patients, ten draws with replacement: 6 different patients in the sample, 4 left out. With the 200 women of `Pima.tr`, about **63% in, 37% out**.
 
 ## Bagging: bootstrap, then aggregate
 
@@ -85,6 +85,18 @@ Each tree sees about **63%** of the rows; the other 37% are *out of bag* for tha
 ::: {.callout-note}
 The bootstrap samples are not independent — they share most of their rows. So the trees are correlated, and the variance does not fall all the way to $\sigma^2/B$. That gap is what the next idea closes.
 :::
+
+## One patient, five hundred trees
+
+{{< video media/ForestVote.mp4 width="880" height="495" >}}
+
+A woman of `Pima.te` (glucose 193, BMI 34.9, age 25). The first five trees split 3 to 2; with 500 trees **62% say diabetic**, and she was. [`ranger`, $m = 2$, `seed = 17`.]{.muted}
+
+## Trees that all start alike
+
+{{< video media/Decorrelate.mp4 width="880" height="495" >}}
+
+The first question of 500 trees on `Pima.tr`. All seven variables on offer: **402 start with glucose**. Two at random: 140, and every variable gets a turn.
 
 ## Random forests: one more trick
 
@@ -129,6 +141,12 @@ In pairs · 10 minutes · Friday's data: trained on `Pima.tr` (200 women), teste
 :::
 
 ## [Section 2]{.section-kicker} Boosting {.section-slide background-color="#002f57"}
+
+## One small tree after another
+
+{{< video media/BoostResiduals.mp4 width="880" height="495" >}}
+
+Monday's eight patients. Each tiny tree is fitted to the mistakes left; half of it is added ($\lambda = 0.5$ here, to see it). Error 397 at the start, 1.1 after twenty trees.
 
 ## Boosting: learn from the mistakes, slowly
 
