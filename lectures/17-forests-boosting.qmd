@@ -55,6 +55,12 @@ On a table of customers, or of patients, this is the model that usually wins
 
 ## [Section 1]{.section-kicker} Many trees {.section-slide background-color="#002f57"}
 
+## One patient, five hundred trees
+
+{{< video media/ForestVote.mp4 width="880" height="495" >}}
+
+A woman of `Pima.te` (glucose 193, BMI 34.9, age 25). The first five trees split 3 to 2; with 500 trees **62% say diabetic**, and she was. [`ranger`, $m = 2$, `seed = 17`.]{.muted}
+
 ## The variance problem, and averaging
 
 A single tree is unstable: high variance. Statistics has one universal remedy for variance — **average**.

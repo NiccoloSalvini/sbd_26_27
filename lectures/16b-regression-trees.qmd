@@ -15,9 +15,9 @@ One yes/no question at a time, and at the end a decision. In a tree the **data c
 
 ## Which question would you ask first? {.nostretch}
 
-![](media/tree-which-question.png){width=72%}
+{{< video media/WhichQuestion.mp4 width="880" height="495" >}}
 
-Ten patients, five diabetic (gold). The tree picks the question that leaves each group **closest to one colour**. [Invented numbers.]{.muted}
+Ten invented patients, five diabetic. Glucose leaves 4 of 5 and 1 of 5; age leaves 3 of 5 and 2 of 5. The tree asks the question that leaves each group **closest to one colour**.
 
 ## Today
 
@@ -81,6 +81,12 @@ The algorithm is Friday's: try every variable and every cut point, keep the spli
 The prediction is a **staircase**: flat inside a leaf, a jump at every split. Hold that picture until Section 4.
 :::
 
+## Try every cut, keep the best
+
+{{< video media/BestCut.mp4 width="880" height="495" >}}
+
+Eight patients. Each cut predicts the average on its side; the bar is the error left over. `age < 69.5` leaves the least, 16.75: leaves of 3.75 and 9 days.
+
 ## By hand: one split
 
 ::: {.subtitle-frame}
@@ -100,12 +106,6 @@ Ages 48, 55, 61, 67, 72, 78, 84, 90; stays 3, 4, 3, 5, 8, 9, 7, 12. Mean 6.375, 
 **`age < 69.5` wins**: one question removes 77% of the RSS, 71.9 down to 16.75. Every patient under 69.5 is predicted 3.75 days, every patient over it 9.
 
 [All seven cut points were tried; these are the best three. Run it in R and nothing happens: `rpart` will not split fewer than 20 cases (`minsplit = 20`) unless you tell it `minsplit = 2`.]{.muted}
-
-## By hand, drawn {.nostretch}
-
-![](media/regtree-byhand.png){width=70%}
-
-The dotted lines are the residuals the RSS squares and adds: 2.75 left, 14 right, 9 of it the 90-year-old's 12 days.
 
 ## [Section 2]{.section-kicker} A tree for the obstetric unit {.section-slide background-color="#002f57"}
 

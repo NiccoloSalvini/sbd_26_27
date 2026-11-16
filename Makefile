@@ -30,10 +30,12 @@ SCENES_LAB := TwoMeans LeastSquares LogitCurve ShrinkPath Decompose
 SCENES_scenes := $(SCENES_11) $(SCENES_LAB)
 SCENES_scenes_12 := Dendrogram LinkageFour DendrogramRead
 SCENES_scenes_14 := Rotation PCAByHand ScreeChoice
+SCENES_scenes_16b := WhichQuestion BestCut
+SCENES_scenes_17 := ForestVote
 SCENES_scenes_18a := Boundary PerceptronByHand Perceptron GradientDescent
 SCENES_scenes_18b := Sigmoid HiddenLayer Overfitting
 SCENES_scenes_19 := DataSplit ValidationCurve ModelRace DeepScale AutoencoderPCA
-CLIP_FILES := scenes scenes_12 scenes_14 scenes_18a scenes_18b scenes_19
+CLIP_FILES := scenes scenes_12 scenes_14 scenes_16b scenes_17 scenes_18a scenes_18b scenes_19
 MEDIA := $(HOME)/.cache/sbd-manim-media/videos
 clips:
 	mkdir -p lectures/media

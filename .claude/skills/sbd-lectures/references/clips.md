@@ -55,6 +55,28 @@ Render in the background; a 50-second clip takes a minute or two at `-qm`.
 - Palette constants: `NAVY` stage, `CREAM` main ink, `GOLD` the thing to look at,
   `SKY` the second group, `MUTED` axes and secondary text.
 
+## The reel look (16 Nov 2026)
+
+Niccolò watched 3Blue1Brown's transformer video and asked for that style; the
+students need the method to be seen happening, with the least text possible.
+`scenes_16b.py` (WhichQuestion, BestCut) and `scenes_17.py` (ForestVote) are the
+models. What it means in a scene:
+
+- **One object from start to end, moved, not replaced**: the same ten dots fall
+  into two groups under each question; five tree icons become the first five
+  squares of 500. No scene change inside a clip.
+- **A bar next to every number**: a share, an error, a vote count is a bar and
+  its figure, never the figure alone.
+- **Input, model, output, left to right** when the clip is about a prediction.
+- **A number that changes is swapped, out then in** (`FadeOut` and only then
+  `FadeIn`); `Transform` between two `Text` garbles the digits mid-way and a
+  cross-fade overlaps them.
+- Simple, round, invented numbers are fine when the slide says they are
+  invented; real ones are computed in the scene or kept as a constant with its
+  source in the docstring (ForestVote's 500 votes come from `ranger`).
+- Keep the course navy and Libre Franklin: the black stage and the serif are
+  that channel's, not ours.
+
 ## Layout
 
 Frame is 14.2 × 8 units, origin at the centre. A plot on the left

@@ -431,6 +431,11 @@ line rotates, each gradient-descent step written out with its own numbers, every
 squared distance in a by-hand example. If a clip needs stretching to reach 40
 seconds it is missing a step that should be on screen.
 
+From 16 Nov 2026 a clip follows the reel look Niccolò asked for after 3Blue1Brown's
+transformer video (`scenes_16b.py` and `scenes_17.py` are the models; the rules are in
+the skill's `references/clips.md`): one object moved from start to end, a bar next to
+every number, a changing number swapped out-then-in, almost no text.
+
 New scenes set `WAIT_SCALE`/`PLAY_SCALE` to 1.0 and time their own waits; the
 two scales exist only to stretch the older ones. Captions go through
 `self.caption(...)`: one slot per clip, the old caption leaves before the new
@@ -443,8 +448,9 @@ to nothing ("start:three", "whichisw"). `make clips-preview` then
 from the code.
 
 `scenes.py` holds the helpers (`Stage`, `caption`, `label`, palette), lecture 11
-and the Module 1 lab; lectures 12, 14, 18 and 19 have a file each
-(`scenes_12.py`, `scenes_14.py`, `scenes_18a.py`, `scenes_18b.py`, `scenes_19.py`)
+and the Module 1 lab; lectures 12, 14, 16b, 17, 18 and 19 have a file each
+(`scenes_12.py`, `scenes_14.py`, `scenes_16b.py`, `scenes_17.py`, `scenes_18a.py`,
+`scenes_18b.py`, `scenes_19.py`)
 that starts `from scenes import *`, so two lectures' helpers never collide. The
 Makefile has one group per file (`SCENES_scenes_12 := …`, listed in `CLIP_FILES`);
 a new lecture's clips get a new file and a new group. The AND-gate scenes do their
