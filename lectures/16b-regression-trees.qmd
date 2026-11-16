@@ -7,11 +7,11 @@ date: 2026-11-16
 date-format: "dddd D MMMM YYYY"
 ---
 
-## A tree is a triage {.nostretch}
+## A tree is a triage
 
-![](media/tree-triage.png){width=72%}
+{{< video media/Triage.mp4 width="880" height="495" >}}
 
-One yes/no question at a time, and at the end a decision. In a tree the **data choose the questions**, not the head of the ward.
+Nine patients, two questions, three colours. Here a doctor wrote the questions; in a decision tree **the data write them**.
 
 ## Which question would you ask first? {.nostretch}
 
@@ -107,7 +107,19 @@ Ages 48, 55, 61, 67, 72, 78, 84, 90; stays 3, 4, 3, 5, 8, 9, 7, 12. Mean 6.375, 
 
 [All seven cut points were tried; these are the best three. Run it in R and nothing happens: `rpart` will not split fewer than 20 cases (`minsplit = 20`) unless you tell it `minsplit = 2`.]{.muted}
 
+## Keep asking, and the tree memorises
+
+{{< video media/Staircase.mp4 width="880" height="495" >}}
+
+Seven questions bring the error on the eight patients to zero. A ninth, 88 years old and 8 days: the big tree says 12, two leaves say 9. **Pruning** keeps the small one.
+
 ## [Section 2]{.section-kicker} A tree for the obstetric unit {.section-slide background-color="#002f57"}
+
+## Two questions, three leaves
+
+{{< video media/BirthTree.mp4 width="880" height="495" >}}
+
+189 births, gold if the baby weighed under 2 500 g. `weight < 49.65` kg, then uterine irritability: the tree the next slide grows in R.
 
 ## In R
 
@@ -172,6 +184,12 @@ In pairs · 10 minutes · the three-leaf tree, as `print(pruned)` gives it · 59
 
 ## [Section 3]{.section-kicker} Tree or line? {.section-slide background-color="#002f57"}
 
+## Hide a group, test on it, ten times
+
+{{< video media/CrossVal.mp4 width="880" height="495" >}}
+
+Ten groups of 19 births. The tree is grown on nine and tested on the tenth: it misses by 485 to 895 g, **713 g** over all ten.
+
 ## The honest comparison
 
 A tree is easy to read. That is not the same as predicting well. Compare it with what you already have, **on cases neither model has seen**:
@@ -219,11 +237,11 @@ In pairs · 10 minutes · `birthwt`, 10-fold cross-validation, the same folds fo
 
 ## [Section 4]{.section-kicker} Steps, not lines {.section-slide background-color="#002f57"}
 
-## What a staircase can and cannot do {.nostretch}
+## What a staircase can and cannot do
 
-![](media/regtree-ozone.png){width=70%}
+{{< video media/StepsVsLine.mp4 width="880" height="495" >}}
 
-New York, summer 1973, 116 days. The tree (navy, three splits) climbs in steps; the line (gold) climbs straight and, **under 15.8 °C, predicts negative ozone**.
+New York, summer 1973, 116 days. At 43 °C the tree repeats its last step, 90 ppb, and the line says 119; **under 15.8 °C the line predicts negative ozone**.
 
 ## Steps buy you two things, and cost you one
 
