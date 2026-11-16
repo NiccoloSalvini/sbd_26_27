@@ -7,38 +7,140 @@ date: 2026-11-16
 date-format: "dddd D MMMM YYYY"
 ---
 
+## On Friday Y was a class; today Y is a number
+
+::: {style="font-size:0.8em"}
+| Patient | Glucose (mg/dL) | Age | **Y** on Friday: diabetic | **Y** today: days in hospital |
+|:-:|:-:|:-:|:-:|:-:|
+| 1 | 137 | 63 | [yes]{style="color:#b8860b;font-weight:700"} | **8** |
+| 2 | 183 | 44 | [yes]{style="color:#b8860b;font-weight:700"} | **6** |
+| 3 | 131 | 57 | [yes]{style="color:#b8860b;font-weight:700"} | **9** |
+| 4 | 166 | 38 | [yes]{style="color:#b8860b;font-weight:700"} | **7** |
+| 5 | 95 | 71 | [yes]{style="color:#b8860b;font-weight:700"} | **4** |
+| 6 | 148 | 47 | no | **5** |
+| 7 | 89 | 54 | no | **3** |
+| 8 | 103 | 29 | no | **2** |
+| 9 | 112 | 66 | no | **4** |
+| 10 | 118 | 41 | no | **2** |
+
+: {tbl-colwidths="[12,20,12,28,28]"}
+:::
+
+Same patients, same columns. On Friday Y was a **class**: diabetic, yes or no. Today Y is a **number**: days in hospital.
+
+## Which question would you ask first? {.nostretch}
+
+::::: {.columns}
+::: {.column width="70%"}
+{{< video media/WhichQuestion.mp4 width="800" height="450" >}}
+:::
+::: {.column width="30%"}
+:::: {style="font-size:0.62em"}
+| | Glucose | Age | Diabetic |
+|:-:|:-:|:-:|:-:|
+| 1 | 137 | 63 | [yes]{style="color:#b8860b;font-weight:700"} |
+| 2 | 183 | 44 | [yes]{style="color:#b8860b;font-weight:700"} |
+| 3 | 131 | 57 | [yes]{style="color:#b8860b;font-weight:700"} |
+| 4 | 166 | 38 | [yes]{style="color:#b8860b;font-weight:700"} |
+| 5 | 95 | 71 | [yes]{style="color:#b8860b;font-weight:700"} |
+| 6 | 148 | 47 | no |
+| 7 | 89 | 54 | no |
+| 8 | 103 | 29 | no |
+| 9 | 112 | 66 | no |
+| 10 | 118 | 41 | no |
+::::
+:::
+:::::
+
+Gini from 0.50 to **0.32** with glucose, to **0.48** with age. Friday's rule: ask the question that lowers impurity most.
+
 ## A tree is a triage
 
 {{< video media/Triage.mp4 width="880" height="495" >}}
 
 Nine patients, two questions, three colours. Here a doctor wrote the questions; in a decision tree **the data write them**.
 
-## Which question would you ask first? {.nostretch}
+## A tree, in four words
 
-{{< video media/WhichQuestion.mp4 width="880" height="495" >}}
+:::: {.columns}
+::: {.column width="64%"}
+<svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" text-anchor="middle" style="width:100%;display:block">
+  <!-- branches -->
+  <g stroke="#5f6b75" stroke-width="2">
+    <line x1="300" y1="74" x2="110" y2="172"/><line x1="300" y1="74" x2="420" y2="172"/>
+    <line x1="420" y1="228" x2="290" y2="330"/><line x1="420" y1="228" x2="560" y2="330"/>
+  </g>
+  <g fill="#5f6b75" font-size="14">
+    <text x="188" y="118">yes</text><text x="378" y="118">no</text>
+    <text x="336" y="282">yes</text><text x="508" y="282">no</text>
+  </g>
+  <!-- root node -->
+  <rect x="200" y="18" width="200" height="56" rx="4" fill="#002f57"/>
+  <text x="300" y="42" fill="#fff" font-weight="600">Chest pain?</text>
+  <text x="300" y="62" fill="#fff" opacity=".8" font-size="14">9 patients</text>
+  <!-- internal node -->
+  <rect x="320" y="172" width="200" height="56" rx="4" fill="#fff" stroke="#002f57" stroke-width="2"/>
+  <text x="420" y="196" fill="#002f57" font-weight="600">Older than 65?</text>
+  <text x="420" y="216" fill="#5f6b75" font-size="14">7 patients</text>
+  <!-- leaves -->
+  <rect x="15" y="172" width="190" height="56" rx="4" fill="#e2725b"/>
+  <text x="110" y="196" fill="#002f57" font-weight="700">RED</text>
+  <text x="110" y="216" fill="#002f57" font-size="14">seen now · 2 patients</text>
+  <rect x="195" y="330" width="190" height="56" rx="4" fill="#e0b354"/>
+  <text x="290" y="354" fill="#002f57" font-weight="700">YELLOW</text>
+  <text x="290" y="374" fill="#002f57" font-size="14">within the hour · 3</text>
+  <rect x="465" y="330" width="190" height="56" rx="4" fill="#7fc48b"/>
+  <text x="560" y="354" fill="#002f57" font-weight="700">GREEN</text>
+  <text x="560" y="374" fill="#002f57" font-size="14">waits · 4 patients</text>
+  <!-- the four words, one at a time -->
+  <g fill="#b8860b" font-weight="600" text-anchor="start" font-size="17">
+    <g class="fragment" data-fragment-index="1"><text x="420" y="40">① Root node</text><text x="420" y="62" fill="#5f6b75" font-weight="400" font-size="15">the first question, asked of everyone</text></g>
+    <g class="fragment" data-fragment-index="2"><text x="432" y="112">② Branch</text><text x="432" y="134" fill="#5f6b75" font-weight="400" font-size="15">the answer: yes or no</text></g>
+    <g class="fragment" data-fragment-index="3"><text x="540" y="192">③ Internal node</text><text x="540" y="214" fill="#5f6b75" font-weight="400" font-size="15">another question,</text><text x="540" y="234" fill="#5f6b75" font-weight="400" font-size="15">for those who got here</text></g>
+    <g class="fragment" data-fragment-index="4"><text x="20" y="352">④ Leaf</text><text x="20" y="374" fill="#5f6b75" font-weight="400" font-size="15">no more questions:</text><text x="20" y="394" fill="#5f6b75" font-weight="400" font-size="15">a group and its decision</text></g>
+  </g>
+</svg>
+:::
+::: {.column width="36%"}
+:::: {style="font-size:0.75em"}
+| Patient | Chest pain | Over 65 |
+|:-:|:-:|:-:|
+| 1 | yes | no |
+| 2 | no | yes |
+| 3 | no | no |
+| 4 | no | no |
+| 5 | yes | yes |
+| 6 | no | yes |
+| 7 | no | no |
+| 8 | no | yes |
+| 9 | no | no |
+::::
+:::
+::::
 
-Gini from 0.50 to **0.32** with glucose, to **0.48** with age. Friday's rule: ask the question that lowers impurity most.
+The clip's nine patients. Follow the answers from the root: **every patient ends in exactly one leaf**. Patient 5 is over 65, but chest pain sends them to red first.
 
 ## Today
 
 | Time | | Min |
 |---|---|---|
-| 17:00 | A tree in two pictures · questions | 10' |
+| 17:00 | Y becomes a number · two clips · a tree's four parts | 10' |
 | 17:10 | A leaf predicts a number: one split, by hand | 15' |
-| 17:25 | A tree for the obstetric unit · In R · **Drill 1** | 25' |
+| 17:25 | 189 births: the data, a tree in R · **Drill 1** | 25' |
 | 17:50 | [**Break**]{.gold} | [10']{.gold} |
 | 18:00 | Tree or line? The cross-validated error · **Drill 2** | 25' |
-| 18:25 | Steps, not lines: interactions and the edge of the data · **Drill 3** | 30' |
+| 18:25 | Steps, not lines · one tree is not enough: tomorrow's forests | 30' |
 | 18:55 | Before the lab | 5' |
 
 : {tbl-colwidths="[14,76,10]"}
 
 ## Objectives
 
-- Grow a regression tree by hand: the split that lowers the residual sum of squares most
-- Prune it and read it the way an obstetric unit would, leaf by leaf
-- Compare it honestly with a linear regression, on cross-validated error
-- See what steps can do that a line cannot, and what they cannot do at all
+- How a tree predicts a number, days in hospital or grams at birth, and how it picks its questions
+- How big to let it grow: pruning, as on Friday
+- Tree or straight line: which predicts better on patients neither has seen
+- What steps can do that a line cannot, and what neither can do
+- Why one tree is not enough: the step to tomorrow's random forests
 
 ## Why a manager cares
 
@@ -62,24 +164,69 @@ A regression gives one formula for everybody; a tree gives **a few groups and th
 
 ![](media/tree-leaf-number.png){width=72%}
 
-Eight patients and their days in hospital. Same kind of question; each leaf answers with **the average of its patients**.
+Each leaf answers with **the average of its patients**. R writes the question as `age < 69.5`, halfway between 67 and 72, and sends the *yes* left.
 
 ## Same tree, a number in each leaf
 
-On Friday each leaf predicted a class. Now $y$ is a number, and two things change:
-
-- A leaf predicts **the mean of $y$** for the training cases that reach it
-- A split is scored by the **residual sum of squares** of its two sides, summed over the leaves:
+- A leaf predicts **the mean of $y$**, not a class: the average stay of the patients that reach it
+- A leaf is good when its patients are **alike**: square each one's distance from the mean and add them up, the **residual sum of squares**
 
 $$
 \text{RSS} \;=\; \sum_{\text{leaves } m} \; \sum_{i \in m} \left(y_i - \bar y_m\right)^2
 $$
 
-The algorithm is Friday's: try every variable and every cut point, keep the split with the lowest RSS, then repeat inside each side.
+RSS plays Gini's part: equal stays give 0, as one colour gave Gini 0. It is Module 1's RSS: `lm` picks the line that makes it smallest, the tree the cut.
 
 ::: {.callout-note}
 The prediction is a **staircase**: flat inside a leaf, a jump at every split. Hold that picture until Section 4.
 :::
+
+## The data: eight patients
+
+:::: {.columns}
+::: {.column width="38%"}
+:::: {style="font-size:0.8em"}
+| Patient | Age (X) | Days in hospital (Y) |
+|:-:|:-:|:-:|
+| 1 | 48 | **3** |
+| 2 | 55 | **4** |
+| 3 | 61 | **3** |
+| 4 | 67 | **5** |
+| 5 | 72 | **8** |
+| 6 | 78 | **9** |
+| 7 | 84 | **7** |
+| 8 | 90 | **12** |
+::::
+:::
+::: {.column width="62%"}
+<svg viewBox="0 0 520 380" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" text-anchor="middle" style="width:100%;max-height:400px;display:block">
+  <line x1="70" y1="320" x2="500" y2="320" stroke="#5f6b75" stroke-width="1.5"/>
+  <line x1="70" y1="320" x2="70" y2="20" stroke="#5f6b75" stroke-width="1.5"/>
+  <text x="114" y="342" fill="#5f6b75" font-size="14">50</text>
+  <text x="201" y="342" fill="#5f6b75" font-size="14">60</text>
+  <text x="289" y="342" fill="#5f6b75" font-size="14">70</text>
+  <text x="376" y="342" fill="#5f6b75" font-size="14">80</text>
+  <text x="464" y="342" fill="#5f6b75" font-size="14">90</text>
+  <text x="58" y="325" fill="#5f6b75" font-size="14" text-anchor="end">0</text>
+  <text x="58" y="213" fill="#5f6b75" font-size="14" text-anchor="end">5</text>
+  <text x="58" y="102" fill="#5f6b75" font-size="14" text-anchor="end">10</text>
+  <text x="285" y="370" fill="#5f6b75" font-size="15">age (X)</text>
+  <text x="74" y="14" fill="#5f6b75" font-size="15" text-anchor="start">days in hospital (Y)</text>
+  <line x1="70" y1="177.8" x2="500" y2="177.8" stroke="#b8860b" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="80" y="170" fill="#b8860b" font-size="15" font-weight="700" text-anchor="start">mean 6.4 days</text>
+  <circle cx="96.2" cy="253.1" r="8" fill="#002f57"/>
+  <circle cx="157.5" cy="230.8" r="8" fill="#002f57"/>
+  <circle cx="210.0" cy="253.1" r="8" fill="#002f57"/>
+  <circle cx="262.5" cy="208.5" r="8" fill="#002f57"/>
+  <circle cx="306.2" cy="141.5" r="8" fill="#002f57"/>
+  <circle cx="358.8" cy="119.2" r="8" fill="#002f57"/>
+  <circle cx="411.2" cy="163.8" r="8" fill="#002f57"/>
+  <circle cx="463.8" cy="52.3" r="8" fill="#002f57"/>
+</svg>
+:::
+::::
+
+Y is a number: days in hospital. With no question, the best guess for everyone is the mean, **6.4 days**. Which age, asked as *older than…?*, splits them into two groups with similar stays?
 
 ## Try every cut, keep the best
 
@@ -89,11 +236,13 @@ Eight patients. Each cut predicts the average on its side; the bar is the error 
 
 ## By hand: one split
 
-::: {.subtitle-frame}
-Eight patients, age and length of stay (days)
-:::
+| Age | 48 | 55 | 61 | 67 | 72 | 78 | 84 | 90 |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **Days** | 3 | 4 | 3 | 5 | 8 | 9 | 7 | 12 |
 
-Ages 48, 55, 61, 67, 72, 78, 84, 90; stays 3, 4, 3, 5, 8, 9, 7, 12. Mean 6.375, **RSS 71.9**.
+: {tbl-colwidths="[12,11,11,11,11,11,11,11,11]"}
+
+With no question: mean 6.375 days, **RSS 71.9**. Three of the seven cuts:
 
 | Candidate | Left: mean · RSS | Right: mean · RSS | RSS after |
 |---|---|---|---|
@@ -105,7 +254,7 @@ Ages 48, 55, 61, 67, 72, 78, 84, 90; stays 3, 4, 3, 5, 8, 9, 7, 12. Mean 6.375, 
 
 **`age < 69.5` wins**: one question removes 77% of the RSS, 71.9 down to 16.75. Every patient under 69.5 is predicted 3.75 days, every patient over it 9.
 
-[All seven cut points were tried; these are the best three. Run it in R and nothing happens: `rpart` will not split fewer than 20 cases (`minsplit = 20`) unless you tell it `minsplit = 2`.]{.muted}
+[One RSS by hand, left of 69.5: (3 − 3.75)² + (4 − 3.75)² + (3 − 3.75)² + (5 − 3.75)² = 2.75. These are the best three of seven cuts; in R they need `minsplit = 2`.]{.muted}
 
 ## Keep asking, and the tree memorises
 
@@ -115,6 +264,24 @@ Seven questions bring the error on the eight patients to zero. A ninth, 88 years
 
 ## [Section 2]{.section-kicker} A tree for the obstetric unit {.section-slide background-color="#002f57"}
 
+## The data: 189 births
+
+::: {.subtitle-frame}
+`birthwt` (package MASS) · Springfield (USA), 1986 · one row per mother
+:::
+
+| Column | What it records | Column | What it records |
+|---|---|---|---|
+| `bwt` | **to predict**: birth weight, g | `ptl` | earlier premature labours |
+| `age` | the mother's age | `ht` | hypertension, yes or no |
+| `weight` | weight before pregnancy, kg | `ui` | uterine irritability: frequent contractions, a warning of preterm birth |
+| `smoke` | smoked in pregnancy | `ftv` | doctor visits, first three months |
+| `race` | white, black, other | | |
+
+: {tbl-colwidths="[10,38,7,45]"}
+
+Under **2 500 g** is *low birth weight* (WHO): 59 of the 189 babies. Average: 2 945 g.
+
 ## Two questions, three leaves
 
 {{< video media/BirthTree.mp4 width="880" height="495" >}}
@@ -123,24 +290,39 @@ Seven questions bring the error on the eight patients to zero. A ninth, 88 years
 
 ## In R
 
-```{.r code-line-numbers="1-4|6-8|10|12-14|16"}
+```{.r code-line-numbers="1-6|8-10|11|12-15"}
 library(MASS); library(rpart)
-d <- birthwt                                       # 189 births, Springfield (USA), 1986
-d$weight <- round(d$lwt * 0.4536, 1)               # mother's weight: pounds to kg
-d$ui <- factor(d$ui, labels = c("no", "yes"))      # uterine irritability; race, smoke, ht the same way
+d <- birthwt                                    # 189 births, USA, 1986
+d$weight <- round(d$lwt * 0.4536, 1)            # mother's weight: pounds to kg
+d$race <- factor(d$race, labels = c("white", "black", "other"))
+d$smoke <- factor(d$smoke); d$ht <- factor(d$ht) # 0/1 codes become categories
+d$ui <- factor(d$ui, labels = c("no", "yes"))
 
 set.seed(16)
 fit <- rpart(bwt ~ age + weight + race + smoke + ptl + ht + ui + ftv,
-             data = d, method = "anova")           # "anova": y is a number, in grams
-
-printcp(fit)                                       # the same table as Friday's
-
-cpt <- fit$cptable; i <- which.min(cpt[, "xerror"])
-ok  <- cpt[, "xerror"] < cpt[i, "xerror"] + cpt[i, "xstd"]   # within one standard error
-pruned <- prune(fit, cp = cpt[which(ok)[1], "CP"])           # the smallest such tree
-
-print(pruned)
+             data = d, method = "anova")        # anova: y is a number, grams
+printcp(fit)                                    # the same table as Friday's
+cpt <- fit$cptable; best <- which.min(cpt[, "xerror"])   # the lowest xerror
+limit <- cpt[best, "xerror"] + cpt[best, "xstd"]         # 1-SE: plus one xstd
+small <- which(cpt[, "xerror"] < limit)[1]               # smallest tree under it
+pruned <- prune(fit, cp = cpt[small, "CP"]); print(pruned)  # by eye: cp = 0.05
 ```
+
+## What `rpart()` chose for you
+
+```{.r}
+rpart(bwt ~ age + weight + ..., data = d, method = "anova",   # what you wrote
+      minsplit = 20, minbucket = 7, maxdepth = 30, cp = 0.01)  # what R added
+```
+
+<svg viewBox="0 0 1160 326" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" text-anchor="middle" style="width:100%;display:block;margin-top:6px">
+  <g class="fragment"><text x="145" y="22" font-family="JetBrains Mono, monospace" font-size="19" font-weight="700" fill="#002f57">minsplit = 20</text><text x="145" y="46" font-size="15" fill="#5f6b75">the smallest group still asked</text><line x1="145" y1="102" x2="85" y2="148" stroke="#5f6b75" stroke-width="2" /><line x1="145" y1="102" x2="205" y2="148" stroke="#5f6b75" stroke-width="2" /><line x1="205" y1="188" x2="182" y2="210" stroke="#5f6b75" stroke-width="2" stroke-dasharray="4 4"/><line x1="205" y1="188" x2="228" y2="210" stroke="#5f6b75" stroke-width="2" stroke-dasharray="4 4"/><rect x="80" y="62" width="130" height="40" rx="4" fill="#002f57"/><text x="145.0" y="87" font-size="15" fill="#fff" font-weight="600">147 mothers</text><rect x="30" y="148" width="110" height="40" rx="4" fill="#fbf1d9" stroke="#b8860b" stroke-width="2.5"/><text x="85.0" y="173" font-size="15" fill="#002f57" font-weight="600">17 mothers</text><rect x="150" y="148" width="110" height="40" rx="4" fill="#fff" stroke="#002f57" stroke-width="2"/><text x="205.0" y="173" font-size="15" fill="#002f57" font-weight="600">130 mothers</text><text x="145" y="234" font-size="15" font-weight="700" fill="#b8860b">17 &lt; 20: no more questions</text><text x="145" y="264" font-size="14.5" fill="#5f6b75">A group smaller than minsplit</text><text x="145" y="284" font-size="14.5" fill="#5f6b75">is never asked another question</text><text x="145" y="316" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#002f57">minsplit = 100 → 3 leaves</text></g>
+  <g class="fragment"><text x="435" y="22" font-family="JetBrains Mono, monospace" font-size="19" font-weight="700" fill="#002f57">minbucket = 7</text><text x="435" y="46" font-size="15" fill="#5f6b75">the smallest leaf allowed</text><line x1="435" y1="102" x2="375" y2="148" stroke="#5f6b75" stroke-width="2" /><line x1="435" y1="102" x2="495" y2="148" stroke="#5f6b75" stroke-width="2" /><line x1="375" y1="188" x2="352" y2="210" stroke="#5f6b75" stroke-width="2" stroke-dasharray="4 4"/><line x1="375" y1="188" x2="398" y2="210" stroke="#5f6b75" stroke-width="2" stroke-dasharray="4 4"/><rect x="370" y="62" width="130" height="40" rx="4" fill="#002f57"/><text x="435.0" y="87" font-size="15" fill="#fff" font-weight="600">44 mothers</text><rect x="320" y="148" width="110" height="40" rx="4" fill="#fff" stroke="#002f57" stroke-width="2"/><text x="375.0" y="173" font-size="15" fill="#002f57" font-weight="600">36 mothers</text><rect x="440" y="148" width="110" height="40" rx="4" fill="#fbf1d9" stroke="#b8860b" stroke-width="2.5"/><text x="495.0" y="173" font-size="15" fill="#002f57" font-weight="600">8 mothers</text><text x="435" y="234" font-size="15" font-weight="700" fill="#b8860b">smallest leaf: 8, not under 7</text><text x="435" y="264" font-size="14.5" fill="#5f6b75">No split may leave a leaf smaller</text><text x="435" y="284" font-size="14.5" fill="#5f6b75">than minbucket (minsplit ÷ 3)</text><text x="435" y="316" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#002f57">minbucket = 30 → 4 leaves</text></g>
+  <g class="fragment"><text x="725" y="22" font-family="JetBrains Mono, monospace" font-size="19" font-weight="700" fill="#002f57">maxdepth = 30</text><text x="725" y="46" font-size="15" fill="#5f6b75">questions in a row, at most</text><line x1="700" y1="82" x2="650" y2="102" stroke="#5f6b75" stroke-width="2" /><line x1="700" y1="82" x2="750" y2="102" stroke="#b8860b" stroke-width="3"/><line x1="750" y1="122" x2="720" y2="142" stroke="#5f6b75" stroke-width="2" /><line x1="750" y1="122" x2="780" y2="142" stroke="#b8860b" stroke-width="3"/><line x1="780" y1="162" x2="755" y2="182" stroke="#5f6b75" stroke-width="2" /><line x1="780" y1="162" x2="805" y2="182" stroke="#b8860b" stroke-width="3"/><rect x="680" y="62" width="40" height="20" rx="3" fill="#002f57"/><rect x="630" y="102" width="40" height="20" rx="3" fill="#e9edf1"/><rect x="730" y="102" width="40" height="20" rx="3" fill="#002f57"/><rect x="700" y="142" width="40" height="20" rx="3" fill="#e9edf1"/><rect x="760" y="142" width="40" height="20" rx="3" fill="#002f57"/><rect x="735" y="182" width="40" height="20" rx="3" fill="#e9edf1"/><rect x="785" y="182" width="40" height="20" rx="3" fill="#e9edf1"/><g font-size="15" font-weight="700" fill="#b8860b"><text x="738" y="90">1</text><text x="778" y="130">2</text><text x="806" y="170">3</text></g><text x="725" y="234" font-size="15" font-weight="700" fill="#b8860b">our tree: 6 deep; 30 never reached</text><text x="725" y="264" font-size="14.5" fill="#5f6b75">The most questions from the root</text><text x="725" y="284" font-size="14.5" fill="#5f6b75">to any leaf</text><text x="725" y="316" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#002f57">maxdepth = 2 → 4 leaves</text></g>
+  <g class="fragment"><text x="1015" y="22" font-family="JetBrains Mono, monospace" font-size="19" font-weight="700" fill="#002f57">cp = 0.01</text><text x="1015" y="46" font-size="15" fill="#5f6b75">a split must be worth it</text><line x1="1015" y1="102" x2="960" y2="148" stroke="#5f6b75" stroke-width="2" stroke-dasharray="4 4"/><line x1="1015" y1="102" x2="1070" y2="148" stroke="#5f6b75" stroke-width="2" stroke-dasharray="4 4"/><rect x="950" y="62" width="130" height="40" rx="4" fill="#fbf1d9" stroke="#b8860b" stroke-width="2.5"/><text x="1015.0" y="87" font-size="15" fill="#002f57" font-weight="600">23 mothers</text><rect x="915" y="148" width="90" height="40" rx="4" fill="none" stroke="#5f6b75" stroke-width="1.5" stroke-dasharray="5 4"/><text x="960.0" y="173" font-size="15" fill="#5f6b75">12 mothers</text><rect x="1025" y="148" width="90" height="40" rx="4" fill="none" stroke="#5f6b75" stroke-width="1.5" stroke-dasharray="5 4"/><text x="1070.0" y="173" font-size="15" fill="#5f6b75">11 mothers</text><text x="1015" y="150" font-size="34" font-weight="700" fill="#b8860b">✗</text><text x="1015" y="234" font-size="15" font-weight="700" fill="#b8860b">split on age: R² + 0.3%, not 1%</text><text x="1015" y="264" font-size="14.5" fill="#5f6b75">A split is made only if it</text><text x="1015" y="284" font-size="14.5" fill="#5f6b75">raises R² by at least cp</text><text x="1015" y="316" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#002f57">cp = 0.05 → the 3 leaves</text></g>
+</svg>
+
+Defaults on the 189 births: **10 leaves, 9 questions, 6 deep**. Raise any of the four and the tree shrinks. `method` only says what a leaf gives: a mean (`"anova"`) or a majority (`"class"`).
 
 ## The table, read for a number
 
@@ -150,8 +332,9 @@ print(pruned)
 | `xerror` | 1.01 | 1.04 | 0.87 | 0.86 | **0.82** | 0.87 | 0.88 | 0.91 |
 | `xstd` | 0.102 | 0.106 | 0.090 | 0.085 | 0.082 | 0.087 | 0.087 | 0.092 |
 
-- `rel error` is now the RSS over the root's RSS, so **1 − `rel error` is the R²** on the training data
-- Minimum `xerror` 0.82 at 5 splits; plus its `xstd`, 0.90. The smallest tree under 0.90 has **2 splits, three leaves**
+- `rel error`: the RSS still left, as a share of the RSS with no question. Section 1's cut left 16.75 / 71.9 = 0.23, the 77% removed. So **1 − `rel error` is the R²** on the training data
+- `xerror`: the same share, on births the tree did not see (cross-validation, as on Friday)
+- Friday's 1-SE rule: minimum `xerror` 0.82 at 5 splits, plus its `xstd`, 0.90. The smallest tree under 0.90 has **2 splits, three leaves**
 - Its R² is 1 − 0.83 = **0.17**. Birth weight is mostly what these eight columns do not measure
 
 ## [Drill 1]{.drill-kicker} Who goes to the high-risk clinic?
@@ -184,25 +367,25 @@ In pairs · 10 minutes · the three-leaf tree, as `print(pruned)` gives it · 59
 
 ## [Section 3]{.section-kicker} Tree or line? {.section-slide background-color="#002f57"}
 
-## Hide a group, test on it, ten times
-
-{{< video media/CrossVal.mp4 width="880" height="495" >}}
-
-Ten groups of 19 births. The tree is grown on nine and tested on the tenth: it misses by 485 to 895 g, **713 g** over all ten.
-
 ## The honest comparison
 
 A tree is easy to read. That is not the same as predicting well. Compare it with what you already have, **on cases neither model has seen**:
 
 - Cross-validation, as in Module 1: ten folds, each fold fitted on nine tenths and tested on the tenth
 - Inside each fold the tree is grown and pruned again: its size is part of the model
-- Report the **root mean squared error**, in grams: how far a prediction typically lands from the baby
+- Report the **root mean squared error**, $\sqrt{\text{RSS}/n}$: Section 1's RSS made per baby and put back in grams. How far a prediction typically lands from the baby
 
 ```{.r}
 rmse <- sqrt(mean((d$bwt[test] - predict(model, d[test, ]))^2))
 ```
 
 The baseline to beat is the dullest model there is: **everyone gets the average**, 2 945 g.
+
+## Hide a group, test on it, ten times
+
+{{< video media/CrossVal.mp4 width="880" height="495" >}}
+
+Ten groups of 19 births. The tree is grown on nine and tested on the tenth: it misses by 485 to 895 g, **713 g** over all ten.
 
 ## [Drill 2]{.drill-kicker} Tree or line for the obstetric unit?
 
@@ -241,53 +424,75 @@ In pairs · 10 minutes · `birthwt`, 10-fold cross-validation, the same folds fo
 
 {{< video media/StepsVsLine.mp4 width="880" height="495" >}}
 
-New York, summer 1973, 116 days. At 43 °C the tree repeats its last step, 90 ppb, and the line says 119; **under 15.8 °C the line predicts negative ozone**.
+New York, summer 1973: on high-ozone days, asthma admissions go up. Temperature alone: at 43 °C the tree says 90 ppb, the line 119; **under 15.8 °C the line predicts negative ozone**.
 
 ## Steps buy you two things, and cost you one
 
 - **Thresholds**: the tree says ozone stays around 19 ppb up to 25 °C, then jumps. A line spreads that jump over the whole range
-- **Interactions, found for free**: a split on wind can appear on one side of the temperature split and not on the other. A line gives every day the same effect of wind unless you write the interaction yourself
+- **Interactions, found for free**: you met one in the obstetric tree. It asks about uterine irritability only of mothers over 49.65 kg; lighter mothers never get the question. A line gives every mother the same effect of every column unless you write the interaction yourself
 - **No extrapolation**: past the hottest day in the data the tree repeats its last leaf, 90 ppb, forever. The line keeps climbing, 119 ppb at 43 °C, whether or not ozone does
 
 ::: {.callout-important title="Attention"}
 Neither model knows anything about a day hotter than any it has seen. The tree hides it by going flat, the line by going straight. Before you quote a prediction, check that the case is **inside the range of the data**.
 :::
 
-## [Drill 3]{.drill-kicker} The heatwave alert
+## [Section 5]{.section-kicker} One tree is not enough {.section-slide background-color="#002f57"}
+
+## Grow it to the end: 182 leaves for 189 mothers
+
+<svg viewBox="0 0 960 392" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" text-anchor="middle" style="width:100%;max-height:430px;display:block">
+  <line x1="90" y1="330" x2="950" y2="330" stroke="#5f6b75" stroke-width="1.5"/>
+  <line x1="90" y1="330" x2="90" y2="20" stroke="#5f6b75" stroke-width="1.5"/>
+  <text x="90" y="352" fill="#5f6b75" font-size="15">1</text>
+  <text x="320" y="352" fill="#5f6b75" font-size="15">50</text>
+  <text x="555" y="352" fill="#5f6b75" font-size="15">100</text>
+  <text x="790" y="352" fill="#5f6b75" font-size="15">150</text>
+  <text x="940" y="352" fill="#5f6b75" font-size="15">182</text>
+  <text x="78" y="335" fill="#5f6b75" font-size="15" text-anchor="end">0.0</text>
+  <text x="78" y="241" fill="#5f6b75" font-size="15" text-anchor="end">0.5</text>
+  <text x="78" y="148" fill="#5f6b75" font-size="15" text-anchor="end">1.0</text>
+  <text x="78" y="54" fill="#5f6b75" font-size="15" text-anchor="end">1.5</text>
+  <text x="520" y="384" fill="#5f6b75" font-size="16">leaves</text>
+  <text x="96" y="16" fill="#5f6b75" font-size="15" text-anchor="start">error left, as a share of the error with no question</text>
+  <line x1="90" y1="142.5" x2="950" y2="142.5" stroke="#5f6b75" stroke-width="1.5" stroke-dasharray="3 5"/>
+  <text x="945" y="162" fill="#5f6b75" font-size="14" text-anchor="end">no question: the average for every baby</text>
+  <polyline points="90.0,142.5 94.7,158.3 99.4,173.7 108.8,190.0 118.2,203.5 127.6,214.5 132.3,219.2 137.0,223.7 141.7,227.8 146.4,231.1 155.7,236.3 165.1,240.9 169.8,243.2 174.5,245.5 183.9,249.8 188.6,251.9 193.3,253.8 212.1,261.2 216.8,263.0 226.2,266.6 240.3,271.9 254.4,276.8 259.1,278.3 263.8,279.7 268.5,281.0 277.8,283.7 282.5,284.8 287.2,286.0 291.9,287.2 296.6,288.3 301.3,289.4 306.0,290.5 310.7,291.6 315.4,292.7 320.1,293.6 324.8,294.5 329.5,295.4 334.2,296.3 338.9,297.1 343.6,297.9 348.3,298.8 357.7,300.3 362.4,301.1 367.1,301.9 376.5,303.4 381.2,304.1 385.9,304.9 395.2,306.3 409.3,308.5 414.0,309.2 423.4,310.6 428.1,311.3 432.8,312.0 437.5,312.7 442.2,313.3 446.9,314.0 451.6,314.6 456.3,315.2 461.0,315.8 465.7,316.4 470.4,316.9 484.5,318.5 498.6,320.1 503.3,320.7 508.0,321.2 512.7,321.7 517.3,322.1 526.7,322.8 531.4,323.1 536.1,323.5 540.8,323.8 545.5,324.1 554.9,324.6 559.6,324.8 564.3,325.0 569.0,325.3 573.7,325.5 578.4,325.7 583.1,325.9 587.8,326.1 592.5,326.3 601.9,326.7 606.6,326.9 611.3,327.1 620.7,327.4 625.4,327.6 630.1,327.7 634.8,327.9 639.4,328.0 644.1,328.2 653.5,328.4 662.9,328.7 667.6,328.8 672.3,328.9 681.7,329.1 686.4,329.1 691.1,329.2 695.8,329.2 700.5,329.3 709.9,329.4 714.6,329.4 719.3,329.4 724.0,329.5 728.7,329.5 733.4,329.5 738.1,329.6 742.8,329.6 747.5,329.6 752.2,329.6 756.9,329.7 761.5,329.7 770.9,329.7 780.3,329.8 785.0,329.8 789.7,329.8 794.4,329.8 808.5,329.8 813.2,329.8 817.9,329.9 822.6,329.9 832.0,329.9 836.7,329.9 841.4,329.9 850.8,329.9 855.5,329.9 860.2,329.9 864.9,329.9 869.6,329.9 874.3,329.9 879.0,329.9 883.6,329.9 888.3,329.9 897.7,329.9 902.4,329.9 921.2,329.9 925.9,329.9 930.6,329.9 935.3,329.9 940.0,329.9" fill="none" stroke="#002f57" stroke-width="3"/>
+  <polyline points="90.0,140.2 94.7,135.6 99.4,167.7 108.8,164.6 118.2,156.6 127.6,165.3 132.3,169.9 137.0,166.8 141.7,170.4 146.4,155.7 155.7,146.6 165.1,144.3 169.8,144.3 174.5,140.7 183.9,139.1 188.6,127.7 193.3,117.1 212.1,116.6 216.8,113.6 226.2,112.3 240.3,108.1 254.4,106.0 259.1,106.6 263.8,98.7 268.5,98.7 277.8,94.1 282.5,92.4 287.2,92.0 291.9,91.8 296.6,87.7 301.3,86.6 306.0,86.6 310.7,85.7 315.4,81.8 320.1,76.0 324.8,74.6 329.5,66.0 334.2,67.4 338.9,67.4 343.6,65.9 348.3,62.4 357.7,62.4 362.4,62.0 367.1,61.6 376.5,61.6 381.2,61.6 385.9,61.5 395.2,61.5 409.3,61.5 414.0,61.8 423.4,62.1 428.1,59.6 432.8,59.9 437.5,60.1 442.2,54.9 446.9,54.8 451.6,53.8 456.3,53.1 461.0,53.6 465.7,51.8 470.4,51.9 484.5,50.2 498.6,50.2 503.3,50.6 508.0,51.8 512.7,51.1 517.3,49.2 526.7,50.3 531.4,50.3 536.1,50.8 540.8,50.0 545.5,48.6 554.9,49.5 559.6,49.5 564.3,49.5 569.0,47.7 573.7,46.1 578.4,45.2 583.1,47.8 587.8,47.9 592.5,48.7 601.9,48.9 606.6,48.2 611.3,49.4 620.7,49.6 625.4,49.6 630.1,50.0 634.8,52.8 639.4,53.4 644.1,52.4 653.5,52.4 662.9,53.1 667.6,51.1 672.3,51.5 681.7,52.0 686.4,54.0 691.1,55.1 695.8,55.4 700.5,55.6 709.9,55.6 714.6,55.9 719.3,55.5 724.0,55.5 728.7,55.5 733.4,55.9 738.1,55.9 742.8,56.0 747.5,56.6 752.2,56.5 756.9,56.3 761.5,56.3 770.9,56.3 780.3,56.1 785.0,56.5 789.7,56.5 794.4,55.9 808.5,55.9 813.2,55.8 817.9,55.8 822.6,55.8 832.0,55.8 836.7,56.4 841.4,56.5 850.8,56.5 855.5,56.7 860.2,56.7 864.9,56.5 869.6,56.4 874.3,56.4 879.0,56.6 883.6,56.5 888.3,56.4 897.7,56.4 902.4,56.6 921.2,56.6 925.9,56.6 930.6,56.5 935.3,56.5 940.0,56.5" fill="none" stroke="#b8860b" stroke-width="3"/>
+  <circle cx="99.4" cy="167.7" r="7" fill="#b8860b"/>
+  <text x="113" y="194" fill="#b8860b" font-size="15" font-weight="700" text-anchor="start">3 leaves, pruned</text>
+  <text x="945" y="45" fill="#b8860b" font-size="16" font-weight="700" text-anchor="end">births it did not see: 1.46</text>
+  <text x="945" y="318" fill="#002f57" font-size="16" font-weight="700" text-anchor="end">the 189 births it grew on: 0.00</text>
+</svg>
+
+`cp = 0, minsplit = 2`: on the births it grew on, the tree is **14 g** off. On births it did not see (cross-validated), **about 880 g**: worse than the average. It learnt these 189 mothers, not births: **overfitting**.
+
+## Same births, drawn again: a different tree
 
 ::: {.subtitle-frame}
-In pairs · 10 minutes · `rpart(Ozone ~ temp + wind)`, 3 splits · 25 of 116 days above 70 ppb
+The 189 births drawn again at random, eight times: some mothers twice, some not at all
 :::
 
-| Leaf | Path | Days | Mean ozone | Days above 70 ppb |
-|---|---|---|---|---|
-| A | `temp < 28.05` · `wind ≥ 11.5` km/h | 69 | 22 ppb | 0 |
-| B | `temp < 28.05` · `wind < 11.5` km/h | 10 | 56 ppb | 2 |
-| C | `28.05 ≤ temp < 30.85` | 20 | 63 ppb | 6 |
-| D | `temp ≥ 30.85` | 17 | 90 ppb | 17 |
+::: {style="font-size:0.8em"}
+| Sample | First question | Leaves after the 1-SE prune |
+|:-:|---|:-:|
+| 1 | mother's weight < 49.45 kg | 3 |
+| 2 | mother's weight < 52.4 kg | 1: no question survives |
+| 3 | mother's weight < 50.35 kg | 2 |
+| 4 | mother's weight < 48.95 kg | 4 |
+| 5 | an earlier premature labour | 9 |
+| 6 | hypertension | 5 |
+| 7 | race: black or other | 4 |
+| 8 | uterine irritability | 3 |
 
-: {tbl-colwidths="[8,44,10,18,20]"}
-
-1. Wind appears only on the cooler days. What does that mean, in words?
-2. Tomorrow: 40 °C, wind 6.4 km/h. Tree: 90 ppb; `lm`: 108. Hottest day in the data: 36.1 °C. Which number do you quote?
-3. Do you alert asthma patients and their GPs? One sentence.
-
-## [Drill 3 · answer]{.drill-kicker} Alert, and quote neither number
-
-- **Wind**: on mild days still air keeps ozone high (56 ppb against 22); above 28 °C the tree splits on temperature again, not on wind. That is an **interaction**, and nobody asked the tree for it
-- **Neither number is a forecast**. 90 is the average of the 17 days between 31.1 and 36.1 °C; 108 is a straight line drawn past the hottest day on record
-- **Send the alert anyway**: every one of the 17 days above 30.85 °C was over 70 ppb, and both models agree it will be well over
-
-::: {.callout-tip title="A sentence that defends it"}
-"Send the alert: every day above 31 °C in our data was over 70 ppb, so tomorrow at 40 °C almost certainly will be too; how far over we cannot say, because we have never seen a day that hot."
+: {tbl-colwidths="[12,58,30]"}
 :::
 
-[The line adds 3.3 ppb per °C and takes off 1.9 ppb per km/h of wind, on every day alike.]{.muted}
+**One tree is one draw** from the data you happened to collect. Tomorrow: grow hundreds on samples like these and average them, a **random forest**.
 
 ## Before the lab
 
 - Run the In R block. Do you get three leaves and the split at 49.65 kg? Change `set.seed(16)` to 17: does the pruned tree change?
-- `airquality`: build `temp` and `wind` as on the slides (°C, km/h), grow `rpart(Ozone ~ temp + wind)`, prune at 1-SE. How many splits are left, and is wind still in?
+- `airquality`: build `temp` in °C and `wind` in km/h, grow `rpart(Ozone ~ temp + wind)`, prune at 1-SE. How many splits are left, and is wind still in?
 - Rebuild Drill 2 with the Module 1 cross-validation loop: ten folds, the tree against `lm`. Do you get 713 and 674?
 - `customers.csv`: a regression tree for `monetary`. Which question is at the top? Is it the variable you would have guessed?
 
