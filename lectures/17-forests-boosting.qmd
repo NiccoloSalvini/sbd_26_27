@@ -7,389 +7,423 @@ date: 2026-11-17
 date-format: "dddd D MMMM YYYY"
 ---
 
-## Last time
+## Yesterday's tree: good, with two limits
 
-::: {.subtitle-frame}
-Lectures 16 and 16b · Decision and regression trees · Fri 13 and Mon 16 Nov
+:::: {.columns}
+::: {.column width="44%"}
+<svg viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" text-anchor="middle" style="width:100%;max-height:330px;display:block;margin:0 auto">
+<text x="250" y="18" fill="#5f6b75">yesterday's tree, pruned: three leaves</text>
+<line x1="250" y1="72" x2="110" y2="150" stroke="#b8860b" stroke-width="4"/>
+<line x1="250" y1="72" x2="370" y2="150" stroke="#5f6b75" stroke-width="2"/>
+<line x1="370" y1="194" x2="305" y2="250" stroke="#5f6b75" stroke-width="2"/>
+<line x1="370" y1="194" x2="435" y2="250" stroke="#5f6b75" stroke-width="2"/>
+<rect x="140" y="28" width="220" height="44" rx="5" fill="#002f57"/><text x="250" y="57" font-size="19" fill="#fff" font-weight="700">weight &lt; 49.65 kg?</text>
+<text x="160" y="106" fill="#b8860b" font-weight="700">yes</text><text x="332" y="106" fill="#5f6b75">no</text>
+<rect x="20" y="150" width="180" height="62" rx="5" fill="#fbf1d9" stroke="#b8860b" stroke-width="2.5"/><text x="110" y="178" font-size="22" fill="#002f57" font-weight="700">2 549 g</text><text x="110" y="202" font-size="15" fill="#5f6b75">42 mothers</text>
+<rect x="262" y="150" width="216" height="44" rx="5" fill="#002f57"/><text x="370" y="178" font-size="17" fill="#fff" font-weight="700">uterine irritability?</text>
+<text x="318" y="230" font-size="15" fill="#5f6b75">yes</text><text x="424" y="230" font-size="15" fill="#5f6b75">no</text>
+<rect x="242" y="250" width="126" height="62" rx="5" fill="#fff" stroke="#002f57" stroke-width="2"/><text x="305" y="278" font-size="20" fill="#002f57" font-weight="700">2 405 g</text><text x="305" y="302" font-size="15" fill="#5f6b75">17 mothers</text>
+<rect x="372" y="250" width="126" height="62" rx="5" fill="#fff" stroke="#002f57" stroke-width="2"/><text x="435" y="278" font-size="20" fill="#002f57" font-weight="700">3 143 g</text><text x="435" y="302" font-size="15" fill="#5f6b75">130 mothers</text>
+<text x="110" y="240" font-size="17" fill="#b8860b" font-weight="700">the new mother,</text><text x="110" y="262" font-size="17" fill="#b8860b" font-weight="700">45 kg: 2 549 g</text>
+</svg>
+:::
+::: {.column width="56%"}
+::: {.fragment}
+**[①]{.gold} Grown to the end, it learns its mothers by heart.** 182 leaves: 14 g off on its own 189 births, about 880 g on births it never saw.
 :::
 
-- A tree asks one question at a time, choosing the split that leaves the groups purest: Gini for a class, RSS for a number
-- Grown to the end, **182 leaves for 189 births**: 14 g off on the births it grew on, about 880 g on births it did not see. It memorised the mothers; pruning with `cp` and cross-validation brings it back
-- **One tree is one draw**: the same births drawn again eight times gave eight different trees, with five different first questions. Today: grow many and average, on Friday's 200 women
+::: {.fragment}
+**[②]{.gold} Other mothers, another tree.** Draw the 189 again, some twice, some not at all: the first question turns into premature labour, race…
+:::
+:::
+::::
+
+::: {.fragment}
+One cure for both: **grow many trees and average them**. That is **bagging**; the **random forest** adds one twist. Same births, same new mother.
+:::
 
 ## Today
 
 | Time | | Min |
 |---|---|---|
 | 16:00 | Last time · Set 14, the [In class]{.gold} questions | 15' |
-| 16:15 | Many trees: bagging and random forests, on Friday's 200 women · **Drill 1** | 50' |
-| 17:05 | A forest in R: the error without a test set, importance · **Drill 2** | 35' |
-| 17:40 | [**Break**]{.gold} | [15']{.gold} |
-| 17:55 | Lab: churn, end to end · then the same pipeline in a hospital | 60' |
+| 16:15 | A tree's limits · bagging and the forest in four steps | 50' |
+| 17:05 | Out of bag, choosing $m$, what `ranger()` chose, importance | 30' |
+| 17:35 | [**Break**]{.gold} | [15']{.gold} |
+| 17:50 | Lab: churn, the same four steps | 65' |
 | 18:55 | Set 15 | 5' |
 
 : {tbl-colwidths="[14,76,10]"}
 
 ## Objectives
 
-- Why 500 unstable trees, averaged, give one stable model
-- A **tree**, **bagging**, a **random forest**: one sentence each
-- In R: fit a forest, read its error without a test set, and which variables did the work
-- Lab: a churn model end to end, and the model you would deploy
+- Say what limits a single tree, and how **bagging** and the **random forest** cure it
+- Build a random forest in **four steps**, and say what each step is for
+- Read a forest's error without a test set, choose its one setting, read its importance
+- Lab: the same four steps on churn, and the model you would deploy
 
 ## Why a manager cares
 
 ::: {.subtitle-frame}
-On a table of patients, or of customers, this is the model that usually wins
+On a table of patients, or of customers, one of the strongest models there is
 :::
 
 | | Predict | So that |
 |---|---|---|
-| **Health district** · today's example | which women are diabetic, from 7 routine measurements | the invitations to the blood test reach the women at risk |
+| **Obstetric unit** · today's example | the baby's weight, from 8 things known in pregnancy | the mothers at risk reach the high-risk clinic in time |
 | **Telecom** · today's lab | who cancels next month | the retention calls reach the customers about to leave |
 
 : {tbl-colwidths="[24,36,40]"}
 
-- On such tables a **random forest** is among the best models there are, with almost no tuning
+- Almost no tuning: one setting, and a test that comes for free (Section 2)
 - The price is the tree's one virtue: you can no longer read the model. Lecture 20 is about living with that
 
-## Today's patients: Friday's 200 women
+## [Section 1]{.section-kicker} From one tree to a forest, in four steps {.section-slide background-color="#002f57"}
 
-| Pregnancies | Glucose | Blood pressure | Skin fold | BMI | Family history | Age | Diabetic |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| 5 | 86 | 68 | 28 | 30.2 | 0.364 | 24 | no |
-| 7 | 195 | 70 | 33 | 25.1 | 0.163 | 55 | [yes]{style="color:#b8860b;font-weight:700"} |
-| 5 | 77 | 82 | 41 | 35.8 | 0.156 | 35 | no |
-| 0 | 165 | 76 | 43 | 47.9 | 0.259 | 26 | no |
-| ⋮ | | | | | | | ⋮ |
+## The recipe
 
-- `Pima.tr`, in the MASS package: **200 women, 7 measurements, 68 diabetic**. Friday's tree was grown on them
-- Every clip, picture and drill today uses these 200. The forest is then tested on **332 other women**, `Pima.te`
-
-## [Section 1]{.section-kicker} Many trees {.section-slide background-color="#002f57"}
-
-## One tree misses; many trees, averaged, land close
-
-<svg viewBox="0 0 1000 330" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="18" text-anchor="middle" style="width:100%;max-height:330px;display:block;margin:0 auto">
-  <g fill="none" stroke="#c9d1d9" stroke-width="2">
-    <circle cx="250" cy="175" r="120"/><circle cx="250" cy="175" r="80"/><circle cx="250" cy="175" r="40"/>
-    <circle cx="750" cy="175" r="120"/><circle cx="750" cy="175" r="80"/><circle cx="750" cy="175" r="40"/>
-  </g>
-  <circle cx="250" cy="175" r="5" fill="#5f6b75"/><circle cx="750" cy="175" r="5" fill="#5f6b75"/>
-  <text x="250" y="200" fill="#5f6b75" font-size="13">right answer</text>
-  <text x="250" y="34" fill="#002f57" font-weight="600">One tree</text>
-  <text x="750" y="34" fill="#002f57" font-weight="600">500 trees, each grown on a different sample</text>
-  <circle cx="318" cy="112" r="10" fill="#002f57"/>
-  <text x="250" y="324" fill="#5f6b75" font-size="16">it can miss in any direction</text>
-  <g class="fragment" fill="#8a96a1">
-    <circle cx="670" cy="125" r="7"/><circle cx="810" cy="85" r="7"/><circle cx="850" cy="195" r="7"/>
-    <circle cx="710" cy="270" r="7"/><circle cx="780" cy="245" r="7"/><circle cx="645" cy="185" r="7"/>
-    <circle cx="835" cy="135" r="7"/><circle cx="690" cy="80" r="7"/><circle cx="765" cy="115" r="7"/>
-    <circle cx="730" cy="215" r="7"/><circle cx="820" cy="260" r="7"/><circle cx="660" cy="235" r="7"/>
-    <text x="750" y="324" fill="#5f6b75" font-size="16">each one still misses, in its own direction</text>
-  </g>
-  <g class="fragment">
-    <circle cx="747" cy="179" r="11" fill="#b8860b"/>
-    <line x1="760" y1="179" x2="878" y2="179" stroke="#b8860b" stroke-width="2" stroke-dasharray="5 4"/>
-    <text x="884" y="185" fill="#b8860b" font-weight="600" text-anchor="start">their average</text>
-  </g>
+<svg viewBox="0 0 1100 312" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" text-anchor="middle" style="width:100%;max-height:320px;display:block;margin:0 auto">
+<rect x="235" y="2" width="350" height="34" rx="17" fill="#b8860b"/><text x="410" y="25" fill="#fff" font-weight="700">the forest: 2 random columns per question</text><polygon points="402,34 418,34 410,44" fill="#b8860b"/>
+<rect x="5" y="48" width="250" height="204" rx="10" fill="#f3f5f7" stroke="#002f57" stroke-width="2"/>
+<rect x="285" y="48" width="250" height="204" rx="10" fill="#f3f5f7" stroke="#002f57" stroke-width="2"/>
+<rect x="565" y="48" width="250" height="204" rx="10" fill="#f3f5f7" stroke="#002f57" stroke-width="2"/>
+<rect x="845" y="48" width="250" height="204" rx="10" fill="#f3f5f7" stroke="#002f57" stroke-width="2"/>
+<polygon points="256,137 278,143 256,149" fill="#5f6b75"/>
+<polygon points="536,137 558,143 536,149" fill="#5f6b75"/>
+<polygon points="816,137 838,143 816,149" fill="#5f6b75"/>
+<text x="130" y="86" font-size="25" fill="#b8860b" font-weight="700">① Draw</text>
+<text x="410" y="86" font-size="25" fill="#b8860b" font-weight="700">② Grow</text>
+<text x="690" y="86" font-size="25" fill="#b8860b" font-weight="700">③ Repeat</text>
+<text x="970" y="86" font-size="25" fill="#b8860b" font-weight="700">④ Average</text>
+<g transform="translate(130,138) scale(0.58)"><path d="M -28,-48 C -70,-30 -72,60 0,62 C 72,60 70,-30 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><path d="M -28,-48 L -40,-70 Q 0,-60 40,-70 L 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><rect x="-31" y="-53" width="62" height="9" rx="4" fill="#b8860b"/><circle cx="-14" cy="10" r="10" fill="#002f57"/><circle cx="12" cy="18" r="10" fill="#002f57"/><circle cx="10" cy="-8" r="10" fill="#002f57"/><circle cx="-6" cy="32" r="10" fill="#002f57"/></g>
+<g transform="translate(410,140) scale(2)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#002f57" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#002f57" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#002f57"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/></g>
+<g transform="translate(645,140) scale(1.1)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#002f57" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#002f57" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#002f57"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/></g><g transform="translate(690,140) scale(1.1)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#b8860b" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#b8860b" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#b8860b"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#b8860b" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#b8860b" stroke-width="1.5"/></g><g transform="translate(735,140) scale(1.1)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#5f8fb4" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#5f8fb4" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#5f8fb4"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#5f8fb4" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#5f8fb4" stroke-width="1.5"/></g>
+<rect x="924" y="160" width="11" height="8" fill="#002f57"/>
+<rect x="937" y="148" width="11" height="20" fill="#002f57"/>
+<rect x="950" y="132" width="11" height="36" fill="#002f57"/>
+<rect x="963" y="122" width="11" height="46" fill="#002f57"/>
+<rect x="976" y="138" width="11" height="30" fill="#002f57"/>
+<rect x="989" y="152" width="11" height="16" fill="#002f57"/>
+<rect x="1002" y="162" width="11" height="6" fill="#002f57"/>
+<line x1="967" y1="108" x2="967" y2="171" stroke="#b8860b" stroke-width="3"/>
+<text x="130" y="208" font-size="19" fill="#002f57">189 mothers from a bag,</text><text x="130" y="233" font-size="19" fill="#002f57">each put back</text>
+<text x="410" y="208" font-size="19" fill="#002f57">a deep tree on them,</text><text x="410" y="233" font-size="19" fill="#002f57">no pruning</text>
+<text x="690" y="208" font-size="19" fill="#002f57">500 bags,</text><text x="690" y="233" font-size="19" fill="#002f57">500 trees</text>
+<text x="970" y="208" font-size="19" fill="#002f57">average the 500 answers</text><text x="970" y="233" font-size="19" fill="#002f57">(vote, for a yes/no)</text>
+<path d="M 5 264 L 5 274 L 1095 274 L 1095 264" fill="none" stroke="#5f6b75" stroke-width="1.5"/>
+<text x="550" y="302" font-size="18" fill="#5f6b75"><tspan font-weight="700" fill="#002f57">bagging</tspan> (bootstrap aggregating): these four steps, all 8 columns at every question</text>
 </svg>
 
-Each tree has seen a different sample of patients, so each one misses in its own direction. **Average them, and the misses cancel out.** [Statisticians call a tree's wobble *high variance*: 500 independent trees would divide it by 500, $\sigma^2/B$.]{.muted}
+## Step 1 · Draw a bootstrap sample, from a bag
 
-But we have **one** sample of 200 women. Where do 500 samples come from?
-
-## One training set, many samples
-
-{{< video media/Bootstrap.mp4 width="880" height="495" >}}
-
-Ten of the 200 women, ten draws with replacement: 6 different women in the sample, 4 left out. With all 200 women of `Pima.tr`, about **63% in, 37% out**.
-
-## Bagging: bootstrap, then aggregate
-
-<svg viewBox="0 0 1100 370" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" text-anchor="middle" style="width:100%;max-height:330px;display:block;margin:0 auto">
-  <g fill="#b8860b" font-weight="700" font-size="17">
-    <text x="335" y="26">① Draw</text><text x="585" y="26">② Grow</text><text x="800" y="26">③ Vote</text><text x="1010" y="26">④ Count</text>
-  </g>
-  <g fill="#5f6b75" font-size="14">
-    <text x="335" y="46">200 women, with replacement</text><text x="585" y="46">a full tree, no pruning</text><text x="800" y="46">on a new woman</text><text x="1010" y="46">the majority wins</text>
-  </g>
-  <g stroke="#5f6b75" stroke-width="2">
-    <line x1="165" y1="215" x2="250" y2="110"/><line x1="165" y1="215" x2="250" y2="200"/><line x1="165" y1="215" x2="250" y2="330"/>
-    <line x1="420" y1="110" x2="545" y2="110"/><line x1="420" y1="200" x2="545" y2="200"/><line x1="420" y1="330" x2="545" y2="330"/>
-    <line x1="625" y1="110" x2="765" y2="110"/><line x1="625" y1="200" x2="765" y2="200"/><line x1="625" y1="330" x2="765" y2="330"/>
-    <line x1="835" y1="110" x2="935" y2="215"/><line x1="835" y1="200" x2="935" y2="215"/><line x1="835" y1="330" x2="935" y2="215"/>
-  </g>
-  <rect x="15" y="185" width="150" height="60" rx="4" fill="#002f57"/>
-  <text x="90" y="211" fill="#fff" font-weight="600">200 women</text>
-  <text x="90" y="232" fill="#fff" opacity=".8" font-size="14">Pima.tr</text>
-  <g>
-    <rect x="250" y="84" width="170" height="52" rx="4" fill="#fff" stroke="#002f57" stroke-width="2"/>
-    <rect x="250" y="174" width="170" height="52" rx="4" fill="#fff" stroke="#002f57" stroke-width="2"/>
-    <rect x="250" y="304" width="170" height="52" rx="4" fill="#fff" stroke="#002f57" stroke-width="2"/>
-    <g fill="#002f57" font-weight="600"><text x="335" y="106">sample 1</text><text x="335" y="196">sample 2</text><text x="335" y="326">sample 500</text></g>
-    <g fill="#5f6b75" font-size="13"><text x="335" y="126">some twice, some never</text><text x="335" y="216">some twice, some never</text><text x="335" y="346">some twice, some never</text></g>
-    <text x="335" y="272" fill="#5f6b75" font-size="26">⋮</text><text x="585" y="272" fill="#5f6b75" font-size="26">⋮</text><text x="800" y="272" fill="#5f6b75" font-size="26">⋮</text>
-  </g>
-  <g>
-    <g stroke="#002f57" stroke-width="2">
-      <line x1="585" y1="98" x2="568" y2="114"/><line x1="585" y1="98" x2="602" y2="114"/>
-      <line x1="585" y1="188" x2="568" y2="204"/><line x1="585" y1="188" x2="602" y2="204"/>
-      <line x1="585" y1="318" x2="568" y2="334"/><line x1="585" y1="318" x2="602" y2="334"/>
-    </g>
-    <g fill="#002f57"><rect x="571" y="86" width="28" height="13" rx="2"/><rect x="571" y="176" width="28" height="13" rx="2"/><rect x="571" y="306" width="28" height="13" rx="2"/></g>
-    <g fill="#e9edf1" stroke="#002f57" stroke-width="1.5">
-      <rect x="556" y="114" width="24" height="12" rx="2"/><rect x="590" y="114" width="24" height="12" rx="2"/>
-      <rect x="556" y="204" width="24" height="12" rx="2"/><rect x="590" y="204" width="24" height="12" rx="2"/>
-      <rect x="556" y="334" width="24" height="12" rx="2"/><rect x="590" y="334" width="24" height="12" rx="2"/>
-    </g>
-    <g fill="#5f6b75" font-size="13"><text x="585" y="146">tree 1</text><text x="585" y="236">tree 2</text><text x="585" y="366">tree 500</text></g>
-  </g>
-  <g font-weight="700" font-size="18">
-    <rect x="765" y="94" width="70" height="32" rx="16" fill="#b8860b"/><text x="800" y="116" fill="#fff">yes</text>
-    <rect x="765" y="184" width="70" height="32" rx="16" fill="#e9edf1"/><text x="800" y="206" fill="#5f6b75">no</text>
-    <rect x="765" y="314" width="70" height="32" rx="16" fill="#b8860b"/><text x="800" y="336" fill="#fff">yes</text>
-  </g>
-  <rect x="935" y="185" width="150" height="60" rx="4" fill="#b8860b"/>
-  <text x="1010" y="210" fill="#fff" font-size="14">majority</text>
-  <text x="1010" y="234" fill="#fff" font-weight="700" font-size="19">yes</text>
+<svg viewBox="0 0 1100 356" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" text-anchor="middle" style="width:100%;max-height:340px;display:block;margin:0 auto">
+<g transform="translate(175,195) scale(2)"><path d="M -28,-48 C -70,-30 -72,60 0,62 C 72,60 70,-30 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><path d="M -28,-48 L -40,-70 Q 0,-60 40,-70 L 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><rect x="-31" y="-53" width="62" height="9" rx="4" fill="#b8860b"/></g>
+<circle cx="125" cy="165" r="19" fill="#002f57"/><text x="125" y="171.12" font-size="17" fill="#fff" font-weight="700">1</text>
+<circle cx="175" cy="165" r="19" fill="#002f57"/><text x="175" y="171.12" font-size="17" fill="#fff" font-weight="700">2</text>
+<circle cx="225" cy="165" r="19" fill="#002f57"/><text x="225" y="171.12" font-size="17" fill="#fff" font-weight="700">3</text>
+<circle cx="100" cy="215" r="19" fill="#002f57"/><text x="100" y="221.12" font-size="17" fill="#fff" font-weight="700">4</text>
+<circle cx="150" cy="215" r="19" fill="#002f57"/><text x="150" y="221.12" font-size="17" fill="#fff" font-weight="700">5</text>
+<circle cx="200" cy="215" r="19" fill="#002f57"/><text x="200" y="221.12" font-size="17" fill="#fff" font-weight="700">6</text>
+<circle cx="250" cy="215" r="19" fill="#002f57"/><text x="250" y="221.12" font-size="17" fill="#fff" font-weight="700">7</text>
+<circle cx="125" cy="265" r="19" fill="#002f57"/><text x="125" y="271.12" font-size="17" fill="#fff" font-weight="700">8</text>
+<circle cx="175" cy="265" r="19" fill="#002f57"/><text x="175" y="271.12" font-size="17" fill="#fff" font-weight="700">9</text>
+<circle cx="225" cy="265" r="19" fill="#002f57"/><text x="225" y="271.12" font-size="17" fill="#fff" font-weight="700">10</text>
+<text x="175" y="348" font-size="17" fill="#5f6b75">10 of the 189 mothers, to see it</text>
+<text x="726" y="88" font-size="18" fill="#5f6b75">the bag drawn for tree 1: ten draws</text>
+<circle cx="420" cy="140" r="23" fill="none" stroke="#c9d1d9" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="488" cy="140" r="23" fill="none" stroke="#c9d1d9" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="556" cy="140" r="23" fill="none" stroke="#c9d1d9" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="624" cy="140" r="23" fill="none" stroke="#c9d1d9" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="692" cy="140" r="23" fill="none" stroke="#c9d1d9" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="760" cy="140" r="23" fill="none" stroke="#c9d1d9" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="828" cy="140" r="23" fill="none" stroke="#c9d1d9" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="896" cy="140" r="23" fill="none" stroke="#c9d1d9" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="964" cy="140" r="23" fill="none" stroke="#c9d1d9" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="1032" cy="140" r="23" fill="none" stroke="#c9d1d9" stroke-width="2" stroke-dasharray="5 4"/>
+<g class="fragment"><line x1="300" y1="150" x2="378.1" y2="142.2" stroke="#b8860b" stroke-width="3"/><polygon points="390,141 378.8,149.4 377.3,135.0" fill="#b8860b"/><circle cx="420" cy="140" r="21" fill="#002f57"/><text x="420" y="146.12" font-size="17" fill="#fff" font-weight="700">2</text><text x="726" y="208" font-size="20" fill="#002f57">draw a mother, write her down, put her back:</text><text x="726" y="236" font-size="20" fill="#002f57">she can come out again</text></g>
+<g class="fragment"><circle cx="488" cy="140" r="21" fill="#002f57"/><text x="488" y="146.12" font-size="17" fill="#fff" font-weight="700">8</text></g>
+<g class="fragment"><circle cx="556" cy="140" r="21" fill="#002f57"/><text x="556" y="146.12" font-size="17" fill="#fff" font-weight="700">1</text><circle cx="624" cy="140" r="21" fill="#002f57"/><text x="624" y="146.12" font-size="17" fill="#fff" font-weight="700">7</text><circle cx="692" cy="140" r="21" fill="#002f57"/><text x="692" y="146.12" font-size="17" fill="#fff" font-weight="700">7</text><circle cx="760" cy="140" r="21" fill="#002f57"/><text x="760" y="146.12" font-size="17" fill="#fff" font-weight="700">7</text><circle cx="828" cy="140" r="21" fill="#002f57"/><text x="828" y="146.12" font-size="17" fill="#fff" font-weight="700">10</text><circle cx="896" cy="140" r="21" fill="#002f57"/><text x="896" y="146.12" font-size="17" fill="#fff" font-weight="700">6</text><circle cx="964" cy="140" r="21" fill="#002f57"/><text x="964" y="146.12" font-size="17" fill="#fff" font-weight="700">1</text><circle cx="1032" cy="140" r="21" fill="#002f57"/><text x="1032" y="146.12" font-size="17" fill="#fff" font-weight="700">1</text></g>
+<g class="fragment"><circle cx="556" cy="140" r="21" fill="#b8860b"/><text x="556" y="146.12" font-size="17" fill="#fff" font-weight="700">1</text><circle cx="624" cy="140" r="21" fill="#b8860b"/><text x="624" y="146.12" font-size="17" fill="#fff" font-weight="700">7</text><circle cx="692" cy="140" r="21" fill="#b8860b"/><text x="692" y="146.12" font-size="17" fill="#fff" font-weight="700">7</text><circle cx="760" cy="140" r="21" fill="#b8860b"/><text x="760" y="146.12" font-size="17" fill="#fff" font-weight="700">7</text><circle cx="964" cy="140" r="21" fill="#b8860b"/><text x="964" y="146.12" font-size="17" fill="#fff" font-weight="700">1</text><circle cx="1032" cy="140" r="21" fill="#b8860b"/><text x="1032" y="146.12" font-size="17" fill="#fff" font-weight="700">1</text><circle cx="225" cy="165" r="19" fill="#c9d1d9"/><text x="225" y="171.12" font-size="17" fill="#5f6b75" font-weight="700">3</text><circle cx="100" cy="215" r="19" fill="#c9d1d9"/><text x="100" y="221.12" font-size="17" fill="#5f6b75" font-weight="700">4</text><circle cx="150" cy="215" r="19" fill="#c9d1d9"/><text x="150" y="221.12" font-size="17" fill="#5f6b75" font-weight="700">5</text><circle cx="175" cy="265" r="19" fill="#c9d1d9"/><text x="175" y="271.12" font-size="17" fill="#5f6b75" font-weight="700">9</text><text x="726" y="286" font-size="20" fill="#002f57"><tspan fill="#b8860b" font-weight="700">6 different mothers</tspan>: 1 and 7 three times each</text><text x="726" y="316" font-size="20" fill="#5f6b75">never drawn: 3, 4, 5, 9, left out of this bag</text></g>
 </svg>
 
-**Bagging** = **b**ootstrap **agg**regat**ing**. For a number, step ④ is the average.
-
-::: {.callout-note}
-The 500 samples share most of their women, so the trees look alike and the average helps less than it could. The next two clips: why, and the fix.
+::: {.fragment}
+With all 189 mothers, a bag holds about **63%** of them, some more than once; the other **37%** are left out. Keep them in mind: Section 2 uses them.
 :::
 
-## One patient, five hundred trees
+## Step 2 · Grow a tree on the bag
 
-{{< video media/ForestVote.mp4 width="880" height="495" >}}
+On the bag's mothers, a tree like yesterday's, but **deep and unpruned**: about 39 leaves. Alone it learns its bag by heart (limit ①); the average of step 4 cancels that.
 
-A new woman, one of the 332 of `Pima.te` (glucose 193, BMI 34.9, age 25). The first five trees split 3 to 2; with 500 trees **62% say diabetic**, and she was. [`ranger`, $m = 2$, `seed = 17`.]{.muted}
-
-## Trees that all start alike
-
-{{< video media/Decorrelate.mp4 width="880" height="495" >}}
-
-The first question of 500 trees on `Pima.tr`. All seven variables on offer: **402 start with glucose**. Two at random: 140, and every variable gets a turn.
-
-## Random forests: one more trick
-
-<svg viewBox="0 0 1100 250" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="15" text-anchor="middle" style="width:100%;max-height:250px;display:block;margin:0 auto">
-  <g text-anchor="start">
-    <text x="0" y="56" fill="#002f57" font-weight="700" font-size="19">Bagging</text>
-    <text x="0" y="78" fill="#5f6b75" font-size="14">all 7 on offer</text>
-  </g>
-  <g fill="#fff" stroke="#002f57" stroke-width="2">
-    <rect x="368" y="36" width="110" height="44" rx="4"/><rect x="486" y="36" width="110" height="44" rx="4"/><rect x="604" y="36" width="110" height="44" rx="4"/>
-    <rect x="722" y="36" width="110" height="44" rx="4"/><rect x="840" y="36" width="110" height="44" rx="4"/><rect x="958" y="36" width="110" height="44" rx="4"/>
-  </g>
-  <rect x="250" y="36" width="110" height="44" rx="4" fill="#b8860b"/>
-  <g fill="#002f57">
-    <text x="305" y="63" fill="#fff" font-weight="700">glucose</text><text x="423" y="63">age</text><text x="541" y="63">family history</text><text x="659" y="63">BMI</text>
-    <text x="777" y="63">pregnancies</text><text x="895" y="63">skin fold</text><text x="1013" y="63">blood pressure</text>
-  </g>
-  <text x="250" y="104" fill="#b8860b" font-size="14" text-anchor="start">wins almost every first question: the trees all look alike</text>
-  <g class="fragment">
-    <g text-anchor="start">
-      <text x="0" y="176" fill="#002f57" font-weight="700" font-size="19">Random forest</text>
-      <text x="0" y="198" fill="#5f6b75" font-size="14">2 drawn at random,</text>
-      <text x="0" y="216" fill="#5f6b75" font-size="14">at every question</text>
-    </g>
-    <g fill="#f3f5f7" stroke="#d5dbe1" stroke-width="2">
-      <rect x="250" y="156" width="110" height="44" rx="4"/><rect x="486" y="156" width="110" height="44" rx="4"/>
-      <rect x="722" y="156" width="110" height="44" rx="4"/><rect x="840" y="156" width="110" height="44" rx="4"/><rect x="958" y="156" width="110" height="44" rx="4"/>
-    </g>
-    <g fill="#002f57"><rect x="368" y="156" width="110" height="44" rx="4"/><rect x="604" y="156" width="110" height="44" rx="4"/></g>
-    <g fill="#a3adb6">
-      <text x="305" y="183">glucose</text><text x="541" y="183">family history</text>
-      <text x="777" y="183">pregnancies</text><text x="895" y="183">skin fold</text><text x="1013" y="183">blood pressure</text>
-    </g>
-    <g fill="#fff" font-weight="700"><text x="423" y="183">age</text><text x="659" y="183">BMI</text></g>
-    <text x="250" y="224" fill="#5f6b75" font-size="14" text-anchor="start">glucose is not on offer at this question: another variable gets its turn</text>
-  </g>
+::: {.fragment}
+<svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" text-anchor="middle" style="width:100%;max-height:300px;display:block;margin:0 auto">
+<text x="0" y="20" fill="#5f6b75" text-anchor="start">the first question of 500 trees, each grown on its own bag, all 8 columns on offer</text>
+<text x="200" y="59" font-size="18" fill="#002f57" text-anchor="end">mother's weight</text>
+<rect x="210" y="40" width="600.0" height="26" fill="#b8860b"/>
+<text x="818" y="59" font-size="17" fill="#b8860b" font-weight="700" text-anchor="start">190</text>
+<text x="200" y="92" font-size="18" fill="#002f57" text-anchor="end">uterine irritability</text>
+<rect x="210" y="73" width="568.4" height="26" fill="#b8860b"/>
+<text x="786.421" y="92" font-size="17" fill="#b8860b" font-weight="700" text-anchor="start">180</text>
+<text x="200" y="125" font-size="18" fill="#002f57" text-anchor="end">age</text>
+<rect x="210" y="106" width="138.9" height="26" fill="#002f57"/>
+<text x="356.947" y="125" font-size="17" fill="#5f6b75" text-anchor="start">44</text>
+<text x="200" y="158" font-size="18" fill="#002f57" text-anchor="end">race</text>
+<rect x="210" y="139" width="94.7" height="26" fill="#002f57"/>
+<text x="312.737" y="158" font-size="17" fill="#5f6b75" text-anchor="start">30</text>
+<text x="200" y="191" font-size="18" fill="#002f57" text-anchor="end">premature labours</text>
+<rect x="210" y="172" width="91.6" height="26" fill="#002f57"/>
+<text x="309.579" y="191" font-size="17" fill="#5f6b75" text-anchor="start">29</text>
+<text x="200" y="224" font-size="18" fill="#002f57" text-anchor="end">smoking</text>
+<rect x="210" y="205" width="44.2" height="26" fill="#002f57"/>
+<text x="262.211" y="224" font-size="17" fill="#5f6b75" text-anchor="start">14</text>
+<text x="200" y="257" font-size="18" fill="#002f57" text-anchor="end">hypertension</text>
+<rect x="210" y="238" width="41.1" height="26" fill="#002f57"/>
+<text x="259.053" y="257" font-size="17" fill="#5f6b75" text-anchor="start">13</text>
+<text x="200" y="290" font-size="18" fill="#002f57" text-anchor="end">doctor visits</text>
+<text x="218" y="290" font-size="17" fill="#5f6b75" text-anchor="start">0</text>
 </svg>
 
-At **every** question the tree may choose only among $m$ variables drawn at random: here $m = 2$ of $p = 7$. The trees become different from each other, and **their average gets better**. That one line is the whole difference between bagging and a random forest.
-
-::: {.callout-important title="Attention"}
-$m = p$ *is* bagging. `ranger` and `randomForest` default to $m \approx \sqrt{p}$: 2 of 7 here. It is the one setting worth touching: try $p/3$ too, and keep the $m$ with the lower OOB error (next section).
+If every question may choose among all 8 columns, the strongest win every time: **370 of 500 trees start with weight or irritability**. The trees look alike and make the same mistakes, so the average cannot cancel them: **bagging's limit**.
 :::
 
-## [Drill 1]{.drill-kicker} Friday's tree was one draw
+## Step 2 · The forest's twist: two columns at random
 
-::: {.subtitle-frame}
-In pairs · 10 minutes · grown on `Pima.tr` (200 women), tested on `Pima.te` (332 other women)
-:::
-
-| Model | First question | Test error |
-|---|---|---|
-| 10 trees, one per bootstrap sample | glucose 7 times (cut from 124.5 to 166), BMI, pregnancies, age | 24.7% to 32.8% |
-| Friday's tree, 4 leaves | glucose < 123.5 | 25.6% |
-| Bagging, 500 trees, $m = 7$ | — | 25.0% |
-| Forest, 500 trees, $m = 2$ | — | 23.5% |
-
-: {tbl-colwidths="[33,48,19]"}
-
-1. Ten samples of the same 200 women: how many different first questions? What does that say about Friday's tree?
-2. One of the ten trees, or the forest: which do you deploy? One sentence.
-
-## [Drill 1 · answer]{.drill-kicker} Average the lottery
-
-<svg viewBox="0 0 1000 182" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="15" style="width:100%;max-height:182px;display:block;margin:0 auto">
-  <g text-anchor="start" font-weight="600">
-    <text x="80" y="22" fill="#5f6b75">One tree, ten bootstrap samples: 24.7% to 32.8%</text>
-    <text x="80" y="92" fill="#b8860b">Random forest, six seeds: 23.2% to 24.1%</text>
-  </g>
-  <g fill="#8a96a1">
-    <circle cx="668" cy="50" r="7"/><circle cx="794" cy="43" r="7"/><circle cx="794" cy="57" r="7"/><circle cx="626" cy="43" r="7"/>
-    <circle cx="269" cy="50" r="7"/><circle cx="647" cy="50" r="7"/><circle cx="563" cy="50" r="7"/><circle cx="626" cy="57" r="7"/>
-    <circle cx="332" cy="50" r="7"/><circle cx="836" cy="50" r="7"/>
-  </g>
-  <g fill="#b8860b">
-    <circle cx="164" cy="124" r="7"/><circle cx="185" cy="104" r="7"/><circle cx="185" cy="117" r="7"/><circle cx="185" cy="130" r="7"/>
-    <circle cx="185" cy="143" r="7"/><circle cx="227" cy="124" r="7"/>
-  </g>
-  <line x1="80" y1="156" x2="920" y2="156" stroke="#c9d1d9" stroke-width="2"/>
-  <g fill="#5f6b75" text-anchor="middle" font-size="14">
-    <text x="80" y="178">22%</text><text x="220" y="178">24%</text><text x="360" y="178">26%</text><text x="500" y="178">28%</text>
-    <text x="640" y="178">30%</text><text x="780" y="178">32%</text><text x="920" y="178">34%</text>
-  </g>
+<svg viewBox="0 0 1100 310" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" text-anchor="middle" style="width:100%;max-height:310px;display:block;margin:0 auto">
+<text x="260" y="22" fill="#5f6b75">at each question, 2 of the 8 columns, drawn at random</text>
+<g class="fragment"><text x="0" y="78" font-size="15" fill="#5f6b75" text-anchor="start">question 1</text><rect x="92" y="55" width="54" height="34" rx="17" fill="#fff" stroke="#002f57" stroke-width="1.8"/><text x="119.1" y="78" font-size="17" fill="#002f57">age</text><rect x="154.2" y="55" width="139" height="34" rx="17" fill="#fff" stroke="#002f57" stroke-width="1.8"/><text x="223.6" y="78" font-size="17" fill="#002f57">hypertension</text><line x1="305" y1="72" x2="323.0" y2="72.0" stroke="#5f6b75" stroke-width="2"/><polygon points="331,72 323.0,76.8 323.0,67.2" fill="#5f6b75"/><rect x="339" y="55" width="54" height="34" rx="17" fill="#b8860b" stroke="#b8860b" stroke-width="1.8"/><text x="366.1" y="78" font-size="17" fill="#fff" font-weight="700">age</text><text x="0" y="134" font-size="15" fill="#5f6b75" text-anchor="start">question 2</text><rect x="92" y="111" width="92" height="34" rx="17" fill="#fff" stroke="#002f57" stroke-width="1.8"/><text x="137.9" y="134" font-size="17" fill="#002f57">smoking</text><rect x="191.8" y="111" width="148" height="34" rx="17" fill="#fff" stroke="#002f57" stroke-width="1.8"/><text x="265.9" y="134" font-size="17" fill="#002f57">doctor visits</text><line x1="352" y1="128" x2="370.0" y2="128.0" stroke="#5f6b75" stroke-width="2"/><polygon points="378,128 370.0,132.8 370.0,123.2" fill="#5f6b75"/><rect x="386" y="111" width="92" height="34" rx="17" fill="#b8860b" stroke="#b8860b" stroke-width="1.8"/><text x="431.9" y="134" font-size="17" fill="#fff" font-weight="700">smoking</text><text x="0" y="190" font-size="15" fill="#5f6b75" text-anchor="start">question 3</text><rect x="92" y="167" width="82" height="34" rx="17" fill="#fff" stroke="#002f57" stroke-width="1.8"/><text x="133.2" y="190" font-size="17" fill="#002f57">weight</text><rect x="182.4" y="167" width="186" height="34" rx="17" fill="#fff" stroke="#002f57" stroke-width="1.8"/><text x="275.3" y="190" font-size="17" fill="#002f57">premature labours</text><line x1="380.2" y1="184" x2="398.2" y2="184.0" stroke="#5f6b75" stroke-width="2"/><polygon points="406.2,184 398.2,188.8 398.2,179.2" fill="#5f6b75"/><rect x="414.2" y="167" width="82" height="34" rx="17" fill="#b8860b" stroke="#b8860b" stroke-width="1.8"/><text x="455.4" y="190" font-size="17" fill="#fff" font-weight="700">weight</text><text x="0" y="246" font-size="15" fill="#5f6b75" text-anchor="start">question 4</text><rect x="92" y="223" width="139" height="34" rx="17" fill="#fff" stroke="#002f57" stroke-width="1.8"/><text x="161.4" y="246" font-size="17" fill="#002f57">irritability</text><rect x="238.8" y="223" width="64" height="34" rx="17" fill="#fff" stroke="#002f57" stroke-width="1.8"/><text x="270.6" y="246" font-size="17" fill="#002f57">race</text><line x1="314.4" y1="240" x2="332.4" y2="240.0" stroke="#5f6b75" stroke-width="2"/><polygon points="340.4,240 332.4,244.8 332.4,235.2" fill="#5f6b75"/><rect x="348.4" y="223" width="139" height="34" rx="17" fill="#b8860b" stroke="#b8860b" stroke-width="1.8"/><text x="417.8" y="246" font-size="17" fill="#fff" font-weight="700">irritability</text></g>
+<text x="260" y="302" font-size="15" fill="#5f6b75">on the 189 births, the gold one cuts better</text>
+<g class="fragment"><text x="860" y="22" fill="#5f6b75">the first question of 500 trees</text><text x="720" y="59" fill="#002f57" text-anchor="end">weight</text><rect x="730" y="42" width="290.0" height="10" fill="#c9d1d9"/><rect x="730" y="53" width="137.4" height="13" fill="#002f57"/><text x="873.368" y="66" font-size="15" fill="#002f57" font-weight="700" text-anchor="start">90</text><text x="720" y="90" fill="#002f57" text-anchor="end">irritability</text><rect x="730" y="73" width="274.7" height="10" fill="#c9d1d9"/><rect x="730" y="84" width="151.1" height="13" fill="#002f57"/><text x="887.105" y="97" font-size="15" fill="#002f57" font-weight="700" text-anchor="start">99</text><text x="720" y="121" fill="#002f57" text-anchor="end">age</text><rect x="730" y="104" width="67.2" height="10" fill="#c9d1d9"/><rect x="730" y="115" width="123.6" height="13" fill="#002f57"/><text x="859.632" y="128" font-size="15" fill="#002f57" font-weight="700" text-anchor="start">81</text><text x="720" y="152" fill="#002f57" text-anchor="end">race</text><rect x="730" y="135" width="45.8" height="10" fill="#c9d1d9"/><rect x="730" y="146" width="100.7" height="13" fill="#002f57"/><text x="836.737" y="159" font-size="15" fill="#002f57" font-weight="700" text-anchor="start">66</text><text x="720" y="183" fill="#002f57" text-anchor="end">premature labours</text><rect x="730" y="166" width="44.3" height="10" fill="#c9d1d9"/><rect x="730" y="177" width="109.9" height="13" fill="#002f57"/><text x="845.895" y="190" font-size="15" fill="#002f57" font-weight="700" text-anchor="start">72</text><text x="720" y="214" fill="#002f57" text-anchor="end">smoking</text><rect x="730" y="197" width="21.4" height="10" fill="#c9d1d9"/><rect x="730" y="208" width="71.7" height="13" fill="#002f57"/><text x="807.737" y="221" font-size="15" fill="#002f57" font-weight="700" text-anchor="start">47</text><text x="720" y="245" fill="#002f57" text-anchor="end">hypertension</text><rect x="730" y="228" width="19.8" height="10" fill="#c9d1d9"/><rect x="730" y="239" width="38.2" height="13" fill="#002f57"/><text x="774.158" y="252" font-size="15" fill="#002f57" font-weight="700" text-anchor="start">25</text><text x="720" y="276" fill="#002f57" text-anchor="end">doctor visits</text><rect x="730" y="270" width="30.5" height="13" fill="#002f57"/><text x="766.526" y="283" font-size="15" fill="#002f57" font-weight="700" text-anchor="start">20</text><rect x="600" y="290" width="14" height="10" fill="#c9d1d9"/><text x="620" y="300" font-size="15" fill="#5f6b75" text-anchor="start">all 8 on offer (bagging)</text><rect x="830" y="289" width="14" height="12" fill="#002f57"/><text x="850" y="300" font-size="15" fill="#002f57" text-anchor="start">2 at random (forest)</text></g>
 </svg>
 
-- **Four different first questions** in ten samples; glucose's cut moves from 124.5 to 166. Friday's tree was one of these draws
-- One tree: wrong **25% to 33%** of the time, depending on the women it saw. The forest: **23.5%** (23.2–24.1% over six seeds), better than all ten. Bagging: 25.0%
-
-::: {.callout-tip title="A sentence that defends it"}
-"The forest: one tree is a lottery ticket, wrong 25% to 33% of the time; the forest averages 500 tickets and lands near 23.5% whatever the seed."
+::: {.fragment}
+No column starts more than 99 trees: each gets its turn. The trees differ, so their mistakes differ, and in the average they cancel. **That is the random forest.**
 :::
 
-## [Section 2]{.section-kicker} A forest in R {.section-slide background-color="#002f57"}
+## Step 3 · Repeat: 500 bags, 500 trees
 
-## In R
+<svg viewBox="0 0 1100 288" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" text-anchor="middle" style="width:100%;max-height:290px;display:block;margin:0 auto">
+<g transform="translate(100,62) scale(0.52)"><path d="M -28,-48 C -70,-30 -72,60 0,62 C 72,60 70,-30 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><path d="M -28,-48 L -40,-70 Q 0,-60 40,-70 L 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><rect x="-31" y="-53" width="62" height="9" rx="4" fill="#b8860b"/><circle cx="-14" cy="12" r="11" fill="#002f57"/><circle cx="14" cy="18" r="11" fill="#002f57"/><circle cx="8" cy="-8" r="11" fill="#002f57"/><circle cx="-8" cy="36" r="11" fill="#002f57"/></g>
+<text x="100" y="118" font-size="17" fill="#002f57" font-weight="700">bag 1</text>
+<line x1="100" y1="124" x2="100.0" y2="144.0" stroke="#5f6b75" stroke-width="2"/><polygon points="100,152 95.2,144.0 104.8,144.0" fill="#5f6b75"/>
+<g transform="translate(100,190) scale(1.6)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#002f57" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#002f57" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#002f57"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/></g>
+<text x="100" y="254" font-size="19" fill="#002f57" font-weight="700">age &lt; 27.5?</text>
+<text x="100" y="278" fill="#5f6b75">43 leaves</text>
+<g transform="translate(290,62) scale(0.52)"><path d="M -28,-48 C -70,-30 -72,60 0,62 C 72,60 70,-30 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><path d="M -28,-48 L -40,-70 Q 0,-60 40,-70 L 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><rect x="-31" y="-53" width="62" height="9" rx="4" fill="#b8860b"/><circle cx="-14" cy="12" r="11" fill="#002f57"/><circle cx="14" cy="18" r="11" fill="#002f57"/><circle cx="8" cy="-8" r="11" fill="#002f57"/><circle cx="-8" cy="36" r="11" fill="#002f57"/></g>
+<text x="290" y="118" font-size="17" fill="#002f57" font-weight="700">bag 2</text>
+<line x1="290" y1="124" x2="290.0" y2="144.0" stroke="#5f6b75" stroke-width="2"/><polygon points="290,152 285.2,144.0 294.8,144.0" fill="#5f6b75"/>
+<g transform="translate(290,190) scale(1.6)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#b8860b" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#b8860b" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#b8860b"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#b8860b" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#b8860b" stroke-width="1.5"/></g>
+<text x="290" y="254" font-size="19" fill="#002f57" font-weight="700">age &lt; 40.5?</text>
+<text x="290" y="278" fill="#5f6b75">45 leaves</text>
+<g transform="translate(480,62) scale(0.52)"><path d="M -28,-48 C -70,-30 -72,60 0,62 C 72,60 70,-30 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><path d="M -28,-48 L -40,-70 Q 0,-60 40,-70 L 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><rect x="-31" y="-53" width="62" height="9" rx="4" fill="#b8860b"/><circle cx="-14" cy="12" r="11" fill="#002f57"/><circle cx="14" cy="18" r="11" fill="#002f57"/><circle cx="8" cy="-8" r="11" fill="#002f57"/><circle cx="-8" cy="36" r="11" fill="#002f57"/></g>
+<text x="480" y="118" font-size="17" fill="#002f57" font-weight="700">bag 3</text>
+<line x1="480" y1="124" x2="480.0" y2="144.0" stroke="#5f6b75" stroke-width="2"/><polygon points="480,152 475.2,144.0 484.8,144.0" fill="#5f6b75"/>
+<g transform="translate(480,190) scale(1.6)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#5f8fb4" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#5f8fb4" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#5f8fb4"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#5f8fb4" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#5f8fb4" stroke-width="1.5"/></g>
+<text x="480" y="254" font-size="19" fill="#002f57" font-weight="700">race: white?</text>
+<text x="480" y="278" fill="#5f6b75">43 leaves</text>
+<g transform="translate(670,62) scale(0.52)"><path d="M -28,-48 C -70,-30 -72,60 0,62 C 72,60 70,-30 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><path d="M -28,-48 L -40,-70 Q 0,-60 40,-70 L 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><rect x="-31" y="-53" width="62" height="9" rx="4" fill="#b8860b"/><circle cx="-14" cy="12" r="11" fill="#002f57"/><circle cx="14" cy="18" r="11" fill="#002f57"/><circle cx="8" cy="-8" r="11" fill="#002f57"/><circle cx="-8" cy="36" r="11" fill="#002f57"/></g>
+<text x="670" y="118" font-size="17" fill="#002f57" font-weight="700">bag 4</text>
+<line x1="670" y1="124" x2="670.0" y2="144.0" stroke="#5f6b75" stroke-width="2"/><polygon points="670,152 665.2,144.0 674.8,144.0" fill="#5f6b75"/>
+<g transform="translate(670,190) scale(1.6)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#8a96a1" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#8a96a1" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#8a96a1"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#8a96a1" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#8a96a1" stroke-width="1.5"/></g>
+<text x="670" y="254" font-size="19" fill="#002f57" font-weight="700">any doctor visit?</text>
+<text x="670" y="278" fill="#5f6b75">41 leaves</text>
+<g transform="translate(1000,62) scale(0.52)"><path d="M -28,-48 C -70,-30 -72,60 0,62 C 72,60 70,-30 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><path d="M -28,-48 L -40,-70 Q 0,-60 40,-70 L 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><rect x="-31" y="-53" width="62" height="9" rx="4" fill="#b8860b"/><circle cx="-14" cy="12" r="11" fill="#002f57"/><circle cx="14" cy="18" r="11" fill="#002f57"/><circle cx="8" cy="-8" r="11" fill="#002f57"/><circle cx="-8" cy="36" r="11" fill="#002f57"/></g>
+<text x="1000" y="118" font-size="17" fill="#002f57" font-weight="700">bag 500</text>
+<line x1="1000" y1="124" x2="1000.0" y2="144.0" stroke="#5f6b75" stroke-width="2"/><polygon points="1000,152 995.2,144.0 1004.8,144.0" fill="#5f6b75"/>
+<g transform="translate(1000,190) scale(1.6)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#002f57" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#002f57" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#002f57"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/></g>
+<text x="1000" y="254" font-size="19" fill="#002f57" font-weight="700">hypertension?</text>
+<text x="1000" y="278" fill="#5f6b75">37 leaves</text>
+<text x="835" y="196" font-size="40" fill="#5f6b75">…</text>
+</svg>
 
-```{.r code-line-numbers="1|2-3|5|6|8-9"}
-library(MASS); library(ranger)               # Pima.tr and Pima.te: Friday's women
-rf <- ranger(type ~ ., data = Pima.tr, num.trees = 500, mtry = 2,
-             importance = "impurity", seed = 17)
+Under each tree, its first question and its size. Each tree has its own bag (step 1) and its own random columns at every question (step 2): **no two alike**, and none pruned.
 
-rf$prediction.error                          # OOB error: 0.275, without a test set
-sort(rf$variable.importance, decreasing = TRUE)   # which variables did the work
+## Step 4 · Ask all 500, average the answers
 
-pred <- predict(rf, Pima.te)$predictions     # yes or no for the 332 test women
-mean(pred != Pima.te$type)                   # test error: about 23%
-```
+<svg viewBox="0 0 1100 380" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" text-anchor="middle" style="width:100%;max-height:380px;display:block;margin:0 auto">
+<rect x="0" y="10" width="210" height="196" rx="6" fill="#e9edf1"/>
+<text x="105" y="42" font-size="19" fill="#002f57" font-weight="700">The new mother</text>
+<text x="105" y="74" fill="#002f57">age 20 · 45 kg</text>
+<text x="105" y="99" fill="#002f57">smokes</text>
+<text x="105" y="124" fill="#002f57">one premature labour</text>
+<text x="105" y="149" fill="#002f57">uterine irritability</text>
+<text x="105" y="188" font-size="14" fill="#5f6b75">yesterday's tree: 2 549 g</text>
+<g transform="translate(320,36) scale(1.2)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#002f57" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#002f57" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#002f57"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/></g><text x="320" y="82" font-size="15" fill="#5f6b75">tree 1</text><text x="320" y="108" font-size="21" fill="#b8860b" font-weight="700">2 296 g</text>
+<g transform="translate(460,36) scale(1.2)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#002f57" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#002f57" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#002f57"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/></g><text x="460" y="82" font-size="15" fill="#5f6b75">tree 2</text><text x="460" y="108" font-size="21" fill="#b8860b" font-weight="700">2 316 g</text>
+<g transform="translate(600,36) scale(1.2)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#002f57" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#002f57" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#002f57"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/></g><text x="600" y="82" font-size="15" fill="#5f6b75">tree 3</text><text x="600" y="108" font-size="21" fill="#b8860b" font-weight="700">1 818 g</text>
+<g transform="translate(740,36) scale(1.2)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#002f57" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#002f57" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#002f57"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/></g><text x="740" y="82" font-size="15" fill="#5f6b75">tree 4</text><text x="740" y="108" font-size="21" fill="#b8860b" font-weight="700">2 380 g</text>
+<g transform="translate(1000,36) scale(1.2)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#002f57" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#002f57" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#002f57"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/></g><text x="1000" y="82" font-size="15" fill="#5f6b75">tree 500</text><text x="1000" y="108" font-size="21" fill="#b8860b" font-weight="700">2 519 g</text>
+<text x="870" y="66" font-size="32" fill="#5f6b75">…</text>
+<g class="fragment"><text x="290" y="146" fill="#5f6b75" text-anchor="start">the 500 answers, one per tree</text><rect x="281.0" y="329.1" width="55.1" height="0.9" fill="#002f57"/><rect x="395.3" y="326.3" width="55.1" height="3.7" fill="#002f57"/><rect x="452.4" y="326.3" width="55.1" height="3.7" fill="#002f57"/><rect x="509.6" y="323.6" width="55.1" height="6.4" fill="#002f57"/><rect x="566.7" y="306.2" width="55.1" height="23.8" fill="#002f57"/><rect x="623.9" y="245.9" width="55.1" height="84.1" fill="#002f57"/><rect x="681.0" y="180.0" width="55.1" height="150.0" fill="#002f57"/><rect x="738.1" y="238.5" width="55.1" height="91.5" fill="#002f57"/><rect x="795.3" y="270.5" width="55.1" height="59.5" fill="#002f57"/><rect x="852.4" y="313.5" width="55.1" height="16.5" fill="#002f57"/><rect x="909.6" y="317.2" width="55.1" height="12.8" fill="#002f57"/><rect x="966.7" y="325.4" width="55.1" height="4.6" fill="#002f57"/><line x1="280" y1="330" x2="1080" y2="330" stroke="#5f6b75" stroke-width="1.5"/><line x1="394.3" y1="330" x2="394.3" y2="336" stroke="#5f6b75" stroke-width="1.5"/><text x="394.286" y="354" font-size="15" fill="#5f6b75">1 000</text><line x1="622.9" y1="330" x2="622.9" y2="336" stroke="#5f6b75" stroke-width="1.5"/><text x="622.857" y="354" font-size="15" fill="#5f6b75">2 000</text><line x1="851.4" y1="330" x2="851.4" y2="336" stroke="#5f6b75" stroke-width="1.5"/><text x="851.429" y="354" font-size="15" fill="#5f6b75">3 000</text><line x1="1080.0" y1="330" x2="1080.0" y2="336" stroke="#5f6b75" stroke-width="1.5"/><text x="1080" y="354" font-size="15" fill="#5f6b75">4 000 g</text><line x1="737.1" y1="168" x2="737.1" y2="330" stroke="#b23b3b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="743.143" y="374" font-size="15" fill="#b23b3b" font-weight="700" text-anchor="start">2 500</text></g>
+<g class="fragment"><line x1="725.5" y1="146" x2="725.5" y2="330" stroke="#b8860b" stroke-width="4"/><text x="717.486" y="162" font-size="20" fill="#b8860b" font-weight="700" text-anchor="end">average: 2 449 g</text></g>
+</svg>
 
-The lab runs these same lines on the churn file, after a train/test split.
+::: {.fragment}
+Single trees say anything from 709 to 3 637 g; the forest's answer is their **average, 2 449 g**: under 2 500, the high-risk clinic. For a yes/no each tree **votes** instead: here 298 of 500 say *under*. The lab votes.
+:::
+
+## Tree, bagging, forest
+
+<svg viewBox="0 0 1100 350" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" text-anchor="middle" style="width:100%;max-height:330px;display:block;margin:0 auto">
+<rect x="10" y="8" width="340" height="334" rx="10" fill="#f3f5f7" stroke="#c9d1d9" stroke-width="1.5"/>
+<text x="180" y="42" font-size="22" fill="#002f57" font-weight="700">One tree, grown to the end</text>
+<text x="30" y="182" font-size="15" fill="#5f6b75" text-anchor="start">mothers</text>
+<text x="330" y="182" font-size="18" fill="#002f57" text-anchor="end">the 189</text>
+<text x="30" y="216" font-size="15" fill="#5f6b75" text-anchor="start">columns per question</text>
+<text x="330" y="216" font-size="18" fill="#002f57" text-anchor="end">all 8</text>
+<text x="30" y="250" font-size="15" fill="#5f6b75" text-anchor="start">answer</text>
+<text x="330" y="250" font-size="18" fill="#002f57" text-anchor="end">its leaf</text>
+<line x1="30" y1="268" x2="330" y2="268" stroke="#c9d1d9" stroke-width="1.5"/>
+<text x="180" y="308" font-size="36" fill="#002f57" font-weight="700">894 g</text>
+<text x="180" y="332" font-size="15" fill="#5f6b75">off, on births it never saw</text>
+<rect x="380" y="8" width="340" height="334" rx="10" fill="#f3f5f7" stroke="#c9d1d9" stroke-width="1.5"/>
+<text x="550" y="42" font-size="22" fill="#002f57" font-weight="700">Bagging</text>
+<text x="400" y="182" font-size="15" fill="#5f6b75" text-anchor="start">mothers</text>
+<text x="700" y="182" font-size="18" fill="#002f57" text-anchor="end">500 bags</text>
+<text x="400" y="216" font-size="15" fill="#5f6b75" text-anchor="start">columns per question</text>
+<text x="700" y="216" font-size="18" fill="#002f57" text-anchor="end">all 8</text>
+<text x="400" y="250" font-size="15" fill="#5f6b75" text-anchor="start">answer</text>
+<text x="700" y="250" font-size="18" fill="#002f57" text-anchor="end">average of 500</text>
+<line x1="400" y1="268" x2="700" y2="268" stroke="#c9d1d9" stroke-width="1.5"/>
+<text x="550" y="308" font-size="36" fill="#002f57" font-weight="700">721 g</text>
+<text x="550" y="332" font-size="15" fill="#5f6b75">off, on births it never saw</text>
+<rect x="750" y="8" width="340" height="334" rx="10" fill="#f3f5f7" stroke="#b8860b" stroke-width="2.5"/>
+<text x="920" y="42" font-size="22" fill="#002f57" font-weight="700">Random forest</text>
+<text x="770" y="182" font-size="15" fill="#5f6b75" text-anchor="start">mothers</text>
+<text x="1070" y="182" font-size="18" fill="#002f57" text-anchor="end">500 bags</text>
+<text x="770" y="216" font-size="15" fill="#5f6b75" text-anchor="start">columns per question</text>
+<text x="1070" y="216" font-size="18" fill="#b8860b" font-weight="700" text-anchor="end">2 at random</text>
+<text x="770" y="250" font-size="15" fill="#5f6b75" text-anchor="start">answer</text>
+<text x="1070" y="250" font-size="18" fill="#002f57" text-anchor="end">average of 500</text>
+<line x1="770" y1="268" x2="1070" y2="268" stroke="#c9d1d9" stroke-width="1.5"/>
+<text x="920" y="308" font-size="36" fill="#b8860b" font-weight="700">685 g</text>
+<text x="920" y="332" font-size="15" fill="#5f6b75">off, on births it never saw</text>
+<g transform="translate(180,106) scale(2.2)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#002f57" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#002f57" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#002f57"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/></g>
+<g transform="translate(480,84) scale(0.36)"><path d="M -28,-48 C -70,-30 -72,60 0,62 C 72,60 70,-30 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><path d="M -28,-48 L -40,-70 Q 0,-60 40,-70 L 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><rect x="-31" y="-53" width="62" height="9" rx="4" fill="#b8860b"/><circle cx="-10" cy="12" r="12" fill="#002f57"/><circle cx="14" cy="16" r="12" fill="#002f57"/><circle cx="4" cy="-8" r="12" fill="#002f57"/></g><g transform="translate(480,136) scale(1)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#002f57" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#002f57" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#002f57"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/></g>
+<g transform="translate(550,84) scale(0.36)"><path d="M -28,-48 C -70,-30 -72,60 0,62 C 72,60 70,-30 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><path d="M -28,-48 L -40,-70 Q 0,-60 40,-70 L 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><rect x="-31" y="-53" width="62" height="9" rx="4" fill="#b8860b"/><circle cx="-10" cy="12" r="12" fill="#002f57"/><circle cx="14" cy="16" r="12" fill="#002f57"/><circle cx="4" cy="-8" r="12" fill="#002f57"/></g><g transform="translate(550,136) scale(1)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#002f57" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#002f57" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#002f57"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/></g>
+<g transform="translate(620,84) scale(0.36)"><path d="M -28,-48 C -70,-30 -72,60 0,62 C 72,60 70,-30 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><path d="M -28,-48 L -40,-70 Q 0,-60 40,-70 L 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><rect x="-31" y="-53" width="62" height="9" rx="4" fill="#b8860b"/><circle cx="-10" cy="12" r="12" fill="#002f57"/><circle cx="14" cy="16" r="12" fill="#002f57"/><circle cx="4" cy="-8" r="12" fill="#002f57"/></g><g transform="translate(620,136) scale(1)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#002f57" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#002f57" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#002f57"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/></g>
+<g transform="translate(850,84) scale(0.36)"><path d="M -28,-48 C -70,-30 -72,60 0,62 C 72,60 70,-30 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><path d="M -28,-48 L -40,-70 Q 0,-60 40,-70 L 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><rect x="-31" y="-53" width="62" height="9" rx="4" fill="#b8860b"/><circle cx="-10" cy="12" r="12" fill="#002f57"/><circle cx="14" cy="16" r="12" fill="#002f57"/><circle cx="4" cy="-8" r="12" fill="#002f57"/></g><g transform="translate(850,136) scale(1)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#002f57" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#002f57" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#002f57"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/></g>
+<g transform="translate(920,84) scale(0.36)"><path d="M -28,-48 C -70,-30 -72,60 0,62 C 72,60 70,-30 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><path d="M -28,-48 L -40,-70 Q 0,-60 40,-70 L 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><rect x="-31" y="-53" width="62" height="9" rx="4" fill="#b8860b"/><circle cx="-10" cy="12" r="12" fill="#002f57"/><circle cx="14" cy="16" r="12" fill="#002f57"/><circle cx="4" cy="-8" r="12" fill="#002f57"/></g><g transform="translate(920,136) scale(1)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#b8860b" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#b8860b" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#b8860b"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#b8860b" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#b8860b" stroke-width="1.5"/></g>
+<g transform="translate(990,84) scale(0.36)"><path d="M -28,-48 C -70,-30 -72,60 0,62 C 72,60 70,-30 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><path d="M -28,-48 L -40,-70 Q 0,-60 40,-70 L 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><rect x="-31" y="-53" width="62" height="9" rx="4" fill="#b8860b"/><circle cx="-10" cy="12" r="12" fill="#002f57"/><circle cx="14" cy="16" r="12" fill="#002f57"/><circle cx="4" cy="-8" r="12" fill="#002f57"/></g><g transform="translate(990,136) scale(1)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#5f8fb4" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#5f8fb4" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#5f8fb4"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#5f8fb4" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#5f8fb4" stroke-width="1.5"/></g>
+</svg>
+
+Averaging cures the tree's limits, **894 → 721 g**; trees that differ cancel better, **685 g**, better than any of yesterday's trees. Yesterday's line still edges it: **674 g**.
+
+[Yesterday's ten folds, `set.seed(1)`; `ranger`, 500 trees, `seed = 17`. Yesterday's "about 880 g" for the full tree came from `rpart`'s own folds.]{.muted}
+
+## [Section 2]{.section-kicker} Check it, tune it, read it {.section-slide background-color="#002f57"}
 
 ## Out of bag: a test for free
 
 <svg viewBox="0 0 1100 250" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" text-anchor="middle" style="width:100%;max-height:250px;display:block;margin:0 auto">
-  <rect x="0" y="40" width="230" height="140" rx="6" fill="#e9edf1"/>
-  <text x="115" y="80" fill="#002f57" font-weight="700" font-size="19">Woman 1</text>
-  <text x="115" y="110" fill="#002f57">glucose 86 · age 24</text>
-  <text x="115" y="140" fill="#002f57">not diabetic</text>
+  <rect x="0" y="40" width="230" height="150" rx="6" fill="#e9edf1"/>
+  <text x="115" y="78" fill="#002f57" font-weight="700" font-size="19">Mother 1 of 189</text>
+  <text x="115" y="110" fill="#002f57">age 19 · 82.6 kg</text>
+  <text x="115" y="140" fill="#002f57">her baby: 2 523 g</text>
   <text x="665" y="30" fill="#002f57" font-weight="600">the 500 trees of the forest</text>
-  <rect x="290" y="44" width="468" height="44" fill="#c9d1d9"/>
-  <rect x="758" y="44" width="292" height="44" fill="#b8860b"/>
-  <text x="524" y="72" fill="#002f57">308 had her in their sample: they stay silent</text>
-  <text x="904" y="72" fill="#fff" font-weight="700">192 never saw her</text>
+  <rect x="290" y="44" width="467" height="44" fill="#c9d1d9"/>
+  <rect x="757" y="44" width="293" height="44" fill="#b8860b"/>
+  <text x="523" y="72" fill="#002f57">307 drew her into their bag: they stay silent</text>
+  <text x="903" y="72" fill="#fff" font-weight="700">193 never saw her</text>
   <g class="fragment">
-    <polygon points="758,88 1050,88 1050,150 290,150" fill="#b8860b" opacity=".12"/>
-    <rect x="290" y="150" width="669" height="44" fill="#e9edf1" stroke="#5f6b75" stroke-width="1.5"/>
-    <rect x="959" y="150" width="91" height="44" fill="#b8860b"/>
-    <text x="624" y="178" fill="#002f57">169 of them say <tspan font-weight="700">not diabetic</tspan></text>
-    <text x="1004" y="178" fill="#fff" font-weight="700">23 yes</text>
-    <text x="670" y="234" fill="#002f57" font-weight="600">Majority: not diabetic. Right for her ✓</text>
+    <polygon points="757,88 1050,88 1050,150 290,150" fill="#b8860b" opacity=".12"/>
+    <rect x="290" y="150" width="760" height="44" fill="#fff" stroke="#b8860b" stroke-width="2"/>
+    <text x="670" y="178" fill="#002f57">their average for her baby: <tspan font-weight="700">2 578 g</tspan> · the real weight: 2 523 g</text>
+    <text x="670" y="234" fill="#002f57" font-weight="600">55 g off, from trees that had never seen her</text>
   </g>
 </svg>
 
 ::: {.fragment}
-Each woman is missing from about a third of the 500 samples. Ask her only the trees that never saw her, and compare with her real answer. **Wrong for 55 of the 200 women: OOB error = 55 / 200 = 27.5%**, a test error without a test set.
+Do it for each of the 189 mothers, with the trees whose bag left her out: typically **681 g** off, the **OOB error** (*out of bag*). Cross-validation said 685 g: the same answer, with no folds and no test set.
 :::
 
-## What the forest tells you, without a test set
+## Choose $m$ with the OOB error
 
-:::: {.columns}
-::: {.column width="34%"}
-| $m$ | OOB error |
-|---|---|
-| 2, default | **27.5%** |
-| 3 | 29.0% |
-| 7, bagging | 29.0% |
-
-: {tbl-colwidths="[52,48]"}
-
-Keep the lowest: $m = 2$.
-:::
-::: {.column width="66%"}
-<svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" style="width:100%;max-height:270px;display:block">
-  <text x="0" y="20" fill="#002f57" font-weight="600">Importance, m = 2: who did the work</text>
-  <g text-anchor="end" fill="#002f57">
-    <text x="150" y="61">glucose</text><text x="150" y="99">age</text><text x="150" y="137">family history</text><text x="150" y="175">BMI</text>
-    <text x="150" y="213">pregnancies</text><text x="150" y="251">skin fold</text><text x="150" y="289">blood pressure</text>
-  </g>
-  <rect x="160" y="42" width="330" height="26" fill="#b8860b"/>
-  <g fill="#002f57">
-    <rect x="160" y="80" width="219" height="26"/><rect x="160" y="118" width="199" height="26"/><rect x="160" y="156" width="196" height="26"/>
-    <rect x="160" y="194" width="142" height="26"/><rect x="160" y="232" width="137" height="26"/><rect x="160" y="270" width="125" height="26"/>
-  </g>
-  <g fill="#5f6b75" font-size="15">
-    <text x="498" y="61" fill="#b8860b" font-weight="700">21.9</text><text x="387" y="99">14.5</text><text x="367" y="137">13.2</text><text x="364" y="175">13.0</text>
-    <text x="310" y="213">9.4</text><text x="305" y="251">9.1</text><text x="293" y="289">8.3</text>
-  </g>
+<svg viewBox="0 0 900 190" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="17" style="width:100%;max-height:200px;display:block;margin:0 auto">
+  <text x="270" y="20" fill="#5f6b75" font-size="15">OOB error, grams: how far each forest typically lands from the baby</text>
+  <g text-anchor="end" fill="#002f57"><text x="258" y="64">m = 2 · the default</text><text x="258" y="116">m = 3</text><text x="258" y="168">m = 8 · bagging</text></g>
+  <rect x="270" y="42" width="511" height="32" fill="#b8860b"/>
+  <g fill="#002f57"><rect x="270" y="94" width="521" height="32"/><rect x="270" y="146" width="539" height="32"/></g>
+  <g font-weight="700"><text x="791" y="65" fill="#b8860b">681 g</text><text x="801" y="117" fill="#002f57">694 g</text><text x="819" y="169" fill="#002f57">718 g</text></g>
 </svg>
-:::
-::::
 
-**Importance**: how much each variable cleaned the leaves (Gini removed), added up over every question of every tree.
+$m$ is how many columns step 2 offers at each question. Keep the lowest OOB error: **$m = 2$**, the default. No test set was touched to choose it.
 
 ::: {.callout-important title="Attention"}
-Importance says **how much** a variable is used, not in which direction. "Age matters" is not "older women are at higher risk".
+$m = p$ *is* bagging. `ranger` and `randomForest` default to $m = \sqrt{p} = \sqrt{8} \approx 2.8$, rounded down to 2. It is the one setting worth touching: try $p/3$ too, and keep the lower OOB error.
 :::
 
-## [Drill 2]{.drill-kicker} Which model invites the patients?
+## In R
 
-::: {.subtitle-frame}
-In pairs · 10 minutes · grown on `Pima.tr`, scored on the same 332 women of `Pima.te` (109 diabetic)
+```{.r code-line-numbers="1-5|7-8|9|10|11-13"}
+library(MASS); library(ranger)
+d <- birthwt                                   # yesterday's 189 births, the same d
+d$weight <- round(d$lwt * 0.4536, 1)
+d$race <- factor(d$race, labels = c("white", "black", "other"))
+d$smoke <- factor(d$smoke); d$ht <- factor(d$ht); d$ui <- factor(d$ui, labels = c("no", "yes"))
+
+rf <- ranger(bwt ~ age + weight + race + smoke + ptl + ht + ui + ftv, data = d,
+             num.trees = 500, mtry = 2, importance = "impurity", seed = 17)
+sqrt(rf$prediction.error)                      # OOB error: 681 g, without a test set
+sort(rf$variable.importance, decreasing = TRUE)   # which columns did the work
+new <- data.frame(age = 20, weight = 45, race = "white", smoke = "1", ptl = 1,
+                  ht = "0", ui = "yes", ftv = 0)
+predict(rf, new)$predictions                   # the new mother: 2 449 g
+```
+
+## What `ranger()` chose for you
+
+```{.r}
+ranger(bwt ~ age + weight + ..., data = d, seed = 17,               # what you wrote
+       num.trees = 500, mtry = 2, replace = TRUE, min.node.size = 5)   # what R added
+```
+
+<svg viewBox="0 0 1160 326" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" text-anchor="middle" style="width:100%;max-height:326px;display:block;margin:0 auto">
+<g class="fragment"><text x="145" y="22" font-size="19" fill="#002f57" font-weight="700" font-family="JetBrains Mono, monospace">replace = TRUE</text><text x="145" y="46" font-size="15" fill="#5f6b75">step ①: each mother goes back</text><g transform="translate(95,140) scale(0.62)"><path d="M -28,-48 C -70,-30 -72,60 0,62 C 72,60 70,-30 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><path d="M -28,-48 L -40,-70 Q 0,-60 40,-70 L 28,-48 Z" fill="#f3f5f7" stroke="#002f57" stroke-width="2.5"/><rect x="-31" y="-53" width="62" height="9" rx="4" fill="#b8860b"/><circle cx="-12" cy="14" r="12" fill="#002f57"/><circle cx="14" cy="20" r="12" fill="#002f57"/><circle cx="6" cy="-6" r="12" fill="#002f57"/></g><path d="M 132 110 Q 170 80 200 104" fill="none" stroke="#b8860b" stroke-width="2.5"/><polygon points="204,108 192,106 199,97" fill="#b8860b"/><circle cx="212" cy="124" r="16" fill="#002f57"/><text x="212" y="129.4" font-size="15" fill="#fff" font-weight="700">7</text><path d="M 206 146 Q 180 176 140 166" fill="none" stroke="#5f6b75" stroke-width="2" stroke-dasharray="5 4"/><polygon points="134,164 146,160 144,171" fill="#5f6b75"/><text x="145" y="234" font-size="15" fill="#b8860b" font-weight="700">mother 7 can come out twice</text><text x="145" y="264" font-size="14.5" fill="#5f6b75">the bag always holds</text><text x="145" y="284" font-size="14.5" fill="#5f6b75">all 189 mothers</text><text x="145" y="316" font-size="14" fill="#002f57" font-weight="700" font-family="JetBrains Mono, monospace">FALSE → nobody twice</text></g>
+<g class="fragment"><text x="435" y="22" font-size="19" fill="#002f57" font-weight="700" font-family="JetBrains Mono, monospace">mtry = 2</text><text x="435" y="46" font-size="15" fill="#5f6b75">step ②: columns per question</text><rect x="345" y="92" width="40" height="26" rx="13" fill="#fff" stroke="#002f57" stroke-width="1.8"/><rect x="393" y="92" width="40" height="26" rx="13" fill="#fff" stroke="#002f57" stroke-width="1.8"/><rect x="441" y="92" width="40" height="26" rx="13" fill="#b8860b" stroke="#b8860b" stroke-width="1.8"/><rect x="489" y="92" width="40" height="26" rx="13" fill="#fff" stroke="#002f57" stroke-width="1.8"/><rect x="345" y="132" width="40" height="26" rx="13" fill="#fff" stroke="#002f57" stroke-width="1.8"/><rect x="393" y="132" width="40" height="26" rx="13" fill="#b8860b" stroke="#b8860b" stroke-width="1.8"/><rect x="441" y="132" width="40" height="26" rx="13" fill="#fff" stroke="#002f57" stroke-width="1.8"/><rect x="489" y="132" width="40" height="26" rx="13" fill="#fff" stroke="#002f57" stroke-width="1.8"/><text x="435" y="186" font-size="14.5" fill="#5f6b75">2 of the 8, new at each question</text><text x="435" y="234" font-size="15" fill="#b8860b" font-weight="700">√8 = 2.8, rounded down</text><text x="435" y="264" font-size="14.5" fill="#5f6b75">the one setting worth</text><text x="435" y="284" font-size="14.5" fill="#5f6b75">trying: compare OOB errors</text><text x="435" y="316" font-size="14" fill="#002f57" font-weight="700" font-family="JetBrains Mono, monospace">mtry = 8 → bagging</text></g>
+<g class="fragment"><text x="725" y="22" font-size="19" fill="#002f57" font-weight="700" font-family="JetBrains Mono, monospace">min.node.size = 5</text><text x="725" y="46" font-size="15" fill="#5f6b75">how deep each tree grows</text><line x1="725" y1="102" x2="670" y2="148" stroke="#5f6b75" stroke-width="2"/><line x1="725" y1="102" x2="780" y2="148" stroke="#5f6b75" stroke-width="2"/><line x1="780" y1="188" x2="757" y2="210" stroke="#5f6b75" stroke-width="2" stroke-dasharray="4 4"/><line x1="780" y1="188" x2="803" y2="210" stroke="#5f6b75" stroke-width="2" stroke-dasharray="4 4"/><rect x="660" y="62" width="130" height="40" rx="4" fill="#002f57"/><text x="725" y="87" font-size="15" fill="#fff" font-weight="600">9 mothers</text><rect x="618" y="148" width="104" height="40" rx="4" fill="#fbf1d9" stroke="#b8860b" stroke-width="2.5"/><text x="670" y="173" font-size="15" fill="#002f57" font-weight="600">4 mothers</text><rect x="728" y="148" width="104" height="40" rx="4" fill="#fff" stroke="#002f57" stroke-width="2"/><text x="780" y="173" font-size="15" fill="#002f57" font-weight="600">5 mothers</text><text x="725" y="234" font-size="15" fill="#b8860b" font-weight="700">4 &lt; 5: no more questions</text><text x="725" y="264" font-size="14.5" fill="#5f6b75">a group under 5 mothers</text><text x="725" y="284" font-size="14.5" fill="#5f6b75">is not split again</text><text x="725" y="316" font-size="14" fill="#002f57" font-weight="700" font-family="JetBrains Mono, monospace">→ about 39 leaves a tree</text></g>
+<g class="fragment"><text x="1015" y="22" font-size="19" fill="#002f57" font-weight="700" font-family="JetBrains Mono, monospace">num.trees = 500</text><text x="1015" y="46" font-size="15" fill="#5f6b75">step ③: bags and trees</text><g transform="translate(960,128) scale(1.5)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#002f57" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#002f57" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#002f57"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#002f57" stroke-width="1.5"/></g><g transform="translate(1015,128) scale(1.5)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#b8860b" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#b8860b" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#b8860b"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#b8860b" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#b8860b" stroke-width="1.5"/></g><g transform="translate(1070,128) scale(1.5)"><line x1="0" y1="-7" x2="-17" y2="9" stroke="#5f8fb4" stroke-width="2"/><line x1="0" y1="-7" x2="17" y2="9" stroke="#5f8fb4" stroke-width="2"/><rect x="-14" y="-20" width="28" height="13" rx="2" fill="#5f8fb4"/><rect x="-29" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#5f8fb4" stroke-width="1.5"/><rect x="5" y="9" width="24" height="12" rx="2" fill="#fff" stroke="#5f8fb4" stroke-width="1.5"/></g><text x="1015" y="186" font-size="18" fill="#002f57" font-weight="700">× 500</text><text x="1015" y="234" font-size="15" fill="#b8860b" font-weight="700">10 trees: 713 g · 100: 681 g</text><text x="1015" y="264" font-size="14.5" fill="#5f6b75">2 000 trees: 684 g. More trees</text><text x="1015" y="284" font-size="14.5" fill="#5f6b75">never overfit, they cost time</text><text x="1015" y="316" font-size="14" fill="#002f57" font-weight="700" font-family="JetBrains Mono, monospace">OOB error, grams</text></g>
+</svg>
+
+Step ④ needs no argument: if Y is a number the trees **average**, if Y is a factor (the lab's churn) they **vote**. `seed` fixes the bags: your numbers match mine.
+
+## Which columns did the work
+
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="16" style="width:100%;max-height:330px;display:block;margin:0 auto">
+  <text x="0" y="20" fill="#5f6b75" font-size="15">share of the forest's total importance, m = 2</text>
+  <g text-anchor="end" fill="#002f57">
+    <text x="190" y="61">mother's weight</text><text x="190" y="99">age</text><text x="190" y="137">uterine irritability</text><text x="190" y="175">race</text>
+    <text x="190" y="213">premature labours</text><text x="190" y="251">doctor visits</text><text x="190" y="289">smoking</text><text x="190" y="327">hypertension</text>
+  </g>
+  <rect x="200" y="42" width="330" height="26" fill="#b8860b"/>
+  <g fill="#002f57">
+    <rect x="200" y="80" width="293" height="26"/><rect x="200" y="118" width="147" height="26"/><rect x="200" y="156" width="110" height="26"/>
+    <rect x="200" y="194" width="98" height="26"/><rect x="200" y="232" width="98" height="26"/><rect x="200" y="270" width="86" height="26"/><rect x="200" y="308" width="61" height="26"/>
+  </g>
+  <g fill="#5f6b75" font-size="15">
+    <text x="538" y="61" fill="#b8860b" font-weight="700">27%</text><text x="501" y="99">24%</text><text x="355" y="137">12%</text><text x="318" y="175">9%</text>
+    <text x="306" y="213">8%</text><text x="306" y="251">8%</text><text x="294" y="289">7%</text><text x="269" y="327">5%</text>
+  </g>
+</svg>
+
+**Importance**: how much each column cleaned the leaves, added up over every question of all 500 trees.
+
+::: {.callout-important title="Attention"}
+Importance says **how much** a column is used, not in which direction. "Weight matters" is not "heavier mothers have heavier babies".
 :::
-
-| Model | Accuracy | Invited | Diabetic caught | AUC |
-|---|---|---|---|---|
-| Logistic regression | 80.1% | 89 | 66 | 0.866 |
-| Friday's four-leaf tree | 74.4% | 82 | 53 | 0.728 |
-| Random forest, 500 trees | 76.5% | 95 | 63 | 0.823 |
-
-1. Which model ranks the women best? Which is the most accurate?
-2. Every GP must be able to say why their patient was invited to the test. Which model do you deploy? Defend it in one sentence.
-
-[Invited: probability above 0.5. For the forest, more than half of the 500 trees say yes.]{.muted}
-
-## [Drill 2 · answer]{.drill-kicker} The baseline wins this one
-
-- **Logistic regression** is best on both: 80.1% accuracy, AUC 0.866. With 200 women and 7 measurements there is little left for trees to find that a straight line on the log-odds misses
-- **The forest** clearly beats Friday's tree (AUC 0.823 against 0.728) and catches 63 diabetic women against 53, but not the baseline
-
-::: {.callout-tip title="A sentence that defends it"}
-"The logistic regression: it ranks the women best, and every GP can be told which measurements raised the patient's risk and by how much; the forest would cost that explanation and buy nothing."
-:::
-
-["Forests win on tabular data" is a claim about thousands of rows. On 200, the baseline nobody may skip is the model to beat — today's lab checks it on 7 000.]{.muted}
 
 ## [Section 3]{.section-kicker} Lab {.section-slide background-color="#002f57"}
 
-## Churn, end to end
+## Churn: the same four steps
 
-Your turn, on new data: the same steps you just saw on the 200 women. `churn.csv` on Blackboard: 7 000 telecom customers, 18 predictors, `churn` yes/no.
+Your turn. `churn.csv` on Blackboard: 7 000 telecom customers, 18 columns, `churn` yes/no. Y is yes/no, so in step 4 the 500 trees **vote** instead of averaging.
 
-1. Split 70/30, **stratified** on `churn` — it is 28.5% yes, and a random split can drift
+1. Split 70/30, **stratified** on `churn` (28.5% yes): both parts keep the same share of churners
 2. Logistic regression: the baseline nobody may skip
-3. Pruned tree — print it, read it
-4. Random forest, default $m$; then $m = p/3$
-5. One table: model × {accuracy, AUC, log-loss} on the 30%
-6. `variable.importance` from the forest vs the top splits of the tree: do they agree?
+3. A pruned tree: print it, read it
+4. A random forest, default $m$; then $m = p/3$, and keep the lower OOB error
+5. One table: each model's accuracy, AUC and log-loss on the 30%
+6. The forest's importance next to the tree's first questions: do they agree?
 
-Deliverable: the table in step 6, and one paragraph on **which model you would deploy, and why the answer is not simply "the most accurate one"**.
+Deliverable: the table of step 5, and one paragraph on **which model you would deploy, and why the answer is not simply "the most accurate one"**.
 
 ## The same pipeline, in a hospital
 
@@ -421,6 +455,7 @@ Same six steps, same table of models. Would you deploy the same model, at the sa
 
 ## Reading
 
+- **StatQuest**, *Random Forests Part 1: Building, Using and Evaluating* (Josh Starmer, video, 10 minutes): today's four steps, out of bag and $m$, in the same order
 - **ISLR** §8.2.1–8.2.2 — bagging and random forests
-- **Provost & Fawcett** chapter 8 — *Visualising model performance*: ROC and AUC, which the lab uses and Friday's tree lecture did not
+- **Provost & Fawcett** chapter 8 — *Visualising model performance*: ROC and AUC, which the lab uses
 - Reference: `?ranger`
