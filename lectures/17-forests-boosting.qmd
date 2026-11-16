@@ -1,5 +1,5 @@
 ---
-title: "Random forests and gradient boosting"
+title: "Random forests"
 subtitle: "Lecture 17 · room 204"
 author: "Prof. Niccolò Salvini"
 institute: "HEMA · Università Cattolica del Sacro Cuore, Rome"
@@ -23,7 +23,7 @@ Lectures 16 and 16b · Decision and regression trees · Fri 13 and Mon 16 Nov
 |---|---|---|
 | 16:00 | Last time · Set 14, the [In class]{.gold} questions | 15' |
 | 16:15 | Many trees: bagging and random forests · **Drill 1** | 50' |
-| 17:05 | Boosting: learn from the mistakes, slowly · **Drill 2** | 35' |
+| 17:05 | A forest in R: the error without a test set, importance · **Drill 2** | 35' |
 | 17:40 | [**Break**]{.gold} | [15']{.gold} |
 | 17:55 | Lab: churn, end to end · then the same pipeline in a hospital | 60' |
 | 18:55 | Set 15 | 5' |
@@ -33,8 +33,8 @@ Lectures 16 and 16b · Decision and regression trees · Fri 13 and Mon 16 Nov
 ## Objectives
 
 - Understand why averaging many bad trees gives one good model — and the one trick that makes it work
-- Tell **bagging**, **random forests** and **boosting** apart in a sentence each
-- Fit both, tune the two or three settings that matter, and read variable importance
+- Tell a **tree**, **bagging** and a **random forest** apart in a sentence each
+- Fit a forest, tune the one setting that matters, and read the OOB error and variable importance
 - Lab: a churn model end to end, with a test error you would sign — and the same choice made for a hospital
 
 ## Why a manager cares
@@ -50,7 +50,7 @@ On a table of customers, or of patients, this is the model that usually wins
 
 : {tbl-colwidths="[16,36,48]"}
 
-- On such tables **gradient-boosted trees** win or tie almost every time; random forests come close with almost no tuning
+- On such tables a **random forest** is among the best models there are, with almost no tuning
 - The price is the tree's one virtue: you can no longer read the model. Lecture 20 is about living with that
 
 ## [Section 1]{.section-kicker} Many trees {.section-slide background-color="#002f57"}
@@ -140,41 +140,9 @@ In pairs · 10 minutes · Friday's data: trained on `Pima.tr` (200 women), teste
 "No: I know tree 7 was the lucky one only because I looked at the test women; picked in advance, a single tree lands anywhere from 23% to 38%, the forest lands near 24% whatever the seed."
 :::
 
-## [Section 2]{.section-kicker} Boosting {.section-slide background-color="#002f57"}
+## [Section 2]{.section-kicker} A forest in R {.section-slide background-color="#002f57"}
 
-## One small tree after another
-
-{{< video media/BoostResiduals.mp4 width="880" height="495" >}}
-
-Monday's eight patients. Each tiny tree is fitted to the mistakes left; half of it is added ($\lambda = 0.5$ here, to see it). Error 397 at the start, 1.1 after twenty trees.
-
-## Boosting: learn from the mistakes, slowly
-
-Forests grow trees **in parallel**, each ignorant of the others. Boosting grows them **in sequence**, each one fitted to what the previous ones got wrong.
-
-1. Start with $\hat f = 0$, residuals $r = y$
-2. Fit a *small* tree $\hat f_b$ to the residuals $r$
-3. Update: $\hat f \leftarrow \hat f + \lambda \hat f_b$, and $r \leftarrow r - \lambda \hat f_b$
-4. Repeat $B$ times
-
-Three knobs: **$B$** trees, **$\lambda$** the learning rate (0.01–0.1), **$d$** the depth of each tree (1–4).
-
-::: {.callout-note}
-"Gradient" boosting fits each tree to the *gradient of the loss*: for squared error, the residual itself. `xgboost` is this, with every engineering shortcut ever found.
-:::
-
-## Forest vs boosting, in one table
-
-| | Random forest | Gradient boosting |
-|---|---|---|
-| Trees | deep, independent | shallow, sequential |
-| Learns by | averaging away variance | correcting bias, step by step |
-| Tuning | almost none — $m$, done | $B$, $\lambda$, $d$, and they interact |
-| Overfits? | hard to make it | easy: too many trees, too big a step |
-| Accuracy | very good | usually best |
-| First choice | when you have an afternoon | when you have a week |
-
-## In R — forest
+## In R
 
 ```{.r code-line-numbers="1-3|5|7-8|10"}
 library(tidyverse); library(ranger); library(ISLR2)
@@ -189,24 +157,32 @@ sort(rf$variable.importance, decreasing = TRUE)       # which variables did the 
 pred <- predict(rf, d[-tr, ])$predictions[, "Yes"]   # probability of default, held-out rows
 ```
 
-## In R — boosting
+## What the forest tells you, without a test set
 
-```{.r code-line-numbers="1|3-5|7-8|10"}
-library(xgboost)
+:::: {.columns}
+::: {.column width="42%"}
+| $m$ | OOB error |
+|---|---|
+| 2 | **27.5%** |
+| 3 | 29.0% |
+| 7 = bagging | 29.0% |
+:::
+::: {.column width="58%"}
+| Importance, $m = 2$ | |
+|---|---|
+| `glu` glucose | **21.9** |
+| `age` · `ped` family history · `bmi` | 14.5 · 13.2 · 13.0 |
+| `npreg` · `skin` · `bp` | 9.4 · 9.1 · 8.3 |
+:::
+::::
 
-X   <- model.matrix(default ~ . - 1, d)              # numeric matrix, no intercept
-y   <- as.numeric(d$default == "Yes")
-dtr <- xgb.DMatrix(X[tr, ], label = y[tr])
-
-par <- list(objective = "binary:logistic", eta = 0.05, max_depth = 3)
-xgb <- xgb.train(params = par, data = dtr, nrounds = 300)
-
-p_xgb <- predict(xgb, X[-tr, ])
-```
+**OOB error**: each woman predicted only by the trees that never saw her; keep the $m$ with the lowest. **Importance**: the Gini each variable removed, over every split of every tree.
 
 ::: {.callout-important title="Attention"}
-`nrounds = 300` is a starting point: `xgb.cv(params = par, data = dtr, nrounds = 1000, nfold = 5)` finds the round where the test log-loss stops falling. Compare every model on the same held-out rows.
+Importance says **how much** a variable is used, not in which direction. "Age matters" is not "older women are at higher risk".
 :::
+
+[`ranger` on `Pima.tr`, 200 women, 500 trees, `seed = 17`.]{.muted}
 
 ## [Drill 2]{.drill-kicker} Which model invites the patients?
 
@@ -219,7 +195,6 @@ In pairs · 10 minutes · trained on `Pima.tr`, scored on the same 332 women of 
 | Logistic regression | 80.1% | 89 | 66 | 0.866 |
 | Friday's four-leaf tree | 74.4% | 82 | 53 | 0.728 |
 | Random forest, 500 trees | 78.0% | 94 | 65 | 0.830 |
-| Boosting, 60 rounds (`xgb.cv`) | 76.2% | 106 | 68 | 0.829 |
 
 1. Which model ranks the women best? Which is the most accurate?
 2. Every GP must be able to say why their patient was invited to the test. Which model do you deploy? Defend it in one sentence.
@@ -227,13 +202,13 @@ In pairs · 10 minutes · trained on `Pima.tr`, scored on the same 332 women of 
 ## [Drill 2 · answer]{.drill-kicker} The baseline wins this one
 
 - **Logistic regression** is best on both: 80.1% accuracy, AUC 0.866. With 200 women and 7 measurements there is little left for trees to find that a straight line on the log-odds misses
-- **Forest and boosting** clearly beat Friday's tree (AUC 0.83 against 0.73), not the baseline. Boosting catches the most diabetic women, 68, by inviting the most, 106
+- **The forest** clearly beats Friday's tree (AUC 0.830 against 0.728) and catches 65 diabetic women against 53, but not the baseline
 
 ::: {.callout-tip title="A sentence that defends it"}
 "The logistic regression: it ranks the women best, and every GP can be told which measurements raised the patient's risk and by how much; the forest would cost that explanation and buy nothing."
 :::
 
-["Boosting wins on tabular data" is a claim about thousands of rows. On 200, the baseline nobody may skip is the model to beat — today's lab checks it on 7 000.]{.muted}
+["Forests win on tabular data" is a claim about thousands of rows. On 200, the baseline nobody may skip is the model to beat — today's lab checks it on 7 000.]{.muted}
 
 ## [Section 3]{.section-kicker} Lab {.section-slide background-color="#002f57"}
 
@@ -245,9 +220,8 @@ In pairs · 10 minutes · trained on `Pima.tr`, scored on the same 332 women of 
 2. Logistic regression: the baseline nobody may skip
 3. Pruned tree — print it, read it
 4. Random forest, default $m$; then $m = p/3$
-5. `xgb.cv` to choose `nrounds`; then `xgb.train`
-6. One table: model × {accuracy, AUC, log-loss} on the 30%
-7. `variable.importance` from the forest vs the top splits of the tree: do they agree?
+5. One table: model × {accuracy, AUC, log-loss} on the 30%
+6. `variable.importance` from the forest vs the top splits of the tree: do they agree?
 
 Deliverable: the table in step 6, and one paragraph on **which model you would deploy, and why the answer is not simply "the most accurate one"**.
 
@@ -265,7 +239,7 @@ The deliverable's second paragraph: a 30-day readmission model, built step by st
 
 : {tbl-colwidths="[30,30,40]"}
 
-Same seven steps, same table of models. Would you deploy the same model, at the same 0.5 cut? Write the second paragraph: what changes, and why.
+Same six steps, same table of models. Would you deploy the same model, at the same 0.5 cut? Write the second paragraph: what changes, and why.
 
 ## Practice: Set 15
 
@@ -281,6 +255,6 @@ Same seven steps, same table of models. Would you deploy the same model, at the 
 
 ## Reading
 
-- **ISLR** §8.2 — bagging, random forests, boosting; then §8.2.5 for BART if curious
+- **ISLR** §8.2.1–8.2.2 — bagging and random forests
 - **Provost & Fawcett** chapter 8 — *Visualising model performance*: ROC and AUC, which the lab uses and Friday's tree lecture did not
-- Reference: `?ranger`, `?xgboost`, `?xgb.cv`
+- Reference: `?ranger`

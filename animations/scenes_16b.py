@@ -6,7 +6,9 @@ bar next to every number; almost no text, the lecturer speaks.
 
 WhichQuestion: ten invented patients, five diabetic, and two candidate
 questions. The same ten dots fall into two groups under each question; the
-share of diabetic patients in each group is a bar.
+share of diabetic patients in each group is a bar, and the Gini impurity
+(lecture 16's measure, 2p(1-p) for two classes) is one meter on the right that
+falls to 0.32 for glucose and 0.48 for age, from 0.50.
 
 BestCut: the eight patients of the deck's by-hand slide (age, days in
 hospital). The cut sweeps over the seven midpoints; each side predicts its
@@ -30,6 +32,11 @@ QUESTIONS = {                                   # question -> (indices answering
 }
 
 
+def gini(n, size=5):
+    p = n / size
+    return 2 * p * (1 - p)
+
+
 class WhichQuestion(Stage):
     WAIT_SCALE = 1.0
     PLAY_SCALE = 1.0
@@ -37,29 +44,61 @@ class WhichQuestion(Stage):
     def construct(self):
         dots = VGroup(*[Circle(radius=0.2, color=GOLD if d else SKY, stroke_width=4)
                         .set_fill(GOLD if d else NAVY, 1) for d in DIAB])
-        dots.arrange(RIGHT, buff=0.26).move_to([0, 2.55, 0])
+        dots.arrange(RIGHT, buff=0.26).move_to([-0.6, 2.55, 0])
         home = [d.get_center().copy() for d in dots]
         legend = VGroup(label("gold: diabetic", 22, GOLD), label("blue: not diabetic", 22, SKY))
-        legend.arrange(RIGHT, buff=0.8).move_to([0, 3.45, 0])
+        legend.arrange(RIGHT, buff=0.8).move_to([-0.6, 3.45, 0])
+
+        # The impurity meter: one bar on the right, from start to end. Full height = 0.5,
+        # the most a two-colour group can have (half and half).
+        MX, MB, MH = 6.1, -1.9, 3.6
+        mframe = Rectangle(width=0.55, height=MH, stroke_width=2, color=MUTED)
+        mframe.move_to([MX, MB + MH / 2, 0])
+        mtitle = label("impurity", 22, MUTED).next_to(mframe, UP, buff=0.18)
+
+        def mfill(g):
+            r = Rectangle(width=0.55, height=max(MH * g / 0.5, 0.001), stroke_width=0).set_fill(GOLD, 1)
+            return r.move_to([MX, MB + r.height / 2, 0])
+
+        def mval(g):
+            return label(f"{g:.2f}", 26).next_to(mframe, DOWN, buff=0.18)
+
+        meter = mfill(0.5)
+        value = mval(0.5)
+        start_mark = DashedLine([MX - 0.45, MB + MH, 0], [MX + 0.45, MB + MH, 0], color=CREAM, stroke_width=2)
 
         self.play(LaggedStart(*[FadeIn(d, shift=DOWN * 0.2) for d in dots], lag_ratio=0.08), run_time=1.6)
         self.play(FadeIn(legend), run_time=0.6)
         cap(self, "Ten patients. Five are diabetic.")
+        self.wait(2.5)
+        self.play(FadeIn(mframe), FadeIn(mtitle), run_time=0.6)
+        cap(self, "Impurity (Gini): the chance two random patients differ in colour.")
+        self.play(GrowFromEdge(meter, DOWN), FadeIn(value), run_time=1.0)
+        self.add(start_mark)
+        self.wait(3.0)
+        cap(self, "Half gold, half blue: 0.50, as mixed as it gets.")
         self.wait(3.0)
         cap(self, "A tree asks one yes/no question at a time. Which one first?")
-        self.wait(3.2)
+        self.wait(3.0)
+
+        def move_meter(g):
+            nonlocal value
+            new_val = mval(g)
+            self.play(FadeOut(value), run_time=0.3)
+            self.play(Transform(meter, mfill(g)), FadeIn(new_val), run_time=1.0)
+            value = new_val
 
         def split(question, gold_box=False):
             yes, no = QUESTIONS[question]
             box = RoundedRectangle(width=4.6, height=0.8, corner_radius=0.12, stroke_width=3,
-                                   color=GOLD if gold_box else CREAM).move_to([0, 1.35, 0])
+                                   color=GOLD if gold_box else CREAM).move_to([-0.6, 1.35, 0])
             qtext = label(question, 28).move_to(box)
-            sides, moves, extras = [], [], VGroup()
-            for idx, x, word in ((yes, -2.9, "yes"), (no, 2.9, "no")):
+            sides, moves, extras, ginis, gs = [], [], VGroup(), VGroup(), []
+            for idx, x, word in ((yes, -3.5, "yes"), (no, 2.3, "no")):
                 tray = RoundedRectangle(width=3.6, height=0.9, corner_radius=0.12, stroke_width=0)
                 tray.set_fill(CREAM, 0.08).move_to([x, -0.35, 0])
                 branch = Line(box.get_bottom(), tray.get_top(), color=MUTED, stroke_width=3)
-                wlab = label(word, 22, MUTED).move_to(branch.get_center() + np.array([np.sign(x) * 0.55, 0.12, 0]))
+                wlab = label(word, 22, MUTED).move_to(branch.get_center() + np.array([np.sign(x + 0.6) * 0.55, 0.12, 0]))
                 order = sorted(idx, key=lambda i: -DIAB[i])           # gold first inside a tray
                 for k, i in enumerate(order):
                     moves.append(dots[i].animate.move_to([x + (k - 2) * 0.62, -0.35, 0]))
@@ -68,32 +107,50 @@ class WhichQuestion(Stage):
                 fill = Rectangle(width=3.0 * n / 5, height=0.22, stroke_width=0).set_fill(GOLD, 1)
                 fill.align_to(frame, LEFT).align_to(frame, DOWN)
                 count = label(f"{n} of 5 diabetic", 24).move_to([x, -1.25, 0])
+                p = n / 5
+                g = gini(n)
+                gs.append(g)
+                ginis.add(label(f"2 × {p:.1f} × {1 - p:.1f} = {g:.2f}", 22, MUTED).move_to([x, -2.3, 0]))
                 sides.append(VGroup(tray, branch, wlab))
                 extras.add(count, frame, fill)
             self.play(FadeIn(box), FadeIn(qtext), run_time=0.8)
             self.play(*[FadeIn(s) for s in sides], run_time=0.6)
             self.play(*moves, run_time=1.8)
             self.play(FadeIn(extras), run_time=0.8)
-            return VGroup(box, qtext, *sides, extras)
+            self.play(FadeIn(ginis), run_time=0.6)
+            weighted = sum(gs) / 2                                  # both groups hold five
+            return VGroup(box, qtext, *sides, extras, ginis), weighted
 
         def reset(stuff):
-            self.play(FadeOut(stuff), *[d.animate.move_to(h) for d, h in zip(dots, home)], run_time=1.4)
+            nonlocal value
+            new_val = mval(0.5)
+            self.play(FadeOut(stuff), FadeOut(value), *[d.animate.move_to(h) for d, h in zip(dots, home)],
+                      Transform(meter, mfill(0.5)), run_time=1.4)
+            self.play(FadeIn(new_val), run_time=0.3)
+            value = new_val
 
-        first = split("Glucose above 125?")
+        first, g1 = split("Glucose above 125?")
         cap(self, "Glucose: each group is almost one colour.")
-        self.wait(4.0)
+        self.wait(2.0)
+        move_meter(g1)
+        cap(self, f"Impurity falls from 0.50 to {g1:.2f}.")
+        self.wait(3.5)
         reset(first)
 
-        second = split("Older than 50?")
+        second, g2 = split("Older than 50?")
         cap(self, "Age: both groups are still mixed.")
-        self.wait(4.0)
+        self.wait(2.0)
+        move_meter(g2)
+        cap(self, f"Impurity barely moves: 0.50 to {g2:.2f}.")
+        self.wait(3.5)
         reset(second)
 
-        split("Glucose above 125?", gold_box=True)
-        cap(self, "So the tree asks about glucose first.")
+        _, g3 = split("Glucose above 125?", gold_box=True)
+        move_meter(g3)
+        cap(self, "The tree asks the question that lowers impurity most: glucose.")
         self.wait(3.5)
         cap(self, "Then it asks again, inside each group.")
-        self.wait(3.5)
+        self.wait(3.0)
 
 
 # ------------------------------------------------------------------ BestCut

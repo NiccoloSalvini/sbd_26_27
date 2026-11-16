@@ -17,7 +17,7 @@ Nine patients, two questions, three colours. Here a doctor wrote the questions; 
 
 {{< video media/WhichQuestion.mp4 width="880" height="495" >}}
 
-Ten invented patients, five diabetic. Glucose leaves 4 of 5 and 1 of 5; age leaves 3 of 5 and 2 of 5. The tree asks the question that leaves each group **closest to one colour**.
+Gini from 0.50 to **0.32** with glucose, to **0.48** with age. Friday's rule: ask the question that lowers impurity most.
 
 ## Today
 
