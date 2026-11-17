@@ -1,15 +1,14 @@
 ---
-title: "Set 15 — random forests and gradient boosting"
-subtitle: "After lecture 17 · 17 November · about 45 minutes"
+title: "Set 15 — random forests"
+subtitle: "After lecture 17 · 17 November · about 40 minutes"
 ---
 
 Data: [`churn.csv`](../materials/churn.csv), the same split as Set 14
 (`set.seed(1)`, 70/30, `id` dropped).
 
-Before you start: `set.seed(15)` right before every `ranger()`, `xgb.cv()` and
-`xgboost()` call — the Blackboard test checks your numbers against this seed.
-Forest and boosting results shift a little between package versions; the test
-allows for that.
+Before you start: `set.seed(15)` right before every `ranger()` call — the
+Blackboard test checks your numbers against this seed. Forest results shift a
+little between package versions; the test allows for that.
 
 ## 1 · One tree, then five hundred
 
@@ -27,34 +26,35 @@ The last one has a name — it is no longer a random forest. Which method is it,
 and why does forcing every split to see every variable make the trees *more*
 alike and the ensemble *worse*?
 
-## 3 · Boosting is a different idea [In class]{.badge-class}
+## 3 · An error without a test set
+
+For each forest of question 2, read the out-of-bag error
+(`rf$prediction.error`) and put it next to the AUC on the 30%.
+
+Do the two rank the three values of `mtry` the same way? Say in one sentence
+why a forest can give you an error estimate without a test set, and when you
+would still keep one.
+
+## 4 · More trees, or deeper trees [In class]{.badge-class}
 
 [We discuss this one in lecture 18, on 23 Nov — bring your answer.]{.muted}
 
-Fit gradient boosting (`xgboost` or `gbm`) with a small learning rate and enough
-rounds, using early stopping on a validation fold.
+Push the forest to 2 000 trees, then go back to one tree and grow it to the end
+(`cp = 0`).
 
-Forests average trees fitted independently; boosting fits each tree on what is
-left over. Write three sentences that would let a colleague choose between them
-without using the words "usually better".
-
-## 4 · The overfitting each one can and cannot do
-
-Push both to an extreme: the forest to 2 000 trees, the boosting to 5 000 rounds
-with no early stopping.
-
-One of them degrades and one does not. Report which, and explain the asymmetry —
-it is the most useful single fact in this lecture.
+One of the two degrades on the 30% and one does not. Report which, and explain
+the asymmetry: it is the most useful single fact in this lecture.
 
 ## 5 · Importance, and its price [In class]{.badge-class}
 
 [We discuss this one in lecture 18, on 23 Nov — bring your answer.]{.muted}
 
-Extract variable importance from the forest, and SHAP or gain from the boosting.
+Extract variable importance from the forest (`importance = "impurity"`), and
+compare its top three with the first questions of your pruned tree.
 
-Do the top three agree? Then answer the question a manager will ask: *"so if we
-change that variable, does churn fall?"* The honest answer is one sentence, and
-it is not yes.
+Do they agree? Then answer the question a manager will ask: *"so if we change
+that variable, does churn fall?"* The honest answer is one sentence, and it is
+not yes.
 
 ## Check yourself on Blackboard
 
@@ -64,6 +64,6 @@ you like.
 
 ---
 
-*This set checks: variance reduction versus sequential correction, why early
-stopping matters for one and not the other, and that importance is not
+*This set checks: what averaging does to variance, what `mtry` is for, the
+out-of-bag error, why more trees cannot overfit, and that importance is not
 causation.*

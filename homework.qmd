@@ -44,7 +44,7 @@ The test checks the numbers; the exam asks you to justify a choice. That is why 
 | 10 | 3 Nov | k-means and customer segmentation | [set](homework/10-kmeans.qmd) | — |
 | 11 | 9 Nov | Hierarchical clustering | [set](homework/11-hierarchical.qmd) | — |
 | 14 | 13 Nov | Decision trees | [set](homework/14-trees.qmd) | — |
-| 15 | 17 Nov | Random forests and gradient boosting | [set](homework/15-forests-boosting.qmd) | — |
+| 15 | 17 Nov | Random forests | [set](homework/15-forests-boosting.qmd) | — |
 | 16 | 23 Nov | Neural networks · *Python* | [set](homework/16-neural-networks.qmd) | — |
 | 17 | 30 Nov | Interpretability | [set](homework/17-interpretability.qmd) | — |
 | 18 | 4 Dec | Dashboards and communication | [set](homework/18-communication.qmd) | — |
