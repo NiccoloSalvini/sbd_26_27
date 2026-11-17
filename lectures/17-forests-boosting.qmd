@@ -48,42 +48,6 @@ date-format: "dddd D MMMM YYYY"
 One cure for both: **grow many trees and average them**. That is **bagging**; the **random forest** adds one twist. Same births, same new mother.
 :::
 
-## Today
-
-| Time | | Min |
-|---|---|---|
-| 16:00 | Last time · Set 14, the [In class]{.gold} questions | 15' |
-| 16:15 | A tree's limits · bagging and the forest in four steps | 50' |
-| 17:05 | Out of bag, choosing $m$, what `ranger()` chose, importance | 30' |
-| 17:35 | [**Break**]{.gold} | [15']{.gold} |
-| 17:50 | Lab: churn, the same four steps | 65' |
-| 18:55 | Set 15 | 5' |
-
-: {tbl-colwidths="[14,76,10]"}
-
-## Objectives
-
-- Say what limits a single tree, and how **bagging** and the **random forest** cure it
-- Build a random forest in **four steps**, and say what each step is for
-- Read a forest's error without a test set, choose its one setting, read its importance
-- Lab: the same four steps on churn, and the model you would deploy
-
-## Why a manager cares
-
-::: {.subtitle-frame}
-On a table of patients, or of customers, one of the strongest models there is
-:::
-
-| | Predict | So that |
-|---|---|---|
-| **Obstetric unit** · today's example | the baby's weight, from 8 things known in pregnancy | the mothers at risk reach the high-risk clinic in time |
-| **Telecom** · today's lab | who cancels next month | the retention calls reach the customers about to leave |
-
-: {tbl-colwidths="[24,36,40]"}
-
-- Almost no tuning: one setting, and a test that comes for free (Section 2)
-- The price is the tree's one virtue: you can no longer read the model. Lecture 20 is about living with that
-
 ## [Section 1]{.section-kicker} From one tree to a forest, in four steps {.section-slide background-color="#002f57"}
 
 ## The recipe
