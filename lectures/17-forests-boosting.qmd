@@ -7,6 +7,12 @@ date: 2026-11-17
 date-format: "dddd D MMMM YYYY"
 ---
 
+## Yesterday: grow the whole tree, then prune it
+
+{{< video media/Pruning.mp4 width="880" height="495" >}}
+
+182 leaves learn the 189 mothers by heart. Pruning folds the weakest questions back, one at a time; the smallest tree within one standard error of the best on new births has **3 leaves**.
+
 ## Yesterday's tree: good, with two limits
 
 :::: {.columns}
