@@ -1,6 +1,6 @@
 ---
 title: "Set 16 — neural networks"
-subtitle: "After lecture 18 · 23 November · about 45 minutes · Python"
+subtitle: "After lecture 18 · 1 December · about 45 minutes · Python"
 ---
 
 Data: [`churn.csv`](../materials/churn.csv). This set is in **Python**, like the

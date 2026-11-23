@@ -3,7 +3,7 @@ title: "Neural networks"
 subtitle: "Lecture 18 · room 202"
 author: "Prof. Niccolò Salvini"
 institute: "HEMA · Università Cattolica del Sacro Cuore, Rome"
-date: 2026-11-23
+date: 2026-12-01
 date-format: "dddd D MMMM YYYY"
 ---
 

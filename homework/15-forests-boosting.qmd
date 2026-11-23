@@ -37,7 +37,7 @@ would still keep one.
 
 ## 4 · More trees, or deeper trees [In class]{.badge-class}
 
-[We discuss this one in lecture 18, on 23 Nov — bring your answer.]{.muted}
+[We discuss this one in lecture 18, on 1 Dec — bring your answer.]{.muted}
 
 Push the forest to 2 000 trees, then go back to one tree and grow it to the end
 (`cp = 0`).
@@ -47,7 +47,7 @@ the asymmetry: it is the most useful single fact in this lecture.
 
 ## 5 · Importance, and its price [In class]{.badge-class}
 
-[We discuss this one in lecture 18, on 23 Nov — bring your answer.]{.muted}
+[We discuss this one in lecture 18, on 1 Dec — bring your answer.]{.muted}
 
 Extract variable importance from the forest (`importance = "impurity"`), and
 compare its top three with the first questions of your pruned tree.
