@@ -10,7 +10,7 @@ date-format: "dddd D MMMM YYYY"
 ## Last time
 
 ::: {.subtitle-frame}
-Lecture 20 · Interpretability · Mon 30 Nov
+Lecture 20 · Interpretability · Tue 1 Dec
 :::
 
 - More accuracy usually means less explanation — and someone pays for the difference
@@ -211,7 +211,7 @@ The press release: **"Seat belt law: driver deaths down 61%"**
 
 Fifteen minutes. Eight slides. If the decision-maker leaves after slide 1 they should still know what you want.
 
-## The four-line summary, from Monday
+## The four-line summary, from Tuesday
 
 > We should contact the 2 000 highest-risk customers before their renewal date.
 > The model identifies 71% of churners in that group, against 27% by chance.
@@ -223,7 +223,7 @@ That is the whole of Module 2, in four sentences a CFO can act on. Everything be
 ## [Drill 3]{.drill-kicker} Rewrite the deck for the board
 
 ::: {.subtitle-frame}
-In pairs · 10 minutes · the analyst's slides on Monday's Drill 3, in the analyst's order
+In pairs · 10 minutes · the analyst's slides on Tuesday's Drill 3, in the analyst's order
 :::
 
 | The analyst's title | What the chart shows |

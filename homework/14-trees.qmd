@@ -33,8 +33,8 @@ customers sit in that leaf.
 
 Look at the root split.
 
-Why did the algorithm choose that variable and that threshold, out of nineteen
-columns and thousands of candidate cut points? Explain the criterion in terms of
+Why did the algorithm choose that variable and that threshold, out of eighteen
+predictors and thousands of candidate cut points? Explain the criterion in terms of
 impurity, not in terms of "it is the most important variable".
 
 ## 3 · Prune, with the table in front of you

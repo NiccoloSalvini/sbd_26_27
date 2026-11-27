@@ -1,0 +1,110 @@
+---
+title: "Set 14b — regression trees"
+subtitle: "After lecture 16b · 16 November · about 35 minutes"
+---
+
+Data: `airquality`, built into R, so there is nothing to download. New York,
+May to September 1973, one row per day. On high-ozone days asthma admissions go
+up: a hospital's emergency department wants tomorrow's ozone from tomorrow's
+weather forecast. It is the dataset of Section 4, this time with two columns.
+
+```r
+library(rpart)
+d <- airquality[!is.na(airquality$Ozone), ]   # the 116 days with ozone measured
+d$temp <- round((d$Temp - 32) / 1.8, 1)       # Fahrenheit to Celsius
+d$wind <- round(d$Wind * 1.609, 1)            # miles per hour to km/h
+```
+
+`Ozone` is in parts per billion (ppb). The Blackboard test checks your numbers
+against these lines and the seeds below.
+
+## 1 · Grow one, and read it aloud
+
+```r
+set.seed(16)
+fit <- rpart(Ozone ~ temp + wind, data = d, method = "anova")
+print(fit)
+```
+
+How many leaves does the tree have, and what is its first question? Find the
+leaf with the highest ozone and read it as one sentence the head of the
+emergency department would understand, with its number of days and its average.
+
+## 2 · How much tree do you keep
+
+Read `printcp(fit)` the way lecture 16b did.
+
+What share of the RSS does the first question remove on its own? Prune with the
+1-SE rule, with the four lines of the lecture's *In R* slide: how many leaves
+are left, and is wind still in the tree? Give the R² of the tree you keep and
+of the tree you started from, and say in one sentence what you trade for the
+smaller one.
+
+## 3 · Tree or line
+
+Ten folds, the same for every model, as in Drill 2. The tree is grown and
+pruned again inside each fold:
+
+```r
+set.seed(1)
+folds <- sample(rep(1:10, length.out = nrow(d)))
+sq_tree <- sq_line <- sq_mean <- 0
+for (k in 1:10) {
+  tr <- d[folds != k, ]; te <- d[folds == k, ]
+  set.seed(16)
+  f   <- rpart(Ozone ~ temp + wind, data = tr, method = "anova")
+  cpt <- f$cptable; best <- which.min(cpt[, "xerror"])
+  small <- which(cpt[, "xerror"] < cpt[best, "xerror"] + cpt[best, "xstd"])[1]
+  f   <- prune(f, cp = cpt[small, "CP"])
+  l   <- lm(Ozone ~ temp + wind, data = tr)
+  sq_tree <- sq_tree + sum((te$Ozone - predict(f, te))^2)
+  sq_line <- sq_line + sum((te$Ozone - predict(l, te))^2)
+  sq_mean <- sq_mean + sum((te$Ozone - mean(tr$Ozone))^2)
+}
+sqrt(c(mean = sq_mean, tree = sq_tree, line = sq_line) / nrow(d))   # RMSE, ppb
+```
+
+Which model predicts best, and by how many ppb does it beat *everyone gets the
+average*? The emergency department wants a rule to pin on the wall. Which model
+do you give them, and what does it cost in ppb?
+
+## 4 · Outside the data [In class]{.badge-class}
+
+[We discuss this one on Fri 27 Nov, with Set 15 — bring your answer.]{.muted}
+
+Ask both models, the pruned tree and `lm(Ozone ~ temp + wind, data = d)`, for
+two days with wind at 15 km/h: one at 43 °C, one at 10 °C.
+
+```r
+new <- data.frame(temp = c(43, 10), wind = 15)
+```
+
+Four numbers, and one of them cannot be true. Which of the four would you quote
+to the hospital? Check `range(d$temp)` before you answer, and write the
+sentence you would say instead of a number.
+
+## 5 · One tree is one draw [In class]{.badge-class}
+
+[We discuss this one on Fri 27 Nov, with Set 15 — bring your answer.]{.muted}
+
+Draw the 116 days again, some twice and some not at all, and grow the tree on
+the new sample. Do it three times:
+
+```r
+b <- d[sample(nrow(d), replace = TRUE), ]
+```
+
+Does the first question change? Does the cut point? Write two sentences on
+what this means for a sentence like *"ozone becomes a problem above 28 °C"*.
+
+## Check yourself on Blackboard
+
+Open the test **Set 14b** on Blackboard and enter your numbers. Feedback appears
+as soon as you submit. Nothing is graded, and you can take it as many times as
+you like.
+
+---
+
+*This set checks: that a leaf predicts a mean, how to read `printcp` for a
+number, that a readable model is not the best predictor, and that no model
+knows a day outside its data.*

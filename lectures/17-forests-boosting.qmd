@@ -444,12 +444,12 @@ Same six steps, same table of models. Would you deploy the same model, at the sa
 ## Practice: Set 15
 
 ::: {.subtitle-frame}
-[Random forests](../homework/15-forests-boosting.html) · about 40 minutes · before Tue 1 Dec
+[Random forests](../homework/15-forests-boosting.html) · about 40 minutes · before Fri 27 Nov
 :::
 
 1. **Do it** in your own script, with the seed the set gives you.
 2. **Check your numbers on Blackboard**: test *Set 15*. Feedback the moment you submit — as many attempts as you like.
-3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them on Tue 1 Dec, at the start of lecture 18.
+3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them on Fri 27 Nov, at the start of lecture 18.
 
 [Not graded. The test is a mirror, not an exam.]{.muted}
 

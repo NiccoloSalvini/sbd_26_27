@@ -1,33 +1,33 @@
 ---
 title: "Interpretability"
-subtitle: "Lecture 20 · room 202"
+subtitle: "Lecture 20 · room 204"
 author: "Prof. Niccolò Salvini"
 institute: "HEMA · Università Cattolica del Sacro Cuore, Rome"
-date: 2026-11-30
+date: 2026-12-01
 date-format: "dddd D MMMM YYYY"
 ---
 
 ## Last time
 
 ::: {.subtitle-frame}
-Lecture 19 · Lab: neural networks · Fri 27 Nov
+Lecture 19 · Lab: neural networks · Mon 30 Nov
 :::
 
 - Three sets, not two: tune on validation, report on test, touched once
-- On a tabular churn table the network loses to boosting — and we saw why
+- On `churn.csv` the network only ties a logistic regression, and beats boosting — and we saw why
 - **The question is never whether a network can; it is whether anything simpler could**
 
 ## Today
 
 | Time | | Min |
 |---|---|---|
-| 17:00 | Last time · questions | 10' |
-| 17:10 | The trade-off: accuracy against interpretability | 15' |
-| 17:25 | Global tools: importance, partial dependence · **Drill 1** | 35' |
-| 18:00 | [**Break**]{.gold} | [10']{.gold} |
-| 18:10 | Local tools: Shapley values, LIME · **Drill 2** | 25' |
-| 18:35 | Deciding: where to stand, who pays · **Drill 3** | 20' |
-| 18:55 | Set 17 | 5' |
+| 10:00 | Last time · questions | 10' |
+| 10:10 | The trade-off: accuracy against interpretability | 15' |
+| 10:25 | Global tools: importance, partial dependence · **Drill 1** | 35' |
+| 11:00 | [**Break**]{.gold} | [10']{.gold} |
+| 11:10 | Local tools: Shapley values, LIME · **Drill 2** | 25' |
+| 11:35 | Deciding: where to stand, who pays · **Drill 3** | 20' |
+| 11:55 | Set 17 | 5' |
 
 : {tbl-colwidths="[14,76,10]"}
 

@@ -1,6 +1,6 @@
 ---
 title: "Set 17 — interpretability"
-subtitle: "After lecture 20 · 30 November · about 40 minutes"
+subtitle: "After lecture 20 · 1 December · about 40 minutes"
 ---
 
 Data: [`churn.csv`](../materials/churn.csv), the split from Set 14, and the forest
