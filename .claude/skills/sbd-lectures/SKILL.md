@@ -90,6 +90,49 @@ claim it makes about a dataset, not only the drill numbers.
   run; the R decks from R. The `animations` venv has no scikit-learn, so lab
   numbers inside a clip are constants with their source named in the docstring.
 
+## Click-through figures (preferred to clips)
+
+For a method explained step by step Niccolò prefers slides he advances click by
+click to manim clips (deck 17; all seven clips of lecture 18 converted on
+26 Nov 2026). Draw them as inline SVG from a script, not by hand:
+`animations/svg_18.py` is the model. It reuses the clip's data, seeds and fits,
+writes `lectures/_svg/NN-name.svg` (an underscore folder: Quarto neither renders
+nor publishes it), and the deck pulls each file in with
+`{{< include _svg/NN-name.svg >}}`. Clicks are `<g class="fragment">`; a line
+that moves is `fragment fade-in-then-out` with a shared `data-fragment-index`,
+the last state a plain `fragment`. Libre Franklin has no subscript digits
+(₁ ₂ print tiny and high): the script's `text()` turns them into lowered
+tspans. Text at 17 px or more, labels drawn after any shading. Check every
+figure at its last click and at one middle click, with transitions off.
+
+**Pitch.** The students find even linear regression hard (Niccolò, 26 Nov
+2026): plain words, the switch instead of "activation function" where it
+helps, no derivations, one formula per slide at most, and never a reference to
+Module 1's ridge or lasso, which were not taught.
+
+## Widgets (marimo-style, in the slide)
+
+Niccolò likes a slide where the class sees the numbers move (lecture 18, 26 Nov
+2026, after a marimo reel): formulas or a picture with **pills you drag**, and
+everything downstream recomputed. One widget slide beats two static ones: the
+neuron picture and its numbers, gradient descent and the learning rate, were
+each merged into one.
+
+- Plain JS in `lectures/media/NN-name.js`, mounted on a `<div id>` in a
+  ```` ```{=html} ```` block; own CSS scoped to its class; numbers in
+  `KaTeX_Main`, symbols in `KaTeX_Math`, words in Libre Franklin. No Python at
+  runtime.
+- Anything fitted (a network, a forest) is **fitted in Python beforehand**, from
+  many starts, and looked up (`animations/layers_18.py` → `media/18-layers-data.js`).
+  Training live risks a bad valley in front of the class.
+- A widget that adds fragments after reveal starts calls `Reveal.syncFragments`.
+  A run advanced click by click (the perceptron on AND, `18-perceptron.js`) puts
+  empty, hidden `<span class="fragment">` in the widget and redraws from how many
+  are `.visible`, on `fragmentshown`, `fragmenthidden` and `slidechanged`.
+- Measure it at 1280×720 like any slide, and click through its presets in the
+  browser before calling the deck ready.
+- Network code on Module 2 slides is Python (scikit-learn), like the lab.
+
 ## Clips (manim)
 
 Read `references/clips.md` before writing or fixing a scene; it has the render

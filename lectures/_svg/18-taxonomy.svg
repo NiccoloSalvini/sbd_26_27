@@ -1,0 +1,36 @@
+<svg viewBox="0 0 1100 470" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" style="width:100%;max-height:470px;display:block;margin:0 auto">
+<!-- Lecture 18: where neural networks, deep learning and LLMs sit. Drawn by hand, no data. Each inner box is one click. -->
+<rect x="6" y="6" width="1088" height="458" rx="16" fill="#f3f5f7" stroke="#c9d1d9" stroke-width="1.5"/>
+<text x="30" y="40" font-size="22" font-weight="700" fill="#002f57">Artificial intelligence</text>
+<text x="290" y="40" font-size="18" fill="#5f6b75">a machine doing what looked like it needed a person</text>
+<rect x="30" y="58" width="1040" height="392" rx="14" fill="#ffffff" stroke="#c9d1d9" stroke-width="1.5"/>
+<text x="54" y="92" font-size="22" font-weight="700" fill="#002f57">Machine learning</text>
+<text x="252" y="92" font-size="18" fill="#5f6b75">rules learnt from data: regression, trees, k-means… all of this course</text>
+<g class="fragment">
+  <rect x="54" y="110" width="992" height="326" rx="12" fill="#e9eff5" stroke="#5f8fb4" stroke-width="2"/>
+  <text x="78" y="144" font-size="22" font-weight="700" fill="#002f57">Neural networks</text>
+  <text x="262" y="144" font-size="18" fill="#5f6b75">sums and switches, weights learnt from examples: today</text>
+</g>
+<g class="fragment">
+  <rect x="78" y="162" width="944" height="260" rx="10" fill="#d9e4ee" stroke="#5f8fb4" stroke-width="2"/>
+  <text x="102" y="196" font-size="22" font-weight="700" fill="#002f57">Deep learning</text>
+  <text x="262" y="196" font-size="18" fill="#5f6b75">many hidden layers, millions of weights, a great deal of data</text>
+</g>
+<g class="fragment">
+  <rect x="102" y="214" width="430" height="192" rx="10" fill="#ffffff" stroke="#002f57" stroke-width="2"/>
+  <text x="124" y="248" font-size="21" font-weight="700" fill="#002f57">Convolutional networks</text>
+  <text x="124" y="280" font-size="18" fill="#1b2a38">read pictures: they look at small</text>
+  <text x="124" y="304" font-size="18" fill="#1b2a38">patches, then put them together</text>
+  <text x="124" y="344" font-size="18" fill="#5f6b75">the desk, the retina, the mole,</text>
+  <text x="124" y="368" font-size="18" fill="#5f6b75">the mammogram</text>
+  <rect x="566" y="214" width="430" height="192" rx="10" fill="#ffffff" stroke="#002f57" stroke-width="2"/>
+  <text x="588" y="248" font-size="21" font-weight="700" fill="#002f57">Transformers</text>
+  <text x="588" y="280" font-size="18" fill="#1b2a38">read sequences: text, words in order</text>
+</g>
+<g class="fragment">
+  <rect x="588" y="298" width="386" height="92" rx="10" fill="#fbf1d9" stroke="#b8860b" stroke-width="2"/>
+  <text x="608" y="330" font-size="21" font-weight="700" fill="#b8860b">LLMs: ChatGPT, Claude, Gemini</text>
+  <text x="608" y="360" font-size="18" fill="#1b2a38">a transformer trained on a huge library</text>
+  <text x="608" y="382" font-size="18" fill="#1b2a38">to guess the next word</text>
+</g>
+</svg>

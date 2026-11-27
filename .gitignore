@@ -15,3 +15,6 @@ _site/
 private/
 
 **/*.quarto_ipynb
+
+# MNIST, downloaded by animations/mnist_18.py
+animations/.mnist/

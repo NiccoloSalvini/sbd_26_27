@@ -415,6 +415,11 @@ slide need `!important`. Do not "simplify" any of those away.
 **Git on this repo: add files by path.** `git add -A` scans `_site/` and
 `setup_files/` on iCloud and hangs for minutes. `git add index.qmd` is instant.
 
+**Click-through before clips.** A step-by-step method goes on slides advanced
+click by click, drawn as SVG by `animations/svg_NN.py` into `lectures/_svg/`
+and pulled in with `{{< include _svg/… >}}`; lecture 18's seven clips became
+such slides on 26 Nov 2026 (rules in the skill).
+
 **Clips: `animations/scenes.py` and `animations/scenes_NN.py`.** manim scenes on the course navy, formulas in
 `MathTex`, words in Libre Franklin via `manimpango.register_font`. `make clips-preview`
 (`-ql`) to check frames, `make clips` (`-qm`, then an ffmpeg `+faststart` remux into

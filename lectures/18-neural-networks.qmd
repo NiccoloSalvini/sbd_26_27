@@ -1,369 +1,293 @@
 ---
 title: "Neural networks"
-subtitle: "Lecture 18 · room 202"
+subtitle: "Lecture 18 · room 204"
 author: "Prof. Niccolò Salvini"
 institute: "HEMA · Università Cattolica del Sacro Cuore, Rome"
-date: 2026-12-01
+date: 2026-11-27
 date-format: "dddd D MMMM YYYY"
 ---
+
+
+
 
 ## Last time
 
 ::: {.subtitle-frame}
-Lecture 17 · Random forests and boosting · Tue 17 Nov
+Lecture 17 · Random forests · Tue 17 Nov
 :::
 
-- Bagging averages away a tree's variance; a random forest decorrelates the trees with `mtry`
-- Boosting fits each small tree to the previous mistakes, slowly — the learning rate is the brake
-- **Every tree in a forest is wrong; the forest is right because they are wrong in different ways**
+- One tree learns its patients by heart, and another sample of patients gives another tree
+- **Bagging**: 500 trees on 500 bags of patients, averaged. A **random forest** also offers each question only 2 columns, drawn at random
+- The patients left out of each bag test the forest for free, and the importance plot says which columns did the work
 
 ## Today
 
 | Time | | Min |
 |---|---|---|
-| 17:00 | Last time · Set 15, the [In class]{.gold} questions | 10' |
-| 17:10 | From linear to nonlinear · the perceptron, by hand · **Drill 1** | 40' |
-| 17:50 | Gradient descent | 10' |
-| 18:00 | [**Break**]{.gold} | [10']{.gold} |
-| 18:10 | One neuron is a GLM | 15' |
-| 18:25 | Hidden layers · **Drill 2** | 30' |
-| 18:55 | Set 16 · in Python | 5' |
+| 10:00 | Last time · Sets 14b and 15, the [In class]{.gold} questions | 15' |
+| 10:15 | What a network does · where ChatGPT fits | 15' |
+| 10:30 | A picture is a table of numbers · draw a digit · a network, part by part | 15' |
+| 10:45 | One neuron: a sum and a switch · take the switch away | 15' |
+| 11:00 | The perceptron learns: patient by patient, epoch by epoch | 30' |
+| 11:30 | [**Break**]{.gold} | [15']{.gold} |
+| 11:45 | Gradient descent: walking downhill | 20' |
+| 12:05 | Hidden layers: more neurons or another layer · overfitting · in Python | 50' |
+| 12:55 | Set 16 | 5' |
 
 : {tbl-colwidths="[14,76,10]"}
 
 ## Objectives
 
-- See where neural networks come from, and what problem they were built to solve
-- Meet the **perceptron**, and train one by hand — four rows, two epochs, no software
-- Understand gradient descent, the engine under every network
-- Discover that a network with one neuron **is a GLM** — and what that buys you
-- Add a hidden layer, and see flexibility and overfitting arrive together
+- What a neural network can do, and where ChatGPT fits
+- What is inside one: a sum and a switch
+- How it learns: by correcting its own mistakes
+- Why more neurons can mean worse predictions
 
-## Why a manager cares
+## [Section 1]{.section-kicker} What a network does {.section-slide background-color="#002f57"}
 
-::: {.subtitle-frame}
-The most over-sold and under-understood model in business, and in hospitals
+## It finds things in a picture
+
+![](media/18-yolo-desk.jpg){height="470" fig-align="center"}
+
+[Every box is a network saying *a cup, here*. Photo: MTheiler, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Detected-with-YOLO--Schreibtisch-mit-Objekten.jpg).]{.muted}
+
+## In hospitals it already reads images
+
+:::: {.columns}
+::: {.column width="32%"}
+![](media/18-retina-dr.jpg){height="210"}
+
+**Retina.** 2018: the first diagnosis the FDA allowed with no doctor reading the image, diabetic retinopathy.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="32%"}
+![](media/18-melanoma.jpg){height="210"}
+
+**Skin.** Trained on 129 450 photos, it tells melanoma from a mole as well as dermatologists (*Nature*, 2017).
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="32%"}
+![](media/18-mammogram.jpg){height="210"}
+
+**Breast.** Sweden, over 100 000 women: with one radiologist it found 29% more cancers than two, reading 44% less.
+:::
+::::
+
+[Images: Hao et al. and Braga et al., [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); National Cancer Institute, public domain.]{.muted}
+
+## Where ChatGPT fits
+
+{{< include _svg/18-taxonomy.svg >}}
+
+[Our digit reader, in a few slides: 50 890 weights. GPT-3 (2020): 175 billion. Same idea.]{.muted}
+
+## [Section 2]{.section-kicker} A picture is a table of numbers {.section-slide background-color="#002f57"}
+
+## 70 000 handwritten digits
+
+![](media/18-mnist-grid.png){width="900" fig-align="center"}
+
+[MNIST, by census staff and students: 60 000 to learn from, 10 000 kept aside to test.]{.muted}
+
+## What the network sees
+
+{{< include _svg/18-pixels.svg >}}
+
+## Draw a digit: the network reads it
+
+```{=html}
+<div id="draw18"></div>
+<script src="media/18-mnist-net.js"></script>
+<script src="media/18-draw.js"></script>
+```
+
+[784 inputs, 64 hidden neurons, 10 outputs: 50 890 weights, learnt from 60 000 digits. Right on 97.0% of the 10 000 it never saw.]{.muted}
+
+## A network, part by part
+
+{{< include _svg/18-parts.svg >}}
+
+[The digit reader you just tried, drawn small: 7 of its 784 inputs, 5 of its 64 hidden neurons.]{.muted}
+
+## [Section 3]{.section-kicker} One neuron {.section-slide background-color="#002f57"}
+
+## One neuron, in one picture
+
+```{=html}
+<div id="neuronnum18"></div>
+<script src="media/18-neuron-num.js"></script>
+```
+
+[**The case:** every few hours a nurse checks each patient. *Alert* = 1 calls the doctor now, 0 waits for the next round. Real wards score this way (NEWS2); these weights are invented.]{.muted}
+
+## Take the switch away: linear regression
+
+The neuron, with an intercept $W_0$ in place of the threshold ($W_0 = -\theta$):
+
+$$
+\hat y \;=\; \textcolor{#b8860b}{\text{step}}\big(\,W_0 + W_1 X_1 + W_2 X_2\,\big)
+$$
+
+::: {.fragment}
+Make the switch disappear:
+
+$$
+\hat y \;=\; W_0 + W_1 X_1 + W_2 X_2
+$$
 :::
 
-| | What the vendor sells | What you ask first |
-|---|---|---|
-| **Retailer** | "AI predicts which customers will leave" | does it beat a logistic regression on the same table? |
-| **Hospital** | "AI reads the vitals and flags who will deteriorate" | does it beat the early-warning score the nurses already compute? |
+::: {.fragment}
+$$
+\hat y \;=\; \beta_0 + \beta_1 X_1 + \beta_2 X_2
+$$
 
-: {tbl-colwidths="[16,42,42]"}
+**That is linear regression**, in Module 1's letters. The simplest neural network is the model you started the course with.
+:::
 
-- Underneath the word *AI*, on a table of customers or patients, there is usually a neural network: a regression that learned to bend
-- You will be asked to approve, fund, or trust one. Today: what it is. Friday: when it is the *wrong* tool, which on tabular data is most of the time
+[step: 0 below zero, 1 from zero up. Some books write sign, with −1 and +1: the same idea.]{.muted}
 
-## [Section 1]{.section-kicker} From linear to nonlinear {.section-slide background-color="#002f57"}
-
-## The motivation, in one picture
-
-{{< video media/Boundary.mp4 width="880" height="495" >}}
-
-Invented ward patients: danger on every side of normal vitals. The best straight line, the kind logistic regression draws, misses 15; three hidden neurons, blended, miss 3.
-
-## Two dialects, revisited
-
-From lecture 10 — now it matters:
+## Two dialects, one model
 
 | Statistics | Machine learning |
 |---|---|
 | Coefficients | **Weights** $W$ |
 | Intercept | **Bias** $W_0$ |
-| Transformation, link | **Activation function** $g$ |
+| Link, transformation | **Activation**, the switch |
 | Fitting | **Training** |
 | Observations | **Training set** |
 
-::: {.callout-important title="The trade, stated once more"}
-You are about to gain flexibility and lose interpretability. A neural network learns *whatever* relationship is there. It does not tell you what it learned, and it gives you no standard errors. Choose it when prediction is the whole job.
+::: {.callout-important title="The trade"}
+A regression has an error term $\varepsilon$, and that is where its tests and intervals come from. A network has none: it only looks for weights that predict well. You gain flexibility and lose interpretability. Choose it when prediction is the whole job.
 :::
 
-## [Section 2]{.section-kicker} The perceptron {.section-slide background-color="#002f57"}
+## [Section 4]{.section-kicker} The perceptron learns {.section-slide background-color="#002f57"}
 
-## McCulloch & Pitts, 1943
+## How a perceptron learns
 
-Inputs $X_1, \dots, X_p$, weights $W_1, \dots, W_p$, a bias $W_0$, and a step:
+::: {.callout-important title="Supervised learning"}
+Every patient comes with the right answer $y$, and the perceptron learns from it. Clustering (lectures 11–13) had none.
+:::
+
+Start from some weights, then patient by patient:
 
 $$
-\hat y \;=\; \operatorname{sign}\!\Big(W_0 + \sum_{j=1}^{p} W_j X_j\Big), \qquad \operatorname{sign}(z) = \begin{cases} +1 & z \ge 0 \\ -1 & z < 0\end{cases}
+W_{\text{new}} \;=\; W_{\text{old}} \;+\; \eta \times \text{error} \times X, \qquad \text{error} = y - \hat y
 $$
 
-In general: $\hat y = g\big[\phi(X; W)\big]$ — a **linear combination** $\phi$, then an **activation** $g$.
-
-Now make both linear: $g(z) = z$. You have $\hat y = W_0 + \sum_j W_j X_j$. **That is linear regression.** The simplest possible neural network is the model you started the course with.
-
-::: {.callout-note}
-Inspired by the brain: *inputs* arrive like signals at dendrites, the *body* sums them, the *axon* fires or does not. The inspiration is real and the analogy is thin. Keep the picture; do not lean on it.
+::: {.fragment}
+- **Right** (error 0): nothing changes
+- **Said 0, should be 1** (error +1): the weights go **up**, on that patient's inputs
+- **Said 1, should be 0** (error −1): the weights go **down**
 :::
 
-## The difference that is not in the formula
-
-Same equation, two philosophies:
-
-- Linear regression has a **stochastic** part: $y = X\beta + \varepsilon$. The noise is in the model; that is where tests and intervals come from.
-- The network is a **deterministic** map from input to output. No $\varepsilon$, no distribution, no inference — just *find weights that predict well*.
-- Regression **imposes** the form of the relationship. The network **learns** it.
-
-::: {.callout-note}
-This is why a network can be more accurate and less useful at the same time. Both statements are about the same object.
+::: {.fragment}
+$\eta$ is the **learning rate**, how big a step: you choose it, the data do not (a *hyperparameter*). One pass over all patients is an **epoch**; repeat until an epoch has no mistakes.
 :::
 
-## Training: the perceptron rule
+## By hand: alert when fever AND fast heart
 
-Supervised: we have the true $y$. Start with random weights, then for each observation:
+```{=html}
+<div id="perc18"></div>
+<script src="media/18-perceptron.js"></script>
+```
 
-$$
-W(t+1) \;=\; W(t) + \eta\,(y - \hat y)\,X
-$$
+## [Section 5]{.section-kicker} Gradient descent {.section-slide background-color="#002f57"}
 
-- $\eta \in (0, 1]$: the **learning rate** — how big a step. Set by you, not learned. A *hyperparameter*.
-- $(y - \hat y)$: the error. Correct prediction → zero → no update.
-- Wrong with $y = +1$: weights move *up* along $X$. Wrong with $y = -1$: *down*.
+## Walking downhill, with a step you choose
 
-One pass over all observations is an **epoch**. Repeat until nothing changes, or you run out of patience.
+```{=html}
+<div id="gd18"></div>
+<script src="media/18-gd.js"></script>
+```
 
-## By hand: the AND gate
-
-::: {.subtitle-frame}
-Two binary inputs, output 1 only when both are 1. $W_1 = 0.3$, $W_2 = -0.1$, no bias, $\eta = 0.1$, threshold $\theta = 0.25$.
+::: {.fragment}
+Big steps where it is steep, small ones near the bottom. A network walks with all its weights at once; the slope of each is computed layer by layer, from the output back: **backpropagation**, and software does it for you.
 :::
 
-| Obs | $X_1$ | $X_2$ | $y$ | $z$ | $\hat y$ | error | $W$ after |
-|---|---|---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 | 0 | — |
-| 2 | 0 | 1 | 0 | −0.1 | 0 | 0 | — |
-| 3 | 1 | 0 | 0 | 0.3 | **1** | −1 | $(0.2,\,-0.1)$ |
-| 4 | 1 | 1 | 1 | 0.1 | **0** | +1 | $(0.3,\,0.0)$ |
+## Gradient descent finds the regression you know
 
-End of epoch 1: $W = (0.3, 0.0)$, two mistakes. Epoch 2: two more. Epoch 3: one. Epoch 4: none, $W = (0.2, 0.1)$, and it stops. Four rows, one rule, and the network has *learned* AND.
+Walk downhill on a linear regression and you end exactly at OLS: same coefficients, nothing gained, yet. 189 births (`MASS::birthwt`), weight in kg, predictors standardised, 100 steps of $\eta = 0.1$:
 
-## By hand, watched
-
-{{< video media/PerceptronByHand.mp4 width="880" height="495" >}}
-
-The AND table, filled row by row: every product in epoch 1, then epochs 2–4 until one has no mistake. $W$ moves only on wrong rows, and only along that row's $X$.
-
-## The same thing, as geometry
-
-{{< video media/Perceptron.mp4 width="880" height="495" >}}
-
-The shaded side is where it says 1, so a wrong row is a point on the wrong side. The line separates the gate in epoch 3; only epoch 4, with no mistake, proves it.
-
-## [Drill 1]{.drill-kicker} Which alerts can one perceptron learn?
-
-::: {.subtitle-frame}
-In pairs · 10 minutes · four alert rules for a medical ward
-:::
-
-| Rule | Inputs | Alert when |
-|---|---|---|
-| A | fever, heart rate over 100 (each 0 or 1) | both |
-| B | fever, heart rate over 100 (each 0 or 1) | at least one |
-| C | fever, heart rate over 100 (each 0 or 1) | exactly one: the two disagree |
-| D | temperature, in °C | below 35.5 or above 38 |
-
-: {tbl-colwidths="[10,50,40]"}
-
-1. Sketch each rule: the four corners of the square for A–C, a line of temperatures for D. Which can a single perceptron learn?
-2. The ward wants D, and a vendor offers a perceptron on temperature alone. What do you answer, and what one change makes it learnable?
-
-## [Drill 1 · answer]{.drill-kicker} One perceptron, one straight line
-
-- **A and B: yes.** A line cuts $(1, 1)$ off from the rest (A, the AND gate), or $(0, 0)$ off from the rest (B)
-- **C: no.** No line puts $(0, 1)$, $(1, 0)$ on one side and $(0, 0)$, $(1, 1)$ on the other
-- **D: no.** On one input a perceptron is one threshold, *above t* or *below t*; this alert has two ends
-- **The fix for D**: two inputs, *below 35.5* and *above 38*. Then D is rule B, and B is learnable
-
-::: {.callout-tip title="A sentence that defends it"}
-"One perceptron draws one straight line, and 'too cold or too hot' needs two cuts: give it the two flags as inputs, or a hidden layer that builds them."
-:::
-
-[Run in R from $W = (0.3, -0.1)$: A stops after 4 epochs, B after 5; C still makes 3 mistakes in epoch 100.]{.muted}
-
-## [Section 3]{.section-kicker} Gradient descent {.section-slide background-color="#002f57"}
-
-## The general engine
-
-The perceptron rule is a special case. Given a **loss** $L(W)$, say mean squared error, move the weights *downhill*:
-
-$$
-W_j(t+1) \;=\; W_j(t) - \eta\,\frac{\partial L(W)}{\partial W_j}
-$$
-
-- Derivative positive: decrease $W_j$; negative: increase it. The minus sign is the whole idea. Repeat until the gradient is near zero
-- For a network, computing $\partial L / \partial W$ layer by layer is **backpropagation**: the chain rule, applied carefully
-
-::: {.callout-important title="Attention"}
-A network's loss is no bowl: you find *a* valley, which depends on the start. As with k-means, run it more than once.
-:::
-
-## The learning rate, and what it does to you
-
-{{< video media/GradientDescent.mp4 width="880" height="495" >}}
-
-From $W = 4$: $\eta = 0.3$ lands in 8 steps, $0.03$ is still short after 26, $1.05$ overshoots more at each step. Software shrinks $\eta$ as it goes (*annealing*) or adds *momentum*.
-
-## Gradient descent on linear regression
-
-Apply the update to $\hat y = XW$ with squared loss: $W(t+1) = W(t) + \eta\, X^\top(y - XW)$.
-
-It converges to $\hat W = (X^\top X)^{-1} X^\top y$. **Exactly OLS.** On 189 births (`MASS::birthwt`), birth weight in kg, predictors standardised, 100 steps of $\eta = 0.1$:
-
-| | OLS, `lm()` | NN, identity activation |
+| | OLS, `lm()` | Network, no switch |
 |---|---|---|
 | Intercept | 2.945 | $W_0$ = 2.945 |
 | Mother's weight | 0.123 | $W_1$ = 0.123 |
 | Mother's age | 0.038 | $W_2$ = 0.038 |
 | Smoker | −0.132 | $W_3$ = −0.132 |
 
-Identical coefficients, identical predictions. Nothing was gained — yet.
-
-## [Section 4]{.section-kicker} One neuron is a GLM {.section-slide background-color="#002f57"}
-
-## The bridge
-
-Train a network on the **negative log-likelihood** and gradient descent finds the **MLE**. More precisely: a single-neuron network with activation $g$ *is* a GLM whose link is $g^{-1}$.
-
-| Target | Regression | Link $h(\mu)$ | Activation $g(\lambda)$ |
-|---|---|---|---|
-| Continuous | Linear | identity | identity |
-| Binary | Logistic | $\log \frac{\mu}{1-\mu}$ | sigmoid $\;\frac{1}{1+e^{-\lambda}}$ |
-| Binary | Probit | $\Phi^{-1}(\mu)$ | $\Phi(\lambda)$ |
-| Counts | Poisson | $\log \mu$ | $e^{\lambda}$ |
-| Categorical | Multinomial | $\log \frac{\mu_k}{1-\mu_k}$ | softmax |
-
-::: {.callout-note}
-Invert the link and you have the activation, and back. You know every model in this table from Module 1.
-:::
-
-## The sigmoid, since it is everywhere
-
-{{< video media/Sigmoid.mp4 width="880" height="495" >}}
-
-On the step the slope is 0: gradient descent has no direction. The sigmoid's is $\sigma(1-\sigma)$, 0.25 at $\lambda = 0$. One sigmoid neuron with cross-entropy **is logistic regression**.
-
-## [Section 5]{.section-kicker} Hidden layers {.section-slide background-color="#002f57"}
-
-## Adding a layer
-
-So far: input → output. Two layers, and nothing a GLM cannot do.
-
-Now put $L$ **hidden neurons** between them. Each one is a little GLM of the inputs, and the output is a GLM of *them*:
-
-$$
-a_l = f\Big(W^{(1)}_{0l} + \sum_j W^{(1)}_{jl} X_j\Big), \qquad
-\hat y = g\Big(W^{(2)}_0 + \sum_l W^{(2)}_l\, a_l\Big)
-$$
-
-- **Hidden**: you never observe $a_l$. They are features the network invents.
-- Fully connected: every input feeds every hidden neuron. Weights: $(p+1)L + (L+1)$.
-- Two activations, $f$ and $g$, and they are usually different.
-
-## What a hidden layer buys
-
-{{< video media/HiddenLayer.mp4 width="880" height="495" >}}
-
-200 invented patients, at risk outside a safe BMI and blood-pressure oval. Each hidden neuron adds a line: 1, 2, 3, 4 neurons get 155, 174, 192, 197 of 200 right.
-
-## Why the activations must bend
-
-Set $f$ and $g$ both to the identity. Expand:
-
-$$
-\hat y = W^{(2)}_0 + \sum_l W^{(2)}_l \Big(W^{(1)}_{0l} + \sum_j W^{(1)}_{jl} X_j\Big) \;=\; \text{a linear function of } X
-$$
-
-- Three inputs, two hidden, one output: **11 weights** to express what **4** coefficients already did
-- Same model, more parameters, less interpretability, nothing gained
-
 ::: {.callout-important title="Attention"}
-A hidden layer with linear activations is over-parameterised linear regression. The bend comes from $f$ — sigmoid, tanh, ReLU. Without it, there is no network, only a slower way to run `lm()`.
+Here the error is one bowl, and every start ends at OLS. A network's error has many valleys: where you end depends on where you start. As with k-means, run it more than once.
 :::
+
+## [Section 6]{.section-kicker} Hidden layers {.section-slide background-color="#002f57"}
+
+## More neurons, or another layer?
+
+```{=html}
+<div id="layers18"></div>
+<script src="media/18-layers-data.js"></script>
+<script src="media/18-layers.js"></script>
+```
+
+[One neuron is one straight line (155 right). The bending switch lets the next layer join the dashed lines into a shape: 1 × 6 and 2 × 3, 25 weights each, get 198 and 200.]{.muted}
 
 ## More flexibility, and what it costs
 
-{{< video media/Overfitting.mp4 width="880" height="495" >}}
-
-40 hidden neurons, 161 weights, 50 training patients (6 labels flipped), 100 test. Test loss is lowest at iteration 85; at 385 training is perfect, test 32 of 100 wrong.
+{{< include _svg/18-overfit.svg >}}
 
 ## Three ways to stop it
 
-- **Early stopping**: watch a validation set; stop when its error turns up. Simple, empirical, no guarantee it is the true optimum
-- **Regularisation**: add a penalty $\lambda J(W)$ to the loss. $J = \sum W^2$ is **ridge** — *weight decay* in the ML dialect. $J = \sum |W|$ is **lasso**. Same idea as Module 1, same $\lambda$ to tune
+- **Early stopping**: keep an eye on patients the network does not train on, and keep the weights where their error is lowest. In the picture, iteration 85
+- **Weight decay**: add to the error a penalty for big weights, $\lambda \sum W^2$. The bigger $\lambda$, the simpler the network. In scikit-learn it is `alpha`
 - **Fewer neurons**: the honest fix, and the one people resist
 
 ::: {.callout-note}
-Everything from lecture 7 — ridge, lasso, cross-validation for $\lambda$ — applies unchanged. A network is a very flexible regression, and it overfits like one.
+A network is a very flexible regression, and it overfits like one. How flexible is yours to choose, and you choose it on patients the network has not seen.
 :::
 
-## In R
+## In Python
 
-```{.r code-line-numbers="1-2|4-5|7-8|10|12"}
-library(tidyverse); library(nnet); library(ISLR2)
-d <- Default |> mutate(default = default == "Yes", balance = scale(balance), income = scale(income))
+```{.python code-line-numbers="1|3-4|5|6|7|8|9-10|12-13"}
+from sklearn.neural_network import MLPClassifier
 
-set.seed(1); tr <- sample(nrow(d), 7000)
+net = MLPClassifier(
+    hidden_layer_sizes=(3, 3),  # two hidden layers of 3; (3,) is one layer
+    activation="tanh",          # the switch that bends: "relu", "logistic"
+    learning_rate_init=0.01,    # η, the size of each step downhill
+    alpha=0.001,                # weight decay λ, the brake on big weights
+    early_stopping=True,        # stop when held-back rows stop improving
+    max_iter=500,               # at most 500 passes over the data
+    random_state=7)             # where the walk starts
 
-fit <- nnet(default ~ balance + income + student, data = d[tr, ],
-            size = 5, decay = 0.01, maxit = 500, trace = FALSE)     # 5 hidden, weight decay
-
-p <- predict(fit, d[-tr, ])                                          # probabilities
-
-mean((p > 0.5) == d$default[-tr])                                    # held-out accuracy
+net.fit(X_train, y_train)       # gradient descent, by backpropagation
+net.predict_proba(X_new)[:, 1]  # a probability for each new patient
 ```
 
-`size` is $L$. `decay` is $\lambda$. Both are hyperparameters, and Friday's lab is about choosing them without lying to yourself.
-
-## [Drill 2]{.drill-kicker} How many neurons for the diabetes clinic?
-
-::: {.subtitle-frame}
-In pairs · 10 minutes · `nnet` on `MASS::Pima.tr` (200 women) · errors on `Pima.te` (332 others)
-:::
-
-| Model | Weights | Training error | Test error |
-|---|---|---|---|
-| Logistic regression, `glm` | 8 | 22.5% | 19.9% |
-| Network, 1 hidden neuron | 10 | 22.0% | 22.7% |
-| Network, 2 hidden | 19 | 17.9% | 24.8% |
-| Network, 5 hidden | 46 | 9.2% | 27.8% |
-| Network, 20 hidden | 181 | 0.1% | 28.8% |
-
-1. Which model fits the 200 training women best? Which predicts new women best?
-2. A vendor shows you the 20-neuron network: "99.9% accurate". Your answer, in one sentence?
-3. Which model goes into the clinic? Defend it in one sentence.
-
-## [Drill 2 · answer]{.drill-kicker} More neurons, worse predictions
-
-- **Training error** falls with every neuron, 22.5% → 0.1%: 181 weights for 200 women is enough to memorise them
-- **Test error** rises, 22.7% → 28.8%, and the logistic regression beats every network: 19.9%
-- **To the vendor**: 99.9% is measured on the women it learned from; on 332 it never saw, it misses 28.8%, more than a `glm`
-
-::: {.callout-tip title="A sentence that defends it"}
-"The logistic regression: it misclassifies fewer new patients than any network, 19.9% against 22.7% at best, and a clinician can read its eight coefficients as odds ratios."
-:::
-
-[Mean of ten seeds per row, `decay = 0`, `maxit = 2000`, inputs scaled with the training means. With `decay = 0.01` the best network reaches 20.6%: still behind.]{.muted}
+Every argument is an idea from today. On Monday the lab chooses `hidden_layer_sizes` and `alpha` on `churn.csv`. [The exam stays in R.]{.muted}
 
 ## Before the lab
 
-- Run the block. Change `size` to 1 and compare its predicted probabilities with `glm(family = binomial)` on the same rows: how close are they, and why?
-- Rerun one row of Drill 2 on `Pima.tr` with your own seed, then the same row with `decay = 0.01`. Does the test error move?
+- **Install Python** with [the setup page](../setup.qmd#python), until `uv run jupyter lab` opens a notebook. Monday's two hours are for the model, not the installer
+- Open this deck again, at *More neurons, or another layer?*: find the smallest network that gets all 200 patients right. How many weights does it need, and why does one layer with as many weights fall short?
+- Set 16, question 1, on paper: two epochs of the AND gate
 
 ## Practice: Set 16
 
 ::: {.subtitle-frame}
-[Neural networks, in Python](../homework/16-neural-networks.html) · about 40 minutes · before Fri 27 Nov
+[Neural networks, in Python](../homework/16-neural-networks.html) · about 40 minutes · before Mon 30 Nov
 :::
 
 1. **Do it** in your own script, with the seed the set gives you.
 2. **Check your numbers on Blackboard**: test *Set 16*. Feedback the moment you submit — as many attempts as you like.
-3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them at the lab on Fri 27 Nov.
+3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them at the lab on Mon 30 Nov.
 
 [Not graded. The test is a mirror, not an exam.]{.muted}
 
 ## Reading
 
-- **ISLR** §10.1–10.2 — single-layer networks; the parameter-counting examples
+- **ISLR** §10.1–10.2 — single-layer and multilayer networks; §10.2 is the MNIST digits
+- **ISLR** §10.3 — convolutional networks, the kind that reads the desk photo and the X-rays; skim
 - **ISLR** §10.7 — fitting a neural network; skim for the vocabulary
 - **Provost & Fawcett** chapter 4, *Fitting a model to data* — the overfitting discussion, which applies here twice over
