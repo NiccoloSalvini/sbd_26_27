@@ -23,19 +23,16 @@ The test checks the numbers; the exam asks you to justify a choice. That is why 
 
 ## Module 1 · Prof. Arbia
 
-| Set | After lecture | Topic | Exercises | Solutions |
+Two review sets for the full exam, a little easier than the first intermediate. No question names the R function: choosing it from the [cheat sheet](lectures/lab-module-1-in-r.html#/appendix-the-cheat-sheet) is the part of the exam they train. Each solution starts with how to recognise the method.
+
+| Set | When | Topic | Exercises | Solutions |
 |---|---|---|---|---|
-| 1 | 14 Sep | Hypothesis testing and confidence intervals | — | — |
-| 2 | 18 Sep | OLS, prediction, bias–variance, cross-validation | — | — |
-| 3 | 25 Sep | Multiple regression | — | — |
-| 4 | 29 Sep | Nonlinear regression | — | — |
-| 5 | 2 Oct | GLMs: logit and Poisson | — | — |
-| 6 | 5 Oct | Survival models | — | — |
-| 7 | 9 Oct | Ridge, LASSO, Elastic Net | — | — |
-| 8 | 16 Oct | Time series components and smoothing | — | — |
-| 9 | 23 Oct | AR and ARIMA | — | — |
+| A | before the full exam | **Which test?** t tests, ANOVA, regression | [set](homework/m1-review-a.qmd) | [solutions](homework/m1-review-a-solutions.qmd) |
+| B | before the full exam | **Which model?** Logit, Poisson, curves, survival | [set](homework/m1-review-b.qmd) | [solutions](homework/m1-review-b-solutions.qmd) |
 
 : {tbl-colwidths="[6,14,44,18,18]"}
+
+The practice paper and the mock of the first intermediate are under [Exam simulations](#exam-simulations).
 
 ## Module 2 · Prof. Salvini
 
@@ -60,8 +57,6 @@ Past intermediate exams and mock papers appear here before each session.
 |---|---|---|---|
 | Mock — Module 1 | 23 Oct · on Blackboard, in Aula 1 | — | [answered, slide by slide](lectures/lab-module-1-in-r.html#/appendix-the-mock-exam-answered) |
 | Practice paper — Module 1 | before the first intermediate | [paper](homework/m1-practice.qmd) | [solutions](homework/m1-practice-solutions.qmd) |
-| Review A — Module 1 · *which test?* | before the full exam · easier, no function given | [set](homework/m1-review-a.qmd) | [solutions](homework/m1-review-a-solutions.qmd) |
-| Review B — Module 1 · *which model?* | before the full exam · easier, no function given | [set](homework/m1-review-b.qmd) | [solutions](homework/m1-review-b-solutions.qmd) |
 | Mock — Module 2 | before second intermediate | — | — |
 
 : {tbl-colwidths="[24,26,25,25]"}
