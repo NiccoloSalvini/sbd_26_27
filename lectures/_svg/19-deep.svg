@@ -1,0 +1,25 @@
+<svg viewBox="0 0 1100 400" xmlns="http://www.w3.org/2000/svg" font-family="Libre Franklin, sans-serif" font-size="19" text-anchor="middle" style="width:100%;max-height:400px;display:block;margin:0 auto">
+<text x="550.0" y="26.0" font-size="19" fill="#5f6b75">MNIST: 28 × 28 = 784 pixels in, one of 10 digits out</text>
+<rect x="66" y="92.6" width="48" height="54.9" rx="4" fill="#5f8fb4" opacity="0.85"/>
+<text x="90.0" y="216.0" font-size="20" fill="#002f57" font-weight="700">784</text>
+<text x="90.0" y="240.0" font-size="17" fill="#5f6b75">input</text>
+<rect x="276" y="84.2" width="48" height="71.7" rx="4" fill="#5f8fb4" opacity="0.85"/>
+<text x="300.0" y="216.0" font-size="20" fill="#002f57" font-weight="700">1 024</text>
+<text x="300.0" y="240.0" font-size="17" fill="#5f6b75">hidden</text>
+<rect x="486" y="84.2" width="48" height="71.7" rx="4" fill="#5f8fb4" opacity="0.85"/>
+<text x="510.0" y="216.0" font-size="20" fill="#002f57" font-weight="700">1 024</text>
+<text x="510.0" y="240.0" font-size="17" fill="#5f6b75">hidden</text>
+<rect x="696" y="50.0" width="48" height="140.0" rx="4" fill="#5f8fb4" opacity="0.85"/>
+<text x="720.0" y="216.0" font-size="20" fill="#002f57" font-weight="700">2 048</text>
+<text x="720.0" y="240.0" font-size="17" fill="#5f6b75">hidden</text>
+<rect x="906" y="111.0" width="48" height="18.0" rx="4" fill="#5f8fb4" opacity="0.85"/>
+<text x="930.0" y="216.0" font-size="20" fill="#002f57" font-weight="700">10</text>
+<text x="930.0" y="240.0" font-size="17" fill="#5f6b75">output</text>
+<g class="fragment"><line x1="120.0" y1="120.0" x2="258.0" y2="120.0" stroke="#b8860b" stroke-width="3" stroke-linecap="round"/><polygon points="270.0,120.0 258.0,126.0 258.0,114.0" fill="#b8860b"/><text x="195.0" y="96.0" font-size="17" fill="#002f57">784 × 1 024</text><text x="195.0" y="160.0" font-size="18" fill="#b8860b" font-weight="700">= 802 816</text></g>
+<g class="fragment"><line x1="330.0" y1="120.0" x2="468.0" y2="120.0" stroke="#b8860b" stroke-width="3" stroke-linecap="round"/><polygon points="480.0,120.0 468.0,126.0 468.0,114.0" fill="#b8860b"/><text x="405.0" y="96.0" font-size="17" fill="#002f57">1 024 × 1 024</text><text x="405.0" y="160.0" font-size="18" fill="#b8860b" font-weight="700">= 1 048 576</text></g>
+<g class="fragment"><line x1="540.0" y1="120.0" x2="678.0" y2="120.0" stroke="#b8860b" stroke-width="3" stroke-linecap="round"/><polygon points="690.0,120.0 678.0,126.0 678.0,114.0" fill="#b8860b"/><text x="615.0" y="96.0" font-size="17" fill="#002f57">1 024 × 2 048</text><text x="615.0" y="160.0" font-size="18" fill="#b8860b" font-weight="700">= 2 097 152</text></g>
+<g class="fragment"><line x1="750.0" y1="120.0" x2="888.0" y2="120.0" stroke="#b8860b" stroke-width="3" stroke-linecap="round"/><polygon points="900.0,120.0 888.0,126.0 888.0,114.0" fill="#b8860b"/><text x="825.0" y="96.0" font-size="17" fill="#002f57">2 048 × 10</text><text x="825.0" y="160.0" font-size="18" fill="#b8860b" font-weight="700">= 20 480</text></g>
+<g class="fragment"><rect x="40" y="262" width="1020" height="46" rx="8" fill="#fbf1d9"/><text x="550.0" y="292.0" font-size="19" fill="#002f57" font-weight="700">3 969 024 weights for 60 000 images: 66 weights per image, room to memorise each one</text></g>
+<g class="fragment"><text x="40.0" y="350.0" font-size="19" fill="#002f57" text-anchor="start">A chest X-ray, 224 × 224 = 50 176 pixels. Fully connected to 1 024 neurons:</text><text x="1060.0" y="350.0" font-size="20" fill="#002f57" text-anchor="end" font-weight="700">51 380 224 weights</text></g>
+<g class="fragment"><text x="40.0" y="386.0" font-size="19" fill="#002f57" text-anchor="start">A convolution: 64 filters of 3 × 3, each slid across the whole image:</text><text x="1060.0" y="386.0" font-size="20" fill="#b8860b" text-anchor="end" font-weight="700">576 weights</text></g>
+</svg>

@@ -1,34 +1,34 @@
 ---
 title: "Lab — neural networks, and when not to reach for them"
-subtitle: "Lecture 19 · room 204"
+subtitle: "Lecture 19 · room 202"
 author: "Prof. Niccolò Salvini"
 institute: "HEMA · Università Cattolica del Sacro Cuore, Rome"
-date: 2026-11-27
+date: 2026-11-30
 date-format: "dddd D MMMM YYYY"
 ---
 
 ## Last time
 
 ::: {.subtitle-frame}
-Lecture 18 · Neural networks · Mon 23 Nov
+Lecture 18 · Neural networks · Fri 27 Nov
 :::
 
-- The perceptron: weights, a threshold, and an update rule you can run by hand
-- Gradient descent is the engine; **one neuron with a sigmoid is logistic regression**
-- A hidden layer lets the model bend — flexibility and overfitting arrive together
+- One neuron: inputs times weights, added up, through a switch. Take the switch away and it is a linear regression
+- Gradient descent finds the weights, one small step downhill at a time; **with a sigmoid switch, one neuron is a logistic regression**
+- A hidden layer lets the boundary bend, and lets the network memorise: stop it early, or put a brake on large weights
 
 ## Today
 
 | Time | | Min |
 |---|---|---|
-| 10:00 | Last time · Set 16, the [In class]{.gold} questions · why a manager cares | 15' |
-| 10:15 | We switch to Python: setup | 15' |
-| 10:30 | Fit one properly: three splits, the validation curve · **Drill 1** | 55' |
-| 11:25 | [**Break**]{.gold} | [15']{.gold} |
-| 11:40 | Refit, touch the test set once · the four rivals | 20' |
-| 12:00 | What you will see · **Drill 2** | 30' |
-| 12:30 | Deep learning, briefly | 10' |
-| 12:40 | The rule · **Drill 3** · deliverable | 20' |
+| 17:00 | Last time · Set 16, the [In class]{.gold} question · why a manager cares | 10' |
+| 17:10 | We switch to Python: open the notebook | 10' |
+| 17:20 | Fit one properly: three sets, thirty fits · **Drill 1** | 35' |
+| 17:55 | Refit, touch the test set once · the four rivals | 20' |
+| 18:15 | What you will see, and why | 10' |
+| 18:25 | Deep learning, briefly | 10' |
+| 18:35 | The rule · **Drill 2** | 20' |
+| 18:55 | Deliverable | 5' |
 
 : {tbl-colwidths="[14,76,10]"}
 
@@ -40,8 +40,8 @@ Sooner or later someone sells you a neural network
 
 | | The offer | The question this lab teaches you to ask |
 |---|---|---|
-| **Telecom** | "AI churn prediction", licensed per customer | does it beat a logistic regression on the same held-out customers? |
 | **Health authority** | "AI readmission risk", licensed per bed | does it beat the logistic score the wards already use, on the same patients? |
+| **Telecom** | "AI churn prediction", licensed per customer | does it beat a logistic regression on the same held-out customers? |
 
 : {tbl-colwidths="[20,36,44]"}
 
@@ -50,12 +50,12 @@ Today you run that comparison yourself, on 7 000 customers, and see how it ends.
 ## Today we switch to Python
 
 ::: {.subtitle-frame}
-The one lab of this course that is not in R — on purpose
+The one lab of this course that is not in R, on purpose
 :::
 
-- Everything you have fitted so far has an R implementation that practitioners actually use. **Neural networks do not.** `nnet` is a 1990s single-hidden-layer fitter kept alive for teaching; nobody deploys it
-- The real toolchain is Python: `scikit-learn` for a multilayer perceptron, PyTorch or Keras past that. The day a colleague hands you a model, it will be a `.py` file
-- **The exam's coding part is still R.** What you are examined on here is the reasoning — three splits, the validation curve, the comparison — not the syntax
+- Networks are built in Python: `scikit-learn` for the small ones, PyTorch past that. The day a colleague hands you a model, it will be a `.py` file
+- **The exam's code is still R.** What you take from today is the reasoning: three sets, the curve, the comparison. Not the syntax
+- You do not need to write Python from nothing: the code is on the slides, you run it and read what comes out
 
 Setup: [the Python section of the setup page](../setup.qmd#python). `uv run jupyter lab`, and you are in.
 
@@ -63,23 +63,25 @@ Setup: [the Python section of the setup page](../setup.qmd#python). `uv run jupy
 
 ## Three sets, not two
 
-{{< video media/DataSplit.mp4 width="880" height="495" >}}
+{{< include _svg/19-split.svg >}}
 
-70 / 15 / 15, about 28.5% churn in each. Then the mistake, measured: the best of 30 coin-flip models scores AUC 0.547 on the test rows, and 0.500 on new customers.
+## Why the test set decides nothing
+
+{{< include _svg/19-mistake.svg >}}
+
+[Thirty random scores, no model at all. Pick the best on the test set and it looks better than a coin; on new customers it is a coin.]{.muted}
 
 ## The test set is touched once
 
-**Training** fits the weights. **Validation** chooses `size` and `decay`. **Test** is touched once, at the end, to report a number you can defend.
+**Training** fits the weights. **Validation** chooses how big the network is and how hard the brake. **Test** is opened once, at the end, for the number you report.
 
 ::: {.callout-important title="Attention"}
-Choose hyperparameters on the test set and your reported accuracy is fiction — you have fitted the test set through the back door, with your own hands instead of gradient descent. This is the single most common mistake in applied machine learning, and it is invisible in the output.
+Choose on the test set and the number you report is luck, not skill. Nothing in the output warns you. A hospital that tunes its readmission model on the very patients it then reports on makes this mistake, and publishes it.
 :::
-
-A hospital that tunes its readmission model on the very patients it then reports on makes the same mistake, and publishes it.
 
 ## Step 1 — the same rows as last week
 
-```{.python code-line-numbers="1-4|6-9|11-13|14-15"}
+```{.python code-line-numbers="1-4|6-9|11-14|15-16"}
 import pandas as pd, numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.compose import ColumnTransformer
@@ -98,12 +100,9 @@ prep = ColumnTransformer([("num", StandardScaler(), num),
                           ("cat", OneHotEncoder(drop="first"), cat)])
 ```
 
-Networks need **both**: dummies (numbers only) and scaling (no column dominates).
+A network needs **numbers only** (dummies) and **one scale** for every column.
 
-## Why the scaler goes inside the pipeline
-
-- Scale the whole table, then split, and training has seen the test set's mean and sd: a silent leak, always in your favour
-- A `Pipeline` fits scaler and encoder on **training rows only**. In R the trap is `scale()` before `sample()`
+## One network, in a pipeline
 
 ```{.python}
 from sklearn.pipeline import Pipeline
@@ -115,9 +114,10 @@ net = Pipeline([("prep", prep),
 net.fit(X_tr, y_tr)          # the scaler learns from X_tr, and only from X_tr
 ```
 
-`hidden_layer_sizes=(5,)` is `size = 5` in `nnet`; `alpha` is `decay`, ridge's $\lambda$ again.
+- `hidden_layer_sizes=(5,)`: five hidden neurons, `size = 5` in `nnet`. `alpha`: the brake on large weights, `decay` in `nnet`
+- The pipeline scales with the **training rows' own** mean and spread. Scale the whole table first and training has peeked at the test rows: a leak, always in your favour
 
-## Step 2 — a grid of thirty fits
+## Step 2 — thirty fits
 
 ```{.python code-line-numbers="1-3|5-12|14"}
 from sklearn.metrics import log_loss
@@ -135,18 +135,7 @@ for s in sizes:
 grid = pd.DataFrame(rows, columns=["size", "alpha", "val_logloss"])
 ```
 
-Thirty fits, about a minute. Add the training log-loss too, `log_loss(y_tr, m.predict_proba(X_tr)[:, 1])`: Drill 1 needs it.
-
-## Plot it before you read it
-
-```{.python}
-import matplotlib.pyplot as plt
-for a, g in grid.groupby("alpha"):
-    plt.plot(g["size"], g["val_logloss"], marker="o", label=f"alpha={a}")
-plt.xscale("log"); plt.xlabel("hidden neurons"); plt.ylabel("validation log-loss"); plt.legend()
-```
-
-One line per `alpha`, `size` on the x-axis. Lower is better: log-loss is the penalty for confident wrong probabilities.
+Six sizes times five brakes, about a minute. **Log-loss**: the penalty for confident wrong probabilities. Lower is better.
 
 ## [Drill 1]{.drill-kicker} Read your validation curve
 
@@ -162,31 +151,28 @@ In pairs · 10 minutes · validation log-loss, five sizes · last column on the 
 | 20 | 0.523 | 0.510 | 0.486 | 0.440 |
 | 50 | 0.610 | 0.539 | 0.486 | 0.331 |
 
-1. What does each column do as the network grows? Where is the minimum?
+1. What does each column do as the network grows?
 2. At 50 neurons and α = 0: 0.331 on the training rows, 0.610 on validation. What is the network doing?
 3. Your `size` and `alpha`, and the sentence that defends them.
 
-## [Drill 1 · answer]{.drill-kicker} The heaviest penalty wins
+## [Drill 1 · answer]{.drill-kicker} The heaviest brake wins
 
-- **α = 0** is flat up to 5 neurons, then climbs, 0.487 → 0.610; **α = 0.1** climbs less, to 0.539; **α = 1** sits at 0.486 from 5 neurons to 50
-- On its own training rows the α = 0 network keeps improving, 0.496 → 0.331: a gap of 0.279 at 50 neurons is memorisation — Monday's overfitting clip, drawn by your laptop
-- `idxmin` picks 20 neurons, α = 1 (0.4861); 5, 10 and 50 neurons at α = 1 print 0.486 as well. A tie in the fourth decimal is no reason to pay for 20
+{{< include _svg/19-valcurve.svg >}}
+
+## [Drill 1 · answer]{.drill-kicker} The sentence
+
+- With no brake, the network gets better on its own training rows and worse on new ones: at 50 neurons it is memorising, Friday's overfitting picture drawn by your laptop
+- With α = 1 every size from 5 to 50 prints 0.486. `idxmin` picks 20 (0.4861), but a tie in the fourth decimal is no reason to pay for 20
 
 ::: {.callout-tip title="A sentence that defends it"}
-"Five neurons, α = 1: it ties the best at 0.486 with the fewest weights, and the heaviest penalty winning says the signal in this table is nearly linear — extra capacity has nothing to find."
+"Five neurons, α = 1: it ties the best at 0.486 with the fewest weights. The heaviest brake winning says the pattern in this table is nearly a straight line: extra neurons have nothing to find."
 :::
 
 [Step 3 refits what `idxmin` picked, as written, so everyone's table matches.]{.muted}
 
-## The validation curve, drawn
-
-{{< video media/ValidationCurve.mp4 width="880" height="495" >}}
-
-The lab's grid. No penalty climbs from 0.487 to 0.610 while its training loss falls to 0.331; α = 1 stays flat at 0.486 from 5 neurons to 50, and wins.
-
 ## Step 3 — refit, then touch the test set once
 
-```{.python code-line-numbers="1-2|4-8|10-12"}
+```{.python code-line-numbers="1-2|4-8"}
 best = grid.loc[grid["val_logloss"].idxmin()]
 X_full = pd.concat([X_tr, X_val]); y_full = np.concatenate([y_tr, y_val])
 
@@ -197,7 +183,7 @@ final.fit(X_full, y_full)
 p_nn = final.predict_proba(X_te)[:, 1]
 ```
 
-Hyperparameters chosen on validation, weights refitted on training **plus** validation, score reported on test. Every number below comes from the same `X_te` rows.
+Chosen on validation, refitted on training **plus** validation, scored on test. Every number from here on comes from the same 1 050 test customers.
 
 ## The four rivals, same rows
 
@@ -235,102 +221,40 @@ Fill it in from your own output, before the next section
 | Gradient boosting | | | |
 | Neural network | | | |
 
-[Predict the order before you run it. Write the prediction down: it is the honest test of what you believed this morning.]{.muted}
+[Predict the order before you run it, and write the prediction down: it is the honest test of what you believed this morning.]{.muted}
 
 ## [Section 2]{.section-kicker} What you will see {.section-slide background-color="#002f57"}
 
-## The scoreboard, and why
+## The scoreboard
 
-{{< video media/ModelRace.mp4 width="880" height="495" >}}
+{{< include _svg/19-race.svg >}}
 
-Network and logistic tie at AUC 0.790; boosting 0.764, forest 0.753, tree 0.709. The table was made by adding pushes to the log-odds, and logistic reads them back.
+## Why the network only ties
 
-## Why the network ties
-
-On this table: **network ≈ logistic > boosting > forest > tree**, on your laptop too.
-
-- `churn.csv` was **generated by adding pushes** to the log-odds (`gen-data.R`): logistic regression is the right model by construction, and α = 1 squeezed your network into it
-- A depth-4 tree asks four questions; twelve pushes do not fit. Its accuracy, 0.694, is below the 0.714 of answering "stays" to all
-- Real tables have thresholds and interactions: that is where boosting wins, and why it usually leads (lecture 17)
+- `churn.csv` was **made by adding pushes** to the log-odds, one per column: logistic regression is the right model by construction, and the brake squeezed your network into one
+- A depth-4 tree asks four questions; twelve pushes do not fit in four. Its accuracy, 0.694, is below the 0.714 you get by answering "stays" to everyone
+- Real tables have thresholds and combinations: that is where boosting usually leads (lecture 17)
 
 ::: {.callout-note}
-Not a defect of networks: a mismatch between tool and data. On 50 000 images the network would win by a mile.
+Not a defect of networks: the wrong tool for these data. On 50 000 images the network would win by a mile.
 :::
-
-## When the residuals tell you to reach for one
-
-From Monday: the network with identity activation *is* OLS. So when does the nonlinearity earn its place?
-
-- Fit the linear model. Plot predicted against observed. **If the residuals curve**, the relationship is nonlinear
-- Option 1: transform the response or the predictor, refit the regression, keep interpretability
-- Option 2: assume the nonlinearity is real and complicated → a network with nonlinear activations
-
-Try option 1 first. It costs a minute and, more often than not, the curve was a log — cost of care, length of stay, anything that cannot go below zero and has a long right tail.
-
-## [Drill 2]{.drill-kicker} The same race, on patients
-
-::: {.subtitle-frame}
-In pairs · 10 minutes · lecture 17's diabetes data, in R: `glm` and `nnet` fitted on `MASS::Pima.tr` (200 women, scaled), tested on the same 332 of `Pima.te`
-:::
-
-| Model | Training accuracy | Test accuracy | AUC | Log-loss |
-|---|---|---|---|---|
-| Logistic regression | 77.5% | 80.1% | 0.866 | 0.441 |
-| Network, 3 neurons, no decay | 86.5% | 71.1% | 0.754 | 0.750 |
-| Network, 20 neurons, no decay | 100% | 74.1% | 0.724 | 8.06 |
-| Network, 20 neurons, decay = 1 | 77.5% | 79.8% | 0.864 | 0.443 |
-
-1. The 20-neuron network gets all 200 training women right. Good news? Which two numbers in its row say what it learnt?
-2. Log-loss 8.06: what is that network doing with its probabilities, and why would a GP mind?
-3. The district deploys one model. Which one, and the sentence that defends it?
-
-## [Drill 2 · answer]{.drill-kicker} The penalised network became a logistic regression
-
-- **No decay**: 100% on the training women, 74.1% on new ones, AUC 0.724: it memorised 200 women
-- **Log-loss 8.06**: certain and often wrong. 37 diabetic women get a probability below 1%, 46 healthy ones above 99%: a GP told "certainly not" is worse off than with no model
-- **Decay = 1**: 77.5% on training, as logistic, 79.8% on test, AUC 0.864: squeezed into a logistic regression
-
-::: {.callout-tip title="A sentence that defends it"}
-"Logistic regression: the penalised network ties it, 0.864 against 0.866, with 181 weights no GP can read against logistic's 8."
-:::
-
-[`set.seed(7)`, `nnet(type ~ ., size = , decay = , maxit = 2000)` on scaled columns. The best network was the most penalised, as in the lab.]{.muted}
 
 ## [Section 3]{.section-kicker} Deep learning, briefly {.section-slide background-color="#002f57"}
 
-## What "deep" means, and what it costs
+## What "deep" costs
 
-{{< video media/DeepScale.mp4 width="880" height="495" >}}
-
-784 → 1 024 → 1 024 → 2 048 → 10: 3 969 024 weights, 66 per image. A 224 × 224 chest X-ray needs 51 million in one dense layer; 64 convolution filters, 576.
+{{< include _svg/19-deep.svg >}}
 
 ## Deep, convolutional, recurrent
 
-MNIST: 28 × 28 images of digits. A network 784 → 1024 → 1024 → 2048 → 10 has **about four million weights** for sixty thousand images.
-
 - *Deep* means more than one hidden layer. That is the whole definition
-- That many weights **will** overfit without **dropout** (neurons switched off at random in training) and weight decay
-- **CNNs** for images: one small filter reused across the picture. **RNNs** for sequences: the same weights at every step
-- **In a hospital**: radiology, retinal screening, pathology slides, all images
+- That many weights **will** memorise unless something stops them: **dropout** (neurons switched off at random while training) and the brake on large weights
+- **Convolutional** networks, for images: one small filter reused across the whole picture. **Recurrent** ones, for sequences: the same weights at every step
+- **In a hospital**: radiology, retinal screening, pathology slides. All images
 
 ::: {.callout-important title="Attention"}
-None of this helps a customer or discharge table. Deep networks win on images, text, audio, sensors; on rows and columns, use last week's tools.
+None of this helps a table of customers or discharges. Deep networks win on images, text, sound and sensors; on rows and columns, use last week's tools.
 :::
-
-## The one connection worth keeping
-
-{{< video media/AutoencoderPCA.mp4 width="880" height="495" >}}
-
-Sixty patients' blood pressure. A 2 → 1 → 2 linear network, from a bad start, turns onto PCA's first component (24.4°); its error, 30.3, is the variance PCA drops.
-
-## An autoencoder is a PCA that can bend
-
-An **autoencoder** is a network trained to reproduce its own input through a narrow hidden layer: $p$ inputs → $q < p$ neurons → $p$ outputs, loss = reconstruction error.
-
-- With **linear** activations it converges to **PCA**. Exactly: the $q$ hidden neurons span the first $q$ components
-- With nonlinear activations it is a PCA that can bend — compression that follows curved structure
-
-Lecture 14's last slide, closed. Unsupervised learning and neural networks are the same subject seen from two sides.
 
 ## [Section 4]{.section-kicker} The rule {.section-slide background-color="#002f57"}
 
@@ -338,14 +262,14 @@ Lecture 14's last slide, closed. Unsupervised learning and neural networks are t
 
 | Your data are… | Start with | Consider a network when… |
 |---|---|---|
-| A table, < 100k rows: customers, discharge records | logistic → forest → boosting | never, unless residuals curve and transformations fail |
-| A table, millions of rows, hundreds of columns | boosting | a well-tuned MLP is competitive; test it |
-| Images, audio, free text, long sequences: scans, clinical notes | a pretrained deep network | always — nothing else works |
-| Anything where you must **explain** the decision | tree, logistic, GAM | only with lecture 20's tools, and a lawyer |
+| A table, under 100 000 rows: customers, discharge records | logistic → forest → boosting | rarely: only if it beats logistic on the same held-out rows |
+| A table, millions of rows, hundreds of columns | boosting | a tuned network can compete: test it |
+| Images, sound, free text: scans, clinical notes | a pretrained deep network | always: nothing else works |
+| Anything where you must **explain** the decision | tree, logistic | only with lecture 20's tools, and a lawyer |
 
-The honest version of every AI vendor pitch you will ever hear fits in this table.
+The honest version of every AI sales pitch you will hear fits in this table.
 
-## [Drill 3]{.drill-kicker} Four requests on a health authority's desk
+## [Drill 2]{.drill-kicker} Four requests on a health authority's desk
 
 ::: {.subtitle-frame}
 In pairs · 10 minutes · invented requests, real kinds of project
@@ -363,10 +287,10 @@ In pairs · 10 minutes · invented requests, real kinds of project
 1. For each request, where do you start? (the table on the previous slide)
 2. A vendor offers "deep learning" for A. What must they show you before you sign? One sentence.
 
-## [Drill 3 · answer]{.drill-kicker} Two for the network, two against
+## [Drill 2 · answer]{.drill-kicker} Two for the network, two against
 
-- **A** · a table under 100k rows: logistic → forest → boosting. A network only if the residuals curve and a transformation fails
-- **B** · images: a pretrained convolutional network — the X-ray arithmetic of the clip. Nothing on rows and columns reads a retina
+- **A** · a table under 100 000 rows: logistic → forest → boosting. A network only if it beats them on the same held-out patients
+- **B** · images: a pretrained convolutional network, for the X-ray arithmetic you just saw. Nothing built for rows and columns reads a retina
 - **C** · free text: a pretrained language model, for the same reason
 - **D** · every refusal must be explained to an appeal panel: a tree or a logistic score. A network only with lecture 20's tools, and a lawyer
 
@@ -376,14 +300,14 @@ In pairs · 10 minutes · invented requests, real kinds of project
 
 ## Deliverable
 
-Ungraded, but bring it Monday:
+Ungraded, but bring it on Tuesday:
 
 - The five-model table, filled, on the test rows
-- Your validation figure, with the chosen `size` and `alpha` marked
+- Your validation curve, with the chosen `size` and `alpha` marked
 - One paragraph: *which model would you deploy for this company, and what would you tell the CFO about the one you did not choose?* Then one sentence: would your answer change if the rows were patients and the label a readmission?
 
 ## Reading
 
-- **ISLR** §10.3–10.4 — CNNs and RNNs, for the vocabulary; §10.6, *when to use deep learning*, for the argument you heard today
-- **scikit-learn** user guide, §1.17 *Neural network models* — read the "Tips on Practical Use" box; it is four paragraphs and it is all true
-- **Provost & Fawcett** chapter 7 — *Decision analytic thinking*: expected value, and why the most accurate model is not always the one to deploy
+- **ISLR** §10.3–10.4: convolutional and recurrent networks, for the vocabulary; §10.6, *when to use deep learning*, for the argument you heard today
+- **scikit-learn** user guide, §1.17 *Neural network models*: read the "Tips on Practical Use" box; it is four paragraphs and it is all true
+- **Provost & Fawcett** chapter 7, *Decision analytic thinking*: why the most accurate model is not always the one to deploy
