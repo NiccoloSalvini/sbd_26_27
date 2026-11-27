@@ -1,0 +1,109 @@
+---
+title: "Module 1 review A — solutions"
+subtitle: "Read them after writing your own answers"
+---
+
+Questions are numbered as in the [set](m1-review-a.qmd). Each answer starts with **how to recognise it**: the words in the question that point to a row of the [cheat sheet](../lectures/lab-module-1-in-r.html#/appendix-the-cheat-sheet). That step is the one to practise; the code follows from it. Numbers are as R prints them.
+
+## A · Which method?
+
+**1.** c. `t.test(wait, mu = 30)`. *Recognise it:* one group, compared with a number fixed in advance: "mean equal to a value?". The other three have no test of the value 30 in them.
+
+**2.** b. `t.test(before, after, paired = TRUE)`. *Recognise it:* the **same** patients, measured twice. Option a treats the two vectors as two different groups of people and throws away the fact that each patient is their own control.
+
+**3.** d. `t.test(los ~ ward)`. *Recognise it:* two groups of **different** patients: "two groups differ?". Paired is wrong because nobody is in both wards; `binomial` is for an outcome that is yes or no.
+
+**4.** c. `aov(los ~ hospital)`, then `TukeyHSD`. *Recognise it:* more than two groups. `aov` answers "do they differ at all?", `TukeyHSD` answers "which from which?". A t test compares exactly two groups (with four, R stops with an error); a boxplot shows the differences but tests nothing.
+
+**5.** a. `lm(cost ~ age + conditions)`. *Recognise it:* "comparing patients with the same number of conditions" is *holding conditions fixed*: a multiple regression, read *ceteris paribus*. Option b ignores the conditions; option d has the outcome and the predictor swapped.
+
+## B · True or false
+
+**6.** False. The p-value is the probability of data at least as far from H0 as ours **if H0 were true**. It is computed assuming H0, so it cannot be the probability that H0 is true.
+
+**7.** True. That is what `paired = TRUE` does: it takes each patient's difference and tests their mean against 0. `t.test(after - before, mu = 0)` gives exactly the same numbers.
+
+**8.** True. At the 5% level a 95% interval that contains 0 and a p-value above 0.05 say the same thing.
+
+## C · Open questions
+
+**9.** *Recognise it:* one group of patients, compared with a fixed value: no drug means 0 extra hours. A one-sample t test with `mu = 0`.
+
+```r
+d1 <- sleep$extra[sleep$group == 1]
+t.test(d1, mu = 0)
+# t = 1.3257, df = 9, p-value = 0.2176
+# 95 percent confidence interval: -0.5297804  2.0297804
+# mean of x: 0.75
+```
+
+> On average drug 1 added 0.75 hours of sleep, but the 95% interval runs from −0.53 to 2.03 hours and contains 0 (p = 0.22): with ten patients there is no evidence that drug 1 does better than no drug.
+
+`alternative = "greater"` is also right, since the question asks about *more* sleep: p = 0.109, same conclusion.
+
+**10.** *Recognise it:* the same 17 patients, weighed before and after. A paired t test.
+
+```r
+library(MASS)
+ft <- anorexia[anorexia$Treat == "FT", ]
+t.test(ft$Postwt, ft$Prewt, paired = TRUE)
+# t = 4.1849, df = 16, p-value = 0.0007003
+# 95 percent confidence interval: 3.58470 10.94471
+# mean difference: 7.264706
+```
+
+> The 17 patients on family therapy gained 7.3 pounds on average, between 3.6 and 10.9 pounds with 95% confidence (p = 0.0007): they did gain weight.
+
+`t.test(ft$Postwt - ft$Prewt, mu = 0)` is the same test and gives the same numbers. Without `paired = TRUE` the interval widens to 2.35–12.17: the unpaired test compares each patient with everybody else instead of with herself.
+
+**11.** *Recognise it:* one measure (the gain) and three groups (the treatments). `aov` for "does it depend?", then `TukeyHSD` for "which from which?".
+
+```r
+anorexia$gain <- anorexia$Postwt - anorexia$Prewt
+fit <- aov(gain ~ Treat, data = anorexia)
+summary(fit)
+#             Df Sum Sq Mean Sq F value Pr(>F)
+# Treat        2    615  307.32   5.422 0.0065 **
+TukeyHSD(fit)
+#               diff       lwr       upr     p adj
+# Cont-CBT -3.456897 -8.327276  1.413483 0.2124428
+# FT-CBT    4.257809 -1.250554  9.766173 0.1607461
+# FT-Cont   7.714706  2.090124 13.339288 0.0045127
+```
+
+> The gain depends on the treatment (p = 0.0065), but only one pair differs: family therapy gains 7.7 pounds more than usual care (between 2.1 and 13.3, p = 0.0045). The two intervals that involve CBT contain 0, so CBT cannot be told apart from either of the others.
+
+The three average gains are 3.0 pounds (CBT), −0.45 (usual care) and 7.3 (family therapy): usual care, on average, gained nothing.
+
+**12.** *Recognise it:* two groups of different mothers (smokers and non-smokers), one measure (the baby's weight). A two-sample t test.
+
+```r
+t.test(bwt ~ smoke, data = birthwt)
+# t = 2.7299, df = 170.1, p-value = 0.007003
+# 95 percent confidence interval: 78.57486 488.97860
+# mean in group 0: 3055.696   mean in group 1: 2771.919
+```
+
+> Babies of mothers who smoked weigh 284 g less on average (2 772 against 3 056 g), between 79 and 489 g with 95% confidence (p = 0.007).
+
+R gives the interval for group 0 minus group 1, non-smokers minus smokers: that is why it is positive.
+
+**13.** *Recognise it:* (a) one measure against one predictor, a simple regression; (b) "mothers of the same weight" means holding the weight fixed, a multiple regression.
+
+```r
+m1 <- lm(bwt ~ lwt, data = birthwt)
+summary(m1)
+#             Estimate Std. Error t value Pr(>|t|)
+# lwt            4.429      1.713   2.585   0.0105 *
+# Multiple R-squared:  0.0345,  Adjusted R-squared:  0.02933
+
+m2 <- lm(bwt ~ lwt + smoke, data = birthwt)
+summary(m2)
+#             Estimate Std. Error t value Pr(>|t|)
+# lwt            4.237      1.690   2.507   0.0130 *
+# smoke       -272.081    105.591  -2.577   0.0107 *
+```
+
+> (a) Each extra pound of the mother's weight adds 4.4 g to the baby (p = 0.01), but her weight explains only 3.5% of the variation in birth weight: significant does not mean important.
+>
+> (b) Between mothers of the same weight, smoking takes 272 g off the baby (p = 0.011). That is close to the 284 g of question 12, so the mothers' weight does not explain why smokers have lighter babies.

@@ -1,0 +1,112 @@
+---
+title: "Module 1 review B — which model?"
+subtitle: "Easier than the intermediate · no R function is named: you choose it · about 45 minutes · not graded"
+---
+
+::: {.callout-important appearance="simple"}
+**What is different here.** As in [set A](m1-review-a.qmd), every question describes a situation in words and none names the R function. Choosing it is your job, as in the exam: find the question's row in the [cheat sheet](../lectures/lab-module-1-in-r.html#/appendix-the-cheat-sheet) at the end of the lab deck, then write the call. Each open question needs one model, one or two numbers and one sentence.
+:::
+
+Data: `women` ships with R. `birthwt` and `epil` come with the package MASS (`library(MASS)`), `veteran` with `survival` (`library(survival)`); both are installed with every copy of R.
+
+- **birthwt** · 189 births in a US hospital, 1986. `low` = 1 if the baby weighed less than 2 500 g, `smoke` = 1 if the mother smoked during pregnancy.
+- **epil** · 59 patients with epilepsy in a trial of the drug progabide against a placebo (`trt`). `y` is the number of seizures in a two-week period; each patient has four periods, so `e <- epil[epil$period == 4, ]` keeps the last one, one row per patient.
+- **women** · the average weight (pounds) of American women aged 30–39, for 15 heights (inches).
+- **veteran** · 137 men with advanced lung cancer. `time` is the days of follow-up, `status` is 1 if the patient died and 0 if he was still alive when the study ended; `karno` is the Karnofsky score, from 10 to 100: higher means in better condition.
+
+Check yourself against the [solutions](m1-review-b-solutions.qmd) only after writing your own sentence.
+
+## A · Which method?
+
+One option is right. No R needed: read the situation and find its row in the cheat sheet.
+
+### 1
+
+A hospital records whether each patient is readmitted within 30 days (`readm` is 1 or 0), with the patient's age and number of prescribed drugs (`ndrugs`). Which model explains readmission?
+
+a. `lm(readm ~ age + ndrugs)`
+b. `glm(readm ~ age + ndrugs, family = poisson)`
+c. `t.test(readm ~ ndrugs)`
+d. `glm(readm ~ age + ndrugs, family = binomial)`
+
+### 2
+
+The number of visits to the emergency department that each patient made in a year (`visits`: 0, 1, 2, …), against age.
+
+a. `glm(visits ~ age, family = poisson)`
+b. `glm(visits ~ age, family = binomial)`
+c. `t.test(visits, mu = 0)`
+d. `aov(visits ~ age)`
+
+### 3
+
+Days from diagnosis to death for 300 patients; 80 of them were still alive when the study ended (`dead` is 1 or 0). Does age shorten survival?
+
+a. `lm(days ~ age)`, on the 220 patients who died
+b. `coxph(Surv(days, dead) ~ age)`
+c. `glm(dead ~ days, family = poisson)`
+d. `t.test(days, mu = 365)`
+
+### 4
+
+The cost of a stay rises with the patient's age, then flattens. You built `age2 <- age^2`. Which model can draw that curve?
+
+a. `lm(cost ~ age)`
+b. `lm(cost ~ age2)`
+c. `lm(cost ~ age + age2)`
+d. `glm(cost ~ age, family = binomial)`
+
+### 5
+
+Two models predict the length of stay of new patients. Which number decides which one predicts better?
+
+a. the R-squared of each model, on the data it was fitted to
+b. the p-values of the coefficients
+c. the number of predictors: the model with fewer always wins
+d. the cross-validated RMSE: the error on patients the model did not see
+
+## B · True or false
+
+### 6
+
+With 10-fold cross-validation on 200 patients, the model is fitted 10 times, each time on 180 patients.
+
+### 7
+
+After `model <- glm(y ~ trt, family = poisson)`, `predict(model)` gives the expected number of events.
+
+### 8
+
+In `Surv(time, status)`, `status = 1` means that the event, the death, was observed.
+
+### 9
+
+In a logistic regression, `exp(coef)` is how much the probability of the event goes up for one more unit of the predictor.
+
+## C · Open questions
+
+R code, the numbers, and one sentence that reads them. The sentence is what earns the marks.
+
+### 10
+
+`birthwt`: how does smoking during pregnancy change the odds of a low birth weight? And what is the probability of a low birth weight for a smoker, and for a non-smoker?
+
+### 11
+
+`epil`, the fourth period (`e` above): how many seizures does a patient on placebo have on average in two weeks, and what does progabide do to that number? Is the effect significant at the 5% level?
+
+### 12
+
+`women`: does weight grow with height along a straight line, or does it curve? Answer with the model the lecture uses for a curve, and say which number decides.
+
+### 13
+
+`veteran`:
+
+(a) What is the median survival of the 137 patients, with its 95% interval?
+
+(b) Do patients in better condition live longer? What does each extra point of Karnofsky score do to the risk of dying?
+
+---
+
+*This set checks: a yes/no, a count, a curve, a time to event, and which number to trust for prediction. In every question the first step is the same: what kind of thing is the outcome?*

@@ -1,0 +1,105 @@
+---
+title: "Module 1 review B — solutions"
+subtitle: "Read them after writing your own answers"
+---
+
+Questions are numbered as in the [set](m1-review-b.qmd). Each answer starts with **how to recognise it**: here it is nearly always *what kind of thing the outcome is* (a number, a yes/no, a count, a time to an event), which picks the row of the [cheat sheet](../lectures/lab-module-1-in-r.html#/appendix-the-cheat-sheet). Numbers are as R prints them.
+
+## A · Which method?
+
+**1.** d. `glm(readm ~ age + ndrugs, family = binomial)`. *Recognise it:* the outcome is yes or no. A straight line (a) can predict probabilities below 0 or above 1; `poisson` (b) is for counts.
+
+**2.** a. `glm(visits ~ age, family = poisson)`. *Recognise it:* the outcome is a count, 0, 1, 2, … `binomial` is for a 0/1 outcome; `aov` compares groups, and age is a number.
+
+**3.** b. `coxph(Surv(days, dead) ~ age)`. *Recognise it:* a time to an event, and some patients have not had the event yet. Option a throws away the 80 survivors, who are exactly the patients who lived longest, so every number it gives is too pessimistic. Options c and d ignore that 80 of the times are not deaths.
+
+**4.** c. `lm(cost ~ age + age2)`. *Recognise it:* a curve is a parabola, so the model needs age and its square together. With `age2` alone (b) the parabola is forced to be flat at age 0; `binomial` (d) is for a yes/no.
+
+**5.** d. The cross-validated RMSE. *Recognise it:* "predicts new patients". R-squared on the fitting data always rises when you add predictors, useful or not; p-values are about inference, not prediction; and fewer predictors do not always win.
+
+## B · True or false
+
+**6.** True. The 200 patients are split into 10 folds of 20. Each fold is left out once, and the model is fitted on the other 180 and tested on those 20: 10 fits.
+
+**7.** False. A Poisson model works on the log scale, and so does `predict()` unless you ask for `type = "response"`. In question 11, `predict()` for a placebo patient gives 2.075; `type = "response"` gives 7.96 seizures, and 2.075 is the log of 7.96.
+
+**8.** True. `status = 1`: the time is the time of death. `status = 0`: the patient was still alive when the study ended, a censored observation. In `veteran`, 128 patients have `status` 1 and 9 have 0.
+
+**9.** False. `exp(coef)` is the odds ratio: it multiplies the **odds** p/(1 − p), not the probability. In question 10 the odds double while the probability goes from 25% to 41%.
+
+## C · Open questions
+
+**10.** *Recognise it:* the outcome, a low birth weight, is yes or no. A logistic regression: read `exp(coef)`, then `predict(..., type = "response")` for the probabilities.
+
+```r
+library(MASS)
+g <- glm(low ~ smoke, family = binomial, data = birthwt)
+summary(g)
+#             Estimate Std. Error z value Pr(>|z|)
+# smoke         0.7041     0.3196   2.203   0.0276 *
+exp(coef(g))
+# (Intercept)       smoke
+#   0.3372093   2.0219436
+predict(g, newdata = data.frame(smoke = c(0, 1)), type = "response")
+#         1         2
+# 0.2521739 0.4054054
+```
+
+> Smoking during pregnancy doubles the odds of a low birth weight (odds ratio 2.02, p = 0.028): the probability is 41% for a smoker's baby against 25% for a non-smoker's.
+
+The odds double; the probability is multiplied by 1.6. They are not the same thing (question 9).
+
+**11.** *Recognise it:* the outcome is a count of seizures. A Poisson regression: `exp` of the intercept is the average count in the reference group (placebo), `exp` of the slope is what the drug multiplies it by.
+
+```r
+e <- epil[epil$period == 4, ]
+p <- glm(y ~ trt, family = poisson, data = e)
+summary(p)
+#              Estimate Std. Error z value Pr(>|z|)
+# (Intercept)   2.07497    0.06696  30.986   <2e-16 ***
+# trtprogabide -0.17142    0.09640  -1.778   0.0754 .
+exp(coef(p))
+#  (Intercept) trtprogabide
+#    7.9642857    0.8424707
+```
+
+> A patient on placebo has 8.0 seizures in two weeks on average. Progabide multiplies that by 0.84, to 6.7 seizures (16% fewer), but p = 0.075: at the 5% level this trial does not show that the drug reduces seizures.
+
+`predict(p, newdata = data.frame(trt = c("placebo", "progabide")), type = "response")` gives the two averages directly: 7.96 and 6.71.
+
+**12.** *Recognise it:* "a straight line, or does it curve?" is the parabola of the lecture: build the square, fit the line and the parabola, and look at the p-value of the squared term and the adjusted R-squared.
+
+```r
+height2 <- women$height^2
+line <- lm(weight ~ height, data = women)
+para <- lm(weight ~ height + height2, data = women)
+summary(line)    # Adjusted R-squared:  0.9903
+summary(para)
+#             Estimate Std. Error t value Pr(>|t|)
+# height2      0.08306    0.00598  13.891 9.32e-09 ***
+# Adjusted R-squared:  0.9994
+```
+
+> Weight curves upward with height: the squared term is clearly significant (p = 9.3e-09) and the adjusted R-squared rises from 0.990 to 0.999.
+
+The trap: an R-squared of 0.99 for the straight line does not mean the relation is straight. Only the squared term can tell you whether it curves.
+
+**13.** *Recognise it:* a time to an event, with 9 patients still alive at the end. (a) The Kaplan-Meier curve gives the median; (b) a Cox model gives `exp(coef)`, the hazard ratio.
+
+```r
+library(survival)
+km <- survfit(Surv(time, status) ~ 1, data = veteran)
+km
+#        n events median 0.95LCL 0.95UCL
+# [1,] 137    128     80      52     105
+cx <- coxph(Surv(time, status) ~ karno, data = veteran)
+cx
+#            coef exp(coef)  se(coef)      z        p
+# karno -0.033424  0.967129  0.005075 -6.586 4.51e-11
+```
+
+> (a) Half of the 137 patients died within 80 days (95% interval 52 to 105 days).
+>
+> (b) Yes: each extra point of Karnofsky score multiplies the risk of dying by 0.967, that is 3.3% lower (p < 0.001). Patients in better condition live longer.
+
+Ten points (from 50 to 60, say) multiply the risk by `exp(10 * coef(cx))` = 0.716: about 28% lower.

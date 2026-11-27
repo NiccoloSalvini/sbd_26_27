@@ -1,0 +1,111 @@
+---
+title: "Module 1 review A — which test?"
+subtitle: "Easier than the intermediate · no R function is named: you choose it · about 45 minutes · not graded"
+---
+
+::: {.callout-important appearance="simple"}
+**What is different here.** Every question describes a situation in words and none names the R function. Choosing it is your job, as in the exam: find the question's row in the [cheat sheet](../lectures/lab-module-1-in-r.html#/appendix-the-cheat-sheet) at the end of the lab deck, then write the call. This set is easier than the intermediate: each open question needs one test or one model, one or two numbers and one sentence.
+:::
+
+Data: `sleep` ships with R. `anorexia` and `birthwt` come with the package MASS, which is installed with every copy of R like `survival`: run `library(MASS)` first.
+
+- **sleep** · 10 patients each tried two sleeping drugs; `extra` is the extra hours of sleep compared with no drug, `group` the drug (1 or 2).
+- **anorexia** · 72 young women treated for anorexia. `Treat` is the treatment (`Cont` usual care, `CBT` cognitive behavioural therapy, `FT` family therapy); `Prewt` and `Postwt` are each patient's weight in pounds before and after it.
+- **birthwt** · 189 births in a US hospital, 1986. `bwt` is the baby's weight in grams, `lwt` the mother's weight in pounds, `smoke` = 1 if she smoked during pregnancy.
+
+Check yourself against the [solutions](m1-review-a-solutions.qmd) only after writing your own sentence. [Set B](m1-review-b.qmd) does the same for the models: logistic, Poisson, curves, survival.
+
+## A · Which method?
+
+One option is right. No R needed: read the situation and find its row in the cheat sheet.
+
+### 1
+
+An emergency department promises an average wait of 30 minutes. You have the waits of 40 patients seen this month, in a vector `wait`. Which call answers "is the average wait different from 30 minutes?"
+
+a. `t.test(wait ~ month)`
+b. `lm(wait ~ 30)`
+c. `t.test(wait, mu = 30)`
+d. `aov(wait ~ 30)`
+
+### 2
+
+The systolic blood pressure of the same 25 patients is measured before and after a month on a new drug, in the vectors `before` and `after`. Did it change?
+
+a. `t.test(before, after)`
+b. `t.test(before, after, paired = TRUE)`
+c. `aov(after ~ before)`
+d. `t.test(after, mu = 120)`
+
+### 3
+
+You have the length of stay `los` of patients discharged from two wards (`ward` is A or B); each patient was in one ward only. Do the two wards differ?
+
+a. `t.test(los, mu = 0)`
+b. `t.test(los ~ ward, paired = TRUE)`
+c. `glm(los ~ ward, family = binomial)`
+d. `t.test(los ~ ward)`
+
+### 4
+
+Length of stay in the four hospitals of a health district (`hospital` is a factor with four levels). Do the hospitals differ, and which from which?
+
+a. `t.test(los ~ hospital)`
+b. `lm(hospital ~ los)`
+c. `aov(los ~ hospital)`, then `TukeyHSD` on it
+d. `boxplot(los ~ hospital)`, and nothing else
+
+### 5
+
+A health district asks how much a patient's yearly cost of care rises with age, comparing patients with the same number of chronic conditions (`conditions`).
+
+a. `lm(cost ~ age + conditions)`
+b. `lm(cost ~ age)`
+c. `t.test(cost ~ age)`
+d. `lm(age ~ cost + conditions)`
+
+## B · True or false
+
+### 6
+
+A p-value of 0.03 means that there is a 3% probability that the null hypothesis is true.
+
+### 7
+
+A paired t test on 17 patients weighed twice is the same as a one-sample t test on their 17 differences.
+
+### 8
+
+If the 95% interval for the difference between two means contains 0, the test does not reject "the two means are equal" at the 5% level.
+
+## C · Open questions
+
+R code, the numbers, and one sentence that reads them. The sentence is what earns the marks.
+
+### 9
+
+`sleep`: the first ten rows are the ten patients on drug 1, and `d1 <- sleep$extra[sleep$group == 1]` takes their extra hours. Does drug 1 give more sleep than no drug at all?
+
+### 10
+
+`anorexia`: `ft <- anorexia[anorexia$Treat == "FT", ]` keeps the 17 patients on family therapy. Did they gain weight? Give the average change with its 95% interval.
+
+### 11
+
+`anorexia`: build each patient's gain, `anorexia$gain <- anorexia$Postwt - anorexia$Prewt`. Does the gain depend on the treatment? If it does, which treatments differ from which?
+
+### 12
+
+`birthwt`: do mothers who smoked during pregnancy have lighter babies? Give the gap in grams with its 95% interval.
+
+### 13
+
+`birthwt`:
+
+(a) How many grams does a baby gain for every extra pound of its mother's weight, and what share of the variation in birth weight does the mother's weight explain?
+
+(b) Now compare mothers of the same weight: what does smoking do to the baby's weight?
+
+---
+
+*This set checks: one mean against a value, the same patients measured twice, two groups, three or more groups, one predictor and two. In every question the first step is the same: which row of the cheat sheet is this?*

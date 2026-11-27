@@ -69,6 +69,16 @@ questions end in a sentence the student has to write rather than a number they
 have to get — the exam asks for a justified choice, and that is the part that
 cannot be improvised. Datasets come from `materials/`, which is in `resources:`.
 
+**Module 1 review sets A and B** (`homework/m1-review-a.qmd`, `-b.qmd`, with
+solution pages; 27 Nov 2026, after a student asked) are for the full exam:
+easier than the intermediate, and **no question names the R function**, because
+choosing it is what the exam asks. Each solution opens with *recognise it*: the
+words that point to a row of the lab deck's cheat sheet. Built-in data only
+(`sleep`, `women`, MASS's `anorexia`, `birthwt`, `epil`, survival's `veteran`);
+every number from `private/m1-review-key.R`, run with `Rscript --vanilla`. They
+are not in the pool, so no manifest excludes them; a new pool question should
+not repeat them.
+
 ## Files
 
 | Path | What |
