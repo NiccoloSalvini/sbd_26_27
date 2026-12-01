@@ -79,6 +79,18 @@ every number from `private/m1-review-key.R`, run with `Rscript --vanilla`. They
 are not in the pool, so no manifest excludes them; a new pool question should
 not repeat them.
 
+**Module 2 practice material outside the pool** (30 Nov – 1 Dec 2026): the
+practice paper `homework/m2-practice.qmd` (with solutions; the second
+intermediate's shape, 15 questions, on `faithful`, `mtcars`, MASS's `Melanoma`,
+`airquality`; numbers from `private/m2-practice-key.R`) and the open-question
+deck `lectures/ex-module-2-open-questions.qmd` (USArrests, rotterdam, eurodist,
+LifeCycleSavings, infert, colon, CO2, Boston). They are twins of pool questions,
+never pool questions: whatever is shown in class is burnt for the exam. Its
+questions 6 and 15 close lecture 19 as *Exam practice*. A new pool question
+should not reuse these datasets. A perceptron question with learning rate 0.1
+must avoid AND: it "converges" in epoch 4 only by a floating-point tie (exactly,
+epoch 6).
+
 ## Files
 
 | Path | What |
@@ -201,7 +213,13 @@ explicitly: 2 for an intermediate, 1.5 for the full exam.
 
 **Authoring.** Questions live in **pools**, one per module, as JSON in
 `private/` (git-ignored: the repo is public): `private/pool-module-1.json` is
-the model, `private/pool-module-2.json` is to be written from lectures 10–21.
+the model, `private/pool-module-2.json` is the second intermediate's: 127
+questions on lectures 10–13, 16, 16b, 17, 18, 20 and 21 (29 Nov 2026; PCA and
+correspondence analysis dropped, no network code, communication closed questions
+only), readable with answers in `private/pool-module-2-key.md`. Open questions
+give all the code and ask two things, (a) and (b); `ranger` is on the lab
+machines. Lectures 20 and 21 were written before they were taught: check their
+questions (IN, CO) against the decks as delivered.
 The format and the tools are in the MCP (`bb_mcp.exams`): `bb_pool_check`
 validates and counts a pool; `bb_build_exam` draws a paper — the first
 intermediate from pool 1, the second from pool 2, the full exam half from

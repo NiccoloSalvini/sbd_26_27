@@ -1,0 +1,148 @@
+---
+title: "Practice paper — Module 2 · solutions"
+subtitle: "Read them after writing your own answers"
+---
+
+Questions are numbered as in the [paper](m2-practice.qmd). For the open questions the sentence matters as much as the number: compare yours with the one given. Numbers are as R 4.6 prints them, with ranger 0.18; another version of ranger can change the last digits of question 14, not the conclusion.
+
+## A · Multiple choice
+
+**1.** b. Clustering. There is no outcome column to learn from, so a tree, a regression or a forest has nothing to predict: the task is to find groups, which is unsupervised learning.
+
+**2.** d. k-means measures distances. Costs run into thousands of euros, chronic conditions from 0 to 5: unscaled, a difference of 100 € weighs more than four extra conditions. `scale()` puts every column in standard deviations, so each one counts.
+
+**3.** c. More, smaller groups. A lower cut crosses more branches of the dendrogram.
+
+**4.** a. A leaf predicts its majority class, and the share of that class is the probability: 30 / 40 = 0.75.
+
+**5.** d. With all predictors available, every tree would split first on the same strong variable and the trees would look alike; their average would barely improve on one tree. Drawing `mtry` at random makes them different, and the errors of different trees partly cancel.
+
+**6.** b. The learning rate is too large. Each step jumps past the minimum, lands where the slope is steeper, and the next step jumps further.
+
+## B · True or false
+
+**7.** False. k-means starts from random centres, and different starts can end in different clusters. That is why the code sets a seed, and why `nstart = 25` runs 25 starts and keeps the best.
+
+**8.** True. Each tree is grown on a bootstrap sample that leaves out about a third of the patients. A patient's OOB prediction uses only the trees that never saw them, so the OOB error behaves like an error on new data, without a separate test set.
+
+**9.** False. A tree with one patient per leaf has learnt the noise of the training data: zero error there, a large error on new patients. That is why the tree is pruned with the cross-validated error (`printcp`, the 1-SE rule), not with the training error.
+
+## C · Open questions
+
+**10.**
+
+```r
+km$size
+# [1]  98 174
+aggregate(faithful, by = list(cluster = km$cluster), FUN = mean)
+#   cluster eruptions  waiting
+# 1       1  2.052204 54.59184
+# 2       2  4.296328 80.08046
+round(wss, 1)
+# [1] 542.0  79.3  56.1  43.7  34.1
+```
+
+> (a) 98 short eruptions, about 2.1 minutes, followed by a wait of 54.6 minutes; 174 long eruptions, about 4.3 minutes, followed by 80.1 minutes. A long eruption means a longer wait for the next one.
+>
+> (b) Yes. Going from one cluster to two cuts the within sum of squares from 542.0 to 79.3, 85% of it; a third cluster removes only 23 more (from 79.3 to 56.1). The elbow is at k = 2.
+
+Marking: (a) the two sizes and both means, with the sentence on what distinguishes them, 1 point; (b) the drop from 542.0 to 79.3 against the small drops after it, 1 point. "k = 2 because the elbow is at 2" with no numbers is 0.5.
+
+**11.**
+
+```r
+table(g)
+# g
+#  1  2  3
+#  5 15 12
+aggregate(mtcars[, c("mpg", "hp", "wt")], by = list(group = g), FUN = mean)
+#   group      mpg        hp       wt
+# 1     1 18.50000 198.80000 3.001000
+# 2     2 24.65333  91.33333 2.579867
+# 3     3 15.05000 194.16667 4.104083
+table(cutree(hclust(d, method = "single"), k = 3))
+#  1  2  3
+# 30  1  1
+```
+
+> (a) Group 2: 15 light, economical cars (24.7 mpg, 91 hp, 2 580 lb). Group 3: 12 heavy, powerful cars that use a lot of fuel (15.1 mpg, 194 hp, 4 100 lb). Group 1: 5 cars as powerful as group 3 but much lighter (18.5 mpg, 199 hp, 3 000 lb): the sports cars.
+>
+> (b) Complete linkage. Single linkage joins two groups through their two closest cars, so it builds one long chain: 30 cars in one group and two cars alone. A partition of 30, 1 and 1 describes nothing a manager can act on.
+
+The trap in (b): single linkage is not wrong, it answers a different question (which cars are isolated). For segments of usable size, complete (or average) linkage.
+
+**12.**
+
+```r
+print(fit)
+#  1) root 205 57 no (0.7219512 0.2780488)
+#    2) thickness< 2.02 109 13 no (0.8807339 0.1192661) *
+#    3) thickness>=2.02 96 44 no (0.5416667 0.4583333)
+#      6) ulcer< 0.5 28  7 no (0.7500000 0.2500000) *
+#      7) ulcer>=0.5 68 31 yes (0.4558824 0.5441176)
+#  ...
+```
+
+> (a) The first split is on tumour thickness, at 2.02 mm. Of the 109 patients with a thinner tumour, 11.9% died of melanoma; of the 96 with a thicker one, 45.8%.
+>
+> (b) Patients with a thick (2.02 mm or more) and ulcerated tumour: 68 patients, and 54.4% of them died, against 25% for thick tumours without ulcer and 12% for thin ones. They are the patients to follow most closely.
+
+How to read a line: `7) ulcer>=0.5 68 31 yes (0.456 0.544)` is node 7, 68 patients, 31 of them misclassified, predicted class `yes`, then the shares of `no` and `yes`. The trap: 31 is the number the node gets wrong (the survivors, here), not the number who died; the deaths are 68 − 31 = 37, and 37 / 68 = 0.544. Read the probabilities in brackets and you avoid the subtraction.
+
+**13.**
+
+```r
+print(fit)
+#  1) root 111 121801.9000 42.09910
+#    2) Temp< 82.5 77  42143.2500 26.77922
+#    ...
+#    3) Temp>=82.5 34  20659.5600 76.79412
+#      6) Wind>=10.6 7   1183.4290 48.71429 *
+#      7) Wind< 10.6 27  12525.8500 84.07407
+#       14) Temp< 88.5 13   7307.2310 74.53846 *
+#       15) Temp>=88.5 14   2938.9290 92.92857 *
+predict(fit, data.frame(Temp = c(90, 70), Wind = c(5, 12), Solar.R = c(200, 200)))
+#        1        2
+# 92.92857 20.96875
+```
+
+> (a) The first split is on temperature, at 82.5 °F: 77 cooler days average 26.8 ppb of ozone, 34 hotter days 76.8 ppb.
+>
+> (b) The hot, calm day falls in leaf 15 (Temp ≥ 88.5, Wind < 10.6; 14 days) and gets 92.9 ppb: the agency warns. The mild, windy day gets 21.0 ppb: no warning.
+
+The path of the first day, from the root: Temp ≥ 82.5, then Wind < 10.6, then Temp ≥ 88.5. Temperature appears twice on the path; a tree may split on the same variable again.
+
+**14.**
+
+```r
+sqrt(rf$prediction.error)
+# [1] 17.17814
+sqrt(mean((aq$Ozone - mean(aq$Ozone))^2))
+# [1] 33.12574
+sort(rf$variable.importance, decreasing = TRUE)
+#      Temp      Wind   Solar.R     Month
+# 52525.182 45197.471 16163.346  3388.138
+```
+
+> (a) On days it did not see, the forest misses the ozone by 17.2 ppb on average (RMSE); predicting every day with the average misses by 33.1 ppb. The forest halves the error.
+>
+> (b) Temperature matters most, then wind; solar radiation and month much less. It agrees with the tree, which split first on temperature and then on wind.
+
+The OOB error is the fair comparison: it is computed on days each tree left out. The tree's error on the 111 days it was grown on would be smaller, and would mean nothing.
+
+**15.**
+
+```r
+perc(c(1, 0, 0, 0))
+# epoch    w1    w2    w3
+#   4.0   0.0  -0.1  -0.1
+perc(c(1, 0, 0, 1))
+# epoch wrong    w1    w2    w3
+#    NA   4.0  -0.1   0.1   0.0
+```
+
+> (a) The neuron makes no mistake in epoch 4. Its weights are 0 for the bias and −0.1 for each sign: the score is 0 for a patient with neither sign, so discharge (score ≥ 0); −0.1 with one sign and −0.2 with both, so no discharge. All four patients are right.
+>
+> (b) After 20 epochs it still gets all four patients wrong in the last pass. A single neuron separates the 1s from the 0s with one straight line; here the 1s, (0, 0) and (1, 1), sit on opposite corners of the square and the 0s on the other two. No straight line separates them: it takes a hidden layer, two neurons and then a third that combines them.
+
+Marking: (a) the epoch and the three weights, 0.5; checking the four patients, 0.5. (b) "it does not converge" alone is 0.5; the straight line and the opposite corners make it 1.

@@ -1,0 +1,203 @@
+---
+title: "Practice paper — Module 2"
+subtitle: "Same shape as the second intermediate · 15 questions, 2 points each, 60 minutes · not graded"
+---
+
+::: {.callout-important appearance="simple"}
+**This is the shape of the second intermediate**: 15 questions, 2 points each, 30 in total; 6 multiple choice, 3 true/false, 6 open questions. Each open question gives you all the code: run it, read the output, and answer (a) and (b), 1 point each, with the numbers and one sentence that reads them. The sentence is what separates 1.5 from 2. The intermediate has different questions on the same topics: clustering, trees, forests, neural networks.
+:::
+
+Data: everything ships with R. `faithful`, `mtcars` and `airquality` are in base R; `Melanoma` comes with the package MASS (`library(MASS)`). You need `rpart` and `ranger`, installed by the course's [setup script](../setup.qmd). Check yourself against the [solutions](m2-practice-solutions.qmd) only after writing your own sentence.
+
+## A · Multiple choice
+
+One option is right.
+
+### 1
+
+A health district has the records of 20 000 patients: age, number of chronic conditions, visits per year, yearly cost of care. No column says what *type* of patient each one is. The manager wants groups of similar patients, to design a care pathway for each. Which approach fits?
+
+a. a classification tree, with the patient type as the outcome
+b. clustering, for example k-means on the scaled columns
+c. a linear regression of cost on age
+d. a random forest that predicts the yearly cost
+
+### 2
+
+Before running k-means on those four columns you run `scale()`. Why?
+
+a. k-means works only on normally distributed columns
+b. `scale()` chooses the number of clusters
+c. `scale()` removes the outliers
+d. without it the yearly cost, in euros, has by far the largest numbers and decides the distances almost alone
+
+### 3
+
+You cut a dendrogram at a lower height than before. You get:
+
+a. fewer, larger groups
+b. the same groups with new labels
+c. more, smaller groups
+d. a different dendrogram
+
+### 4
+
+A leaf of a classification tree holds 40 patients; 30 of them were readmitted within 30 days. For a new patient who lands in that leaf, the tree predicts:
+
+a. readmitted, with probability 0.75
+b. not readmitted, because 10 patients in the leaf were not
+c. readmitted, with probability 0.30
+d. nothing: 40 patients are too few for a leaf
+
+### 5
+
+At each split, a random forest looks at only `mtry` of the predictors, drawn at random. Why?
+
+a. so that each tree is faster to print
+b. because the predictors left out are noise
+c. so that the trees grow deeper
+d. so that the trees differ from each other: averaging trees that make different mistakes cancels more error than averaging copies of one tree
+
+### 6
+
+You run gradient descent. After every step the loss is larger, and the weight jumps from one side of the minimum to the other, further away each time. The likely cause:
+
+a. too few steps
+b. a learning rate that is too large: each step overshoots the minimum
+c. a learning rate that is too small
+d. the data were standardised
+
+## B · True or false
+
+### 7
+
+With the same data and the same `k`, `kmeans()` always returns the same clusters, whatever the seed.
+
+### 8
+
+The out-of-bag (OOB) error of a random forest is computed, for each patient, only with the trees that did not see that patient in their bootstrap sample; so it estimates the error on new patients.
+
+### 9
+
+A regression tree grown until every leaf holds one patient predicts new patients better than a pruned tree, because its error on the training data is zero.
+
+## C · Open questions
+
+Run the code, then answer (a) and (b): the numbers, and one sentence that reads them.
+
+### 10
+
+`faithful`: 272 eruptions of the Old Faithful geyser. `eruptions` is how long the eruption lasted, `waiting` the minutes until the next one, both in minutes.
+
+```r
+X <- scale(faithful)
+set.seed(1)
+km <- kmeans(X, centers = 2, nstart = 25)
+km$size
+aggregate(faithful, by = list(cluster = km$cluster), FUN = mean)
+wss <- sapply(1:5, function(k) { set.seed(1); kmeans(X, centers = k, nstart = 25)$tot.withinss })
+round(wss, 1)
+```
+
+**(a)** How many eruptions are in each cluster, and how do the two clusters differ?
+
+**(b)** `wss` is the total within-cluster sum of squares for k = 1 to 5. Does it support k = 2? Say which numbers decide.
+
+### 11
+
+`mtcars`: 32 car models. `mpg` is miles per gallon (higher = uses less fuel), `hp` the horsepower, `wt` the weight in thousands of pounds.
+
+```r
+d  <- dist(scale(mtcars))
+hc <- hclust(d, method = "complete")
+g  <- cutree(hc, k = 3)
+table(g)
+aggregate(mtcars[, c("mpg", "hp", "wt")], by = list(group = g), FUN = mean)
+table(cutree(hclust(d, method = "single"), k = 3))
+```
+
+**(a)** Describe the three groups of complete linkage: how many cars, and what kind of car, in one sentence each.
+
+**(b)** The last line cuts the single-linkage tree into three groups. Which of the two partitions would you hand to a manager, and why?
+
+### 12
+
+`Melanoma`: 205 patients operated on for malignant melanoma in Denmark. `status` is 1 if the patient died of melanoma; `thickness` is the thickness of the tumour in mm; `ulcer` is 1 if the tumour was ulcerated; `sex` is 1 for men.
+
+```r
+library(MASS); library(rpart)
+mel <- Melanoma
+mel$died <- factor(mel$status == 1, labels = c("no", "yes"))
+fit <- rpart(died ~ thickness + ulcer + age + sex, data = mel, method = "class")
+print(fit)
+```
+
+**(a)** On which variable, and at what value, does the tree split first? What fraction of patients died on each side?
+
+**(b)** Using only the first two levels of the tree, which group of patients would you follow up most closely? How many patients are in it, and what fraction of them died?
+
+### 13
+
+`airquality`: daily air quality in New York, May to September 1973. `Ozone` in parts per billion (ppb), `Temp` in degrees Fahrenheit, `Wind` in miles per hour, `Solar.R` the solar radiation.
+
+```r
+library(rpart)
+aq  <- na.omit(airquality)
+fit <- rpart(Ozone ~ Temp + Wind + Solar.R, data = aq, method = "anova")
+print(fit)
+predict(fit, data.frame(Temp = c(90, 70), Wind = c(5, 12), Solar.R = c(200, 200)))
+```
+
+**(a)** What is the first split, and what is the average ozone on each side of it?
+
+**(b)** A regional health agency warns people with asthma when the predicted ozone is above 80 ppb (a threshold made up for this exercise). Does it warn on a day at 90 °F with 5 mph of wind? And on a day at 70 °F with 12 mph? Name the leaf the first day falls in.
+
+### 14
+
+The same days as question 13, now with a random forest.
+
+```r
+library(ranger)
+aq <- na.omit(airquality)
+rf <- ranger(Ozone ~ Temp + Wind + Solar.R + Month, data = aq,
+             num.trees = 500, importance = "impurity", seed = 1)
+sqrt(rf$prediction.error)
+sqrt(mean((aq$Ozone - mean(aq$Ozone))^2))
+sort(rf$variable.importance, decreasing = TRUE)
+```
+
+**(a)** The first number is the forest's OOB error (RMSE); the second is the error you make by predicting every day with the average ozone. Compare them in a sentence.
+
+**(b)** Which variable matters most to the forest? Does that agree with the tree of question 13?
+
+### 15
+
+A single neuron (a perceptron) with two inputs: `x1` = 1 if the patient has a fever, `x2` = 1 if the oxygen saturation is low. The output is 1 if the patient can be discharged. The code below learns the weights from the four possible patients, with learning rate 0.1, for at most 20 passes (epochs).
+
+```r
+X <- cbind(1, c(0, 0, 1, 1), c(0, 1, 0, 1))   # bias, x1, x2
+perc <- function(y) {
+  w <- c(0, 0, 0)
+  for (ep in 1:20) {
+    wrong <- 0
+    for (i in 1:4) {
+      yhat  <- as.numeric(sum(w * X[i, ]) >= 0)
+      err   <- y[i] - yhat
+      w     <- w + 0.1 * err * X[i, ]
+      wrong <- wrong + (err != 0)
+    }
+    if (wrong == 0) return(round(c(epoch = ep, w = w), 2))
+  }
+  round(c(epoch = NA, wrong = wrong, w = w), 2)
+}
+perc(c(1, 0, 0, 0))   # discharge only with no fever and normal saturation
+perc(c(1, 0, 0, 1))   # 1 when the two signs agree
+```
+
+**(a)** The first rule: in which epoch does the neuron stop making mistakes, and with which weights? Check that the weights give the right answer for the four patients.
+
+**(b)** The second rule: what happens after 20 epochs, and why can a single neuron never learn it?
+
+---
+
+*This paper checks: what clustering is for, scaling, choosing k, linkage, reading a tree's leaves, trees against forests, OOB error, the learning rate, and what one neuron can and cannot do.*

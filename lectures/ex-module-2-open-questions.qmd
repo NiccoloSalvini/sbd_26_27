@@ -1,0 +1,521 @@
+---
+title: "Open questions, Module 2"
+subtitle: "Extra exercise session · Mon 30 Nov, 10:00–13:00"
+author: "Prof. Niccolò Salvini"
+institute: "HEMA · Università Cattolica del Sacro Cuore, Rome"
+date: 2026-11-30
+date-format: "dddd D MMMM YYYY"
+---
+
+## The questions, 1–10
+
+| | Method | Data |
+|---|---|---|
+| 1 | k-means | `USArrests`: crime in the US states |
+| 2 | k-means on skewed columns | `rotterdam`: breast tumours |
+| 3 | Hierarchical clustering | `eurodist`: road distances in Europe |
+| 4 | Ward or single linkage? | `LifeCycleSavings`: 50 countries |
+| 5 | Classification tree | `infert`: infertility |
+| 6 | printcp and prune | `colon`: colon cancer |
+| 7 | Regression tree | `CO2`: a grass in the cold |
+| 8 | A small tree and a huge one | `Boston`: house values |
+| 9 | Random forest: the OOB error | `rotterdam`: breast tumours |
+| 10 | Forest against tree | `Boston`: house values |
+
+: {tbl-colwidths="[6,44,50]"}
+
+## The questions, 11–20
+
+| | Method | Data |
+|---|---|---|
+| 11 | k-means: what does it find? | `crabs`: blue and orange crabs |
+| 12 | Single or complete linkage? | `UScitiesD`: ten US cities |
+| 13 | Classification tree | `retinopathy`: laser for diabetic eyes |
+| 14 | Regression tree: a variable left out | `cats`: heart weight |
+| 15 | A tree beyond its data | `Loblolly`: pine trees |
+| 16 | Classification tree: read the split | `Aids2`: AIDS in Australia |
+| 17 | How many trees? | `gbsg`: breast cancer |
+| 18 | Forest against k-means | `crabs` again |
+| 19 | A column you won't have | `rotterdam`: breast tumours |
+| 20 | Variable importance | `gbsg` again |
+
+: {tbl-colwidths="[6,44,50]"}
+
+## [Q1]{.drill-kicker} Two kinds of state
+
+`USArrests` (built into R): the 50 US states in 1973. Arrests per 100 000 residents for murder, assault and rape, and the % of people living in towns (`UrbanPop`).
+
+```{.r}
+Z <- scale(USArrests)
+set.seed(1); km <- kmeans(Z, centers = 2, nstart = 25)
+table(km$cluster)
+aggregate(USArrests, list(group = km$cluster), mean)
+```
+
+**(a)** How many states are in each group, and what is each group's murder rate?
+
+**(b)** Is one group the towns and the other the countryside? Answer with a number.
+
+## [Q1 · answer]{.drill-kicker} Two kinds of state
+
+**(a)** 20 states with 12.2 murders per 100 000, and 30 states with 4.9.
+
+**(b)** **No.** 68% of people live in towns in the first group, 64% in the second: almost the same. The groups are split by crime, not by how urban a state is.
+
+[Marking: (b) "no" without the two percentages: 1.]{.muted}
+
+## [Q2]{.drill-kicker} Breast tumours
+
+`rotterdam` (package survival): 2 982 women operated on for breast cancer. `nodes`: lymph nodes with cancer. `pgr`, `er`: hormone receptors in the tumour. A tumour rich in receptors responds to hormone therapy.
+
+```{.r}
+library(survival)
+summary(rotterdam$pgr)
+x <- scale(log1p(rotterdam[, c("nodes", "pgr", "er")]))
+set.seed(1); km <- kmeans(x, centers = 2, nstart = 25)
+table(km$cluster)
+aggregate(rotterdam[, c("nodes", "pgr", "er")], list(group = km$cluster), median)
+tapply(rotterdam$death, km$cluster, mean)
+```
+
+**(a)** The median of `pgr` and its maximum: why the `log1p` before k-means?
+
+**(b)** Name the two groups. Which one died more often, and is it because of the nodes?
+
+## [Q2 · answer]{.drill-kicker} Breast tumours
+
+**(a)** Median 41, maximum 5 004. Without the log, a handful of women with thousands of receptors would own the distance; `log1p` pulls the long tail in (`log1p`, not `log`, because there are zeros).
+
+**(b)** **Receptor-rich tumours**, 1 975 women (median pgr 125), and **receptor-poor tumours**, 1 007 (median pgr 0). The receptor-poor group died more often: 46.5% against 40.7%. **Not because of the nodes**: both groups have a median of 1. They are the tumours hormone therapy cannot help.
+
+[Marking: the group numbers can come out swapped on another seed: mark by size and profile.]{.muted}
+
+## [Q3]{.drill-kicker} Three reference centres for Europe
+
+`eurodist` (built into R): road distances in km between 21 European cities. A network for a rare disease wants three reference centres, one for each group of cities.
+
+```{.r}
+g <- cutree(hclust(eurodist, method = "complete"), k = 3)
+split(names(g), g)
+```
+
+**(a)** Which cities make the two small groups?
+
+**(b)** Rome is 586 km from Milan and 817 km from Athens, yet it goes with Athens. Why? (Hint: Rome is 2 707 km from Stockholm.)
+
+## [Q3 · answer]{.drill-kicker} Three reference centres for Europe
+
+**(a)** **Athens and Rome**; **Gibraltar, Lisbon and Madrid**. The other 16 cities, from Barcelona to Stockholm, make the third group.
+
+**(b)** Complete linkage measures a group by its **two farthest members**. In the big group Rome would sit 2 707 km from Stockholm; with Athens, the farthest pair is 817 km.
+
+[Marking: (b) "Rome is closer to Athens" is wrong, Milan is closer: 0 for (b).]{.muted}
+
+## [Q4]{.drill-kicker} Ward or single linkage?
+
+`LifeCycleSavings` (built into R): 50 countries, 1960–70. Savings, % of people under 15 and over 75, income per head and its growth.
+
+```{.r}
+Z <- scale(LifeCycleSavings)
+ward   <- cutree(hclust(dist(Z), method = "ward.D2"), k = 3)
+single <- cutree(hclust(dist(Z), method = "single"),  k = 3)
+table(ward); table(single)
+names(single)[single != 1]
+```
+
+**(a)** How big are the three groups with each method? Who is alone with single linkage?
+
+**(b)** Which cut would you give a ministry of health? Why not the other?
+
+## [Q4 · answer]{.drill-kicker} Ward or single linkage?
+
+**(a)** Ward: 27, 21 and 2. Single: 48, 1 and 1: **Iceland** and **Libya** on their own.
+
+**(b)** **Ward**: three groups you can plan for, rich and older countries, young and poor ones, two growing fast. Single linkage **chains**: it adds each country to its nearest neighbour, so it makes one huge group and peels off the odd countries one at a time.
+
+[Marking: Ward without saying what single did: 1.]{.muted}
+
+## [Q5]{.drill-kicker} Who is infertile?
+
+`infert` (built into R): for each of 83 women with secondary infertility, the study chose two women without it: 248 women. `spontaneous`: earlier miscarriages (0, 1, 2 or more). `parity`: children.
+
+```{.r}
+library(rpart)
+d <- infert
+d$case <- factor(d$case, levels = 0:1, labels = c("control", "infertile"))
+rpart(case ~ age + parity + spontaneous, data = d, method = "class")
+```
+
+**(a)** What is the first question the tree asks, and what share is infertile on each side?
+
+**(b)** 83 of 248 women are infertile: 33%. Can a hospital say that a third of its women are infertile?
+
+## [Q5 · answer]{.drill-kicker} Who is infertile?
+
+**(a)** **Any earlier miscarriage?** None: 141 women, 19.9% infertile. One or more: 107 women, 51.4%.
+
+**(b)** **No.** The 33% was chosen by the study: two women without infertility for every woman with it. The tree can say who is *more* at risk (after a miscarriage, more than twice as often); it cannot give the rate among all women.
+
+[Marking: (b) "no" without the reason (two controls per case): 0.5.]{.muted}
+
+## [Q6]{.drill-kicker} Colon cancer: how big a tree?
+
+`colon` (package survival): 929 patients operated on for colon cancer, 452 died. `nodes`: lymph nodes with cancer; `extent`: how far the tumour spread.
+
+```{.r}
+library(rpart); library(survival)
+cd <- subset(colon, etype == 2)
+cd$died <- factor(cd$status, levels = 0:1, labels = c("no", "yes"))
+set.seed(1)
+fit <- rpart(died ~ rx + age + sex + nodes + differ + extent, data = cd, method = "class")
+printcp(fit)
+```
+
+**(a)** How many splits has the tree with the lowest `xerror`?
+
+**(b)** Prune it to that size and read it in one sentence. Is the 8-split tree better?
+
+## [Q6 · answer]{.drill-kicker} Colon cancer: how big a tree?
+
+**(a)** **One split**: xerror 0.772, against 0.805 for 8 splits.
+
+**(b)** `prune(fit, cp = 0.02)`: with **5 or more lymph nodes with cancer**, 72% died (167 of 232); with fewer, 41%. **The 8-split tree is not better**: it fits these patients more closely and predicts new ones worse.
+
+[Marking: xerror depends on the seed. With seeds 1 to 10 the best size is one split 6 times, 5 or 8 splits the other times: a student who reads their own table right gets full marks.]{.muted}
+
+## [Q7]{.drill-kicker} A grass in the cold
+
+`CO2` (built into R): 12 plants of the same grass, 6 from Quebec and 6 from Mississippi; half of each were chilled overnight (`Treatment`). `uptake`: how much CO₂ they absorb.
+
+```{.r}
+library(rpart)
+rpart(uptake ~ conc + Type + Treatment, data = CO2, method = "anova")
+```
+
+**(a)** What is the first question, and what uptake does the tree predict on each side?
+
+**(b)** The tree asks about the cold on one side only. Which side? What does that tell you?
+
+## [Q7 · answer]{.drill-kicker} A grass in the cold
+
+**(a)** **Where the plant comes from.** Mississippi: 20.9. Quebec: 33.5.
+
+**(b)** **Mississippi**: chilled 15.8, not chilled 26.0. On the Quebec side the tree does not ask about the cold at all. The cold hurts the southern plants and hardly matters for the northern ones: **the effect of one variable depends on another**, and a tree shows it by asking different questions in different branches.
+
+[Marking: (b) the side and the two numbers without the reading: 1.]{.muted}
+
+## [Q8]{.drill-kicker} A small tree and a huge one
+
+`Boston` (package MASS): 506 neighbourhoods; `medv` is the median house value (\$1 000s). We learn on 354, test on the other 152.
+
+```{.r}
+library(rpart); library(MASS)
+set.seed(1); idx <- sample(nrow(Boston), 354)
+tr <- Boston[idx, ]; te <- Boston[-idx, ]
+small <- rpart(medv ~ ., data = tr)
+big   <- rpart(medv ~ ., data = tr, cp = 0, minsplit = 2, minbucket = 1)
+rmse  <- function(f, d) sqrt(mean((d$medv - predict(f, d))^2))
+c(rmse(small, tr), rmse(small, te), rmse(big, tr), rmse(big, te))
+```
+
+**(a)** The four errors: each tree on the training and on the test set.
+
+**(b)** The big tree makes **no** error on the training set. Is it the better tree?
+
+## [Q8 · answer]{.drill-kicker} A small tree and a huge one
+
+**(a)** Small tree: 3.82 on training, 6.02 on test. Big tree: **0.00** on training, 6.64 on test.
+
+**(b)** **No.** The big tree has 324 leaves for 354 houses: it learnt each house by heart, so its training error is 0, and on new neighbourhoods it is worse than the small one (6.64 against 6.02). Only the test error tells you how a tree will do.
+
+[Marking: (b) "no" without pointing at the test errors: 1.]{.muted}
+
+## [Q9]{.drill-kicker} Breast cancer: is 69% good?
+
+`rotterdam` again: did the woman die during follow-up? A forest on six columns known at surgery.
+
+```{.r}
+library(survival); library(ranger)
+d <- rotterdam[, c("age", "size", "grade", "nodes", "pgr", "er")]
+d$died <- factor(rotterdam$death, levels = 0:1, labels = c("no", "yes"))
+rf <- ranger(died ~ ., data = d, num.trees = 500, seed = 1)
+rf$prediction.error
+mean(d$died == "yes")
+```
+
+**(a)** What is the OOB error? Why can you trust it without a test set?
+
+**(b)** A colleague says "the forest is right 69% of the time, great". What would you answer?
+
+## [Q9 · answer]{.drill-kicker} Breast cancer: is 69% good?
+
+**(a)** **0.309**. Each woman is predicted only by the trees that did not see her in their bootstrap sample: an error on new data, for free.
+
+**(b)** 42.7% of the women died, so saying "survived" to every woman is already right **57%** of the time without any model. The forest adds 12 points: useful, not a miracle. Compare a model with the simplest rule first.
+
+[Marking: (b) the 57% is what makes it 2.]{.muted}
+
+## [Q10]{.drill-kicker} One tree or five hundred?
+
+The same `Boston` split as Q8: the small tree against a forest, on the same 152 test neighbourhoods.
+
+```{.r}
+library(ranger)
+rf <- ranger(medv ~ ., data = tr, num.trees = 500, importance = "impurity", seed = 1)
+c(tree   = rmse(small, te),
+  forest = sqrt(mean((te$medv - predict(rf, te)$predictions)^2)))
+sort(rf$variable.importance, decreasing = TRUE)[1:3]
+```
+
+**(a)** How far off are the tree and the forest, in dollars?
+
+**(b)** Why does an average of 500 trees beat one tree?
+
+## [Q10 · answer]{.drill-kicker} One tree or five hundred?
+
+**(a)** Tree **\$6 020**, forest **\$3 870** off on a typical neighbourhood: \$2 150 better. The forest leans on rooms (`rm`) and the share of poorer residents (`lstat`).
+
+**(b)** Each tree grows on its own bootstrap sample and sees a random few columns at each split, so the trees make **different mistakes**, and averaging cancels much of them.
+
+[Marking: (b) "more trees are better" without the different mistakes: 1.]{.muted}
+
+## [Q11]{.drill-kicker} Two kinds of crab?
+
+`crabs` (package MASS): 200 crabs of one genus, 100 blue and 100 orange. Five measurements in mm: frontal lobe (`FL`), rear width (`RW`), carapace length (`CL`) and width (`CW`), body depth (`BD`).
+
+```{.r}
+library(MASS)
+X <- scale(crabs[, c("FL", "RW", "CL", "CW", "BD")])
+set.seed(1); km <- kmeans(X, centers = 2, nstart = 25)
+table(cluster = km$cluster, species = crabs$sp)
+aggregate(crabs[, c("FL", "CW")], list(group = km$cluster), mean)
+```
+
+**(a)** Do the two clusters match the two colours? Read the table.
+
+**(b)** If not colour, what separates the clusters? One sentence with numbers.
+
+## [Q11 · answer]{.drill-kicker} Two kinds of crab?
+
+**(a)** **No.** Cluster 1: 43 blue and 65 orange. Cluster 2: 57 blue and 35 orange. Both mix the colours.
+
+**(b)** **Size.** Cluster 1 crabs are bigger: frontal lobe 18.2 mm against 12.5, carapace 42.3 mm wide against 29.5. Size is the biggest difference in the data, and nobody told k-means that colour was the question.
+
+[Marking: (b) "size" without a number: 1.5.]{.muted}
+
+## [Q12]{.drill-kicker} Where does Denver go?
+
+`UScitiesD` (built into R): distances in miles between ten US cities. A transplant network wants two regions.
+
+```{.r}
+for (m in c("complete", "average", "single")) {
+  g <- cutree(hclust(UScitiesD, method = m), k = 2)
+  print(names(g)[g == g["Seattle"]])
+}
+as.matrix(UScitiesD)["Denver", ]
+```
+
+**(a)** Which cities are in Seattle's region with each linkage?
+
+**(b)** Denver changes side. Use its distances to explain why.
+
+## [Q12 · answer]{.drill-kicker} Where does Denver go?
+
+**(a)** Complete and average: **Los Angeles, San Francisco, Seattle**. Single: the same three **plus Denver**.
+
+**(b)** Single linkage looks at the **nearest** pair: Denver's nearest city is Los Angeles, 831 miles, so Denver goes West. Complete linkage looks at the **farthest**: the West's farthest city from Denver is Seattle, 1 021 miles, more than Houston at 879, so Denver pairs with Houston and goes East.
+
+[Marking: (b) "the linkages measure differently" without Denver's distances: 1.]{.muted}
+
+## [Q13]{.drill-kicker} Did the laser work?
+
+`retinopathy` (package survival): 197 patients with diabetic retinopathy. In each patient one eye, chosen at random, was treated with laser (`trt = 1`), the other was not. `status = 1`: the eye lost its sight.
+
+```{.r}
+library(survival); library(rpart)
+r <- retinopathy
+r$lost <- factor(r$status, levels = 0:1, labels = c("no", "yes"))
+rpart(lost ~ trt + type + risk + age + eye, data = r, method = "class")
+```
+
+**(a)** What is the tree's first question, and what share of eyes lost their sight on each side?
+
+**(b)** Why does this compare the laser, and not the kind of patient who gets it?
+
+## [Q13 · answer]{.drill-kicker} Did the laser work?
+
+**(a)** **Treated with laser?** Treated: 197 eyes, 27.4% lost their sight. Untreated: 197 eyes, 51.3%. The laser roughly **halves** the risk, and the tree asks about it before risk or age.
+
+**(b)** Every patient is **on both sides**: same age, same diabetes, same doctor. Only the laser differs, and chance chose which eye got it. In a hospital register doctors choose who is treated, and the gap could be the patients.
+
+[Marking: (b) "it was randomised" without "each patient gives both eyes": 1.5.]{.muted}
+
+## [Q14]{.drill-kicker} A cat's heart
+
+`cats` (package MASS): 144 adult cats, 47 female and 97 male. `Bwt`: body weight in kg. `Hwt`: heart weight in g, which vets use to spot an enlarged heart.
+
+```{.r}
+library(MASS); library(rpart)
+fit <- rpart(Hwt ~ Bwt + Sex, data = cats)
+fit
+aggregate(Bwt ~ Sex, data = cats, mean)
+```
+
+**(a)** Which variable does the tree split on? How many of its splits use `Sex`?
+
+**(b)** So sex does not matter for the heart? Use the second output.
+
+## [Q14 · answer]{.drill-kicker} A cat's heart
+
+**(a)** **Only body weight**: five splits, the first at 2.95 kg (hearts of 9.4 g below, 13.1 g above). `Sex`: **none**.
+
+**(b)** **Not proven.** Males weigh 2.90 kg on average, females 2.36: body weight already carries what sex would tell the tree. A variable a tree leaves out may be standing behind another one.
+
+[Marking: (b) "sex does not matter" is wrong: 0 for (b).]{.muted}
+
+## [Q15]{.drill-kicker} How tall at 40?
+
+`Loblolly` (built into R): 14 pine trees measured at 3, 5, 10, 15, 20 and 25 years; `height` in feet. A forester asks how tall they will be at 40.
+
+```{.r}
+library(rpart)
+fit <- rpart(height ~ age, data = Loblolly)
+predict(fit, data.frame(age = c(20, 25, 40)))
+range(Loblolly$age)
+```
+
+**(a)** The three predictions.
+
+**(b)** Why the same height at 25 and at 40? Would you trust it for a 40-year-old pine?
+
+## [Q15 · answer]{.drill-kicker} How tall at 40?
+
+**(a)** 51.5 feet at 20, **60.3 at 25, 60.3 at 40**.
+
+**(b)** The oldest pines in the data are 25. Every age from 22.5 up falls in the **same leaf**, and the tree answers with that leaf's mean. A tree cannot predict beyond the data it saw: it stays flat. **No**: for 40 years you need older pines. The same holds for a patient older than any in the data.
+
+[Marking: (b) "the tree does not know" without the leaf: 1.5.]{.muted}
+
+## [Q16]{.drill-kicker} AIDS in Australia: who survived?
+
+`Aids2` (package MASS): 2 843 patients diagnosed with AIDS in Australia, 1982–1991. `status`: alive or dead on 1 July 1991, when the data end. `diag`: day of diagnosis, counted from 1 Jan 1960.
+
+```{.r}
+library(MASS); library(rpart)
+a <- Aids2
+a$died <- factor(a$status, levels = c("A", "D"), labels = c("alive", "dead"))
+rpart(died ~ sex + age + T.categ + state + diag, data = a, method = "class")
+as.Date(10855, origin = "1960-01-01")
+```
+
+**(a)** What does the tree split on, and what share is dead on each side? (The last line turns the cut into a date.)
+
+**(b)** Did the patients diagnosed later get better care, or is there another reason?
+
+## [Q16 · answer]{.drill-kicker} AIDS in Australia: who survived?
+
+**(a)** **The date of diagnosis**, cut at 20 Sep 1989. Diagnosed later: 1 133 patients, 29.1% dead. Earlier: 1 710 patients, 83.7% dead.
+
+**(b)** **Mostly time.** The data stop on 1 July 1991: patients diagnosed after Sep 1989 were followed for at most 648 days, the earlier ones for up to 2 470. "Alive on 1 July 1991" is not "survived". Comparing them needs the follow-up time: that is what survival analysis (Module 1) is for.
+
+[Marking: (b) "better care" alone: 0.5.]{.muted}
+
+## [Q17]{.drill-kicker} How many trees?
+
+`gbsg` (package survival): 686 women with breast cancer in a German trial. `status = 1`: the cancer came back, or the woman died. Eight columns known at surgery.
+
+```{.r}
+library(survival); library(ranger)
+g <- gbsg[, c("age", "meno", "size", "grade", "nodes", "pgr", "er", "hormon")]
+g$recur <- factor(gbsg$status, levels = 0:1, labels = c("no", "yes"))
+for (n in c(1, 10, 100, 500))
+  print(ranger(recur ~ ., data = g, num.trees = n, seed = 1)$prediction.error)
+mean(g$recur == "yes")
+```
+
+**(a)** The OOB error with 1, 10, 100 and 500 trees.
+
+**(b)** How does one tree compare with saying "no" to every woman? What do the other 499 buy?
+
+## [Q17 · answer]{.drill-kicker} How many trees?
+
+**(a)** 0.413, 0.421, 0.360, **0.351**.
+
+**(b)** 43.6% had a recurrence, so "no" to everyone is wrong 43.6% of the time: **one tree (0.413) barely beats it**. 500 trees bring the error to 0.351. The trees make different mistakes and the average cancels them; from 100 to 500 little changes, and more trees do not overfit.
+
+[Marking: (b) without the 43.6% baseline: 1.]{.muted}
+
+## [Q18]{.drill-kicker} Now tell it the species
+
+The `crabs` of Q11, but this time the forest is told each crab's colour (`sp`: B blue, O orange).
+
+```{.r}
+library(MASS); library(ranger)
+cr <- crabs[, c("sp", "FL", "RW", "CL", "CW", "BD")]
+rf <- ranger(sp ~ ., data = cr, num.trees = 500, seed = 1)
+rf$prediction.error
+aggregate(FL / CW ~ sp, data = crabs, mean)
+```
+
+**(a)** What is the OOB error?
+
+**(b)** In Q11 k-means mixed the colours, with the same five measurements. Why can the forest separate them? Use the last line.
+
+## [Q18 · answer]{.drill-kicker} Now tell it the species
+
+**(a)** **0.09**: 91% of the crabs get the right colour, each judged by trees that did not see it.
+
+**(b)** The forest is **told the answer** and looks for what separates the colours: **shape, not size**. Orange crabs have a bigger frontal lobe for their width (0.45 of the carapace width, against 0.41). k-means is told nothing and finds the biggest difference, size. Same data, different question.
+
+[Marking: (b) "supervised" without what the forest found: 1.5.]{.muted}
+
+## [Q19]{.drill-kicker} A column you won't have
+
+Q9's forest on `rotterdam`, plus one column: `dtime`, days from surgery to death or to the last visit.
+
+```{.r}
+library(survival); library(ranger)
+d <- rotterdam[, c("age", "size", "grade", "nodes", "pgr", "er")]
+d$died <- factor(rotterdam$death, levels = 0:1, labels = c("no", "yes"))
+d$dtime <- rotterdam$dtime
+rf <- ranger(died ~ ., data = d, num.trees = 500, importance = "impurity", seed = 1)
+rf$prediction.error
+sort(rf$variable.importance, decreasing = TRUE)[1:3]
+```
+
+**(a)** The OOB error now, against 0.309 in Q9. Which column does the forest use most?
+
+**(b)** Should the hospital use this forest when a woman is operated on?
+
+## [Q19 · answer]{.drill-kicker} A column you won't have
+
+**(a)** **0.210**, ten points better than 0.309. `dtime` comes first (610), far ahead of `er` (174) and `age` (172).
+
+**(b)** **No.** `dtime` is known only at the end: a woman followed for a short time is often a woman who died early, so the column carries the answer. On paper the forest improves; at surgery the column does not exist. This is **leakage**: use only what is known when the decision is taken.
+
+[Marking: (b) "no" without saying when dtime is known: 1.]{.muted}
+
+## [Q20]{.drill-kicker} A lottery in the forest
+
+The `gbsg` women of Q17, plus a column of **random numbers** from 0 to 1 000.
+
+```{.r}
+library(survival); library(ranger)
+g <- gbsg[, c("age", "meno", "size", "grade", "nodes", "pgr", "er", "hormon")]
+g$recur <- factor(gbsg$status, levels = 0:1, labels = c("no", "yes"))
+set.seed(1); g$lottery <- round(runif(nrow(g)) * 1000)
+rf <- ranger(recur ~ ., data = g, num.trees = 500, importance = "impurity", seed = 1)
+round(sort(rf$variable.importance, decreasing = TRUE))
+```
+
+**(a)** Where does `lottery` rank? Where does `grade` rank?
+
+**(b)** Random numbers cannot predict a recurrence. Why does `lottery` rank so high?
+
+## [Q20 · answer]{.drill-kicker} A lottery in the forest
+
+**(a)** `lottery` is **second** (55), just behind `pgr` (57) and ahead of `age` and `nodes`. `grade` is seventh (13).
+
+**(b)** Impurity importance adds up how much each column's splits clean the nodes. A column with hundreds of different values offers many places to split, and some of them fit noise by chance; `grade`, with 3 values, offers two. Importance says **what the forest used**, not what causes a recurrence. A random column is a good yardstick: trust only what beats it.
+
+[Marking: another seed can put `lottery` first: mark the reading, not the rank.]{.muted}
