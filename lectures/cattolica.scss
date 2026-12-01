@@ -132,6 +132,12 @@ $presentation-block-margin: 14px;
   border-radius: 2px;
 }
 
+// a bonus slide: the drill tag in green, so it reads as skippable (lecture 19, 30 Nov 2026)
+.reveal h2 .bonus-kicker {
+  @extend .drill-kicker;
+  background: #2a7f62;
+}
+
 // ---- Lists: square navy bullets, en-dash sub-bullets ----
 .reveal ul { list-style: none; margin-left: 0; }
 .reveal ul > li { position: relative; padding-left: 0.9em; margin-bottom: 0.25em; }
