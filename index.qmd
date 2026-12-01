@@ -64,11 +64,12 @@ Nothing is graded.
 | 16 | Fri 13 Nov | 10:00–13:00 · 204 | Decision trees | [slides](lectures/16-trees.html) · [practice](homework/14-trees.html) |
 | 16b | Mon 16 Nov | 17:00–19:00 · 202 | Regression trees · length of stay, birth weight, ozone alerts | [slides](lectures/16b-regression-trees.html) · [practice](homework/14b-regression-trees.html) |
 | 17 | Tue 17 Nov | 16:00–19:00 · 204 | Random forests · lab | [slides](lectures/17-forests-boosting.html) · [data](materials/churn.csv) · [lab solution](materials/lab-17-churn.R) · [practice](homework/15-forests-boosting.html) |
-| — | Mon 23 Nov | 17:00–19:00 · 202 | **No lecture** · made up on Tue 1 Dec; lectures 18–20 move one slot later | — |
+| — | Mon 23 Nov | 17:00–19:00 · 202 | **No lecture** · made up on Tue 1 Dec | — |
 | 18 | Fri 27 Nov | 10:00–13:00 · 204 | Neural networks | [slides](lectures/18-neural-networks.html) · [practice](homework/16-neural-networks.html) |
-| Ex. | Mon 30 Nov | 10:00–13:00 · room to be confirmed | **Extra exercise session** · Prof. Salvini | — |
-| 19 | Mon 30 Nov | 17:00–19:00 · 202 | Lab — neural networks, and when not to reach for them | [slides](lectures/19-lab-neural-networks.html) |
-| 20 | Tue 1 Dec | 10:00–12:00 · 204 | Model interpretability · predictive accuracy vs interpretability in managerial decision-making | [slides](lectures/20-interpretability.html) · [practice](homework/17-interpretability.html) |
+| Ex. | Mon 30 Nov | 10:00–13:00 · room to be confirmed | **Extra exercise session** · Prof. Salvini · twenty open questions, Module 2 | [slides](lectures/ex-module-2-open-questions.html) |
+| Ex. | Mon 30 Nov | 17:00–19:00 · 202 | **Extra exercise session**, continued · the open questions of the morning | [slides](lectures/ex-module-2-open-questions.html) |
+| 19 | Tue 1 Dec | 10:00–12:00 · 204 | Lab — neural networks, and when not to reach for them | [slides](lectures/19-lab-neural-networks.html) |
+| 20 | Fri 4 Dec | 10:00–13:00 · 204 | Model interpretability · predictive accuracy vs interpretability in managerial decision-making | [slides](lectures/20-interpretability.html) · [practice](homework/17-interpretability.html) |
 | 21 | Fri 4 Dec | 10:00–13:00 · 204 | Executive dashboards · communicating uncertainty · storytelling with data · human–AI collaboration | [slides](lectures/21-communication.html) · [practice](homework/18-communication.html) |
 | 22 | Wed 9 Dec | 17:00–19:00 · 202 | Module 2 review · your questions on the practice sets | — |
 | 23 | Fri 11 Dec | 10:00–13:00 · **108** | Mock exam for the second intermediate, and how it is marked | — |

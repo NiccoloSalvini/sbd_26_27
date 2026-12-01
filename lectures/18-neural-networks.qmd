@@ -265,23 +265,23 @@ net.fit(X_train, y_train)       # gradient descent, by backpropagation
 net.predict_proba(X_new)[:, 1]  # a probability for each new patient
 ```
 
-Every argument is an idea from today. On Monday the lab chooses `hidden_layer_sizes` and `alpha` on `churn.csv`. [The exam stays in R.]{.muted}
+Every argument is an idea from today. On Tuesday the lab chooses `hidden_layer_sizes` and `alpha` on `churn.csv`. [The exam stays in R.]{.muted}
 
 ## Before the lab
 
-- **Install Python** with [the setup page](../setup.qmd#python), until `uv run jupyter lab` opens a notebook. Monday's two hours are for the model, not the installer
+- **Install Python** with [the setup page](../setup.qmd#python), until `uv run jupyter lab` opens a notebook. Tuesday's two hours are for the model, not the installer
 - Open this deck again, at *More neurons, or another layer?*: find the smallest network that gets all 200 patients right. How many weights does it need, and why does one layer with as many weights fall short?
 - Set 16, question 1, on paper: two epochs of the AND gate
 
 ## Practice: Set 16
 
 ::: {.subtitle-frame}
-[Neural networks, in Python](../homework/16-neural-networks.html) · about 40 minutes · before Mon 30 Nov
+[Neural networks, in Python](../homework/16-neural-networks.html) · about 40 minutes · before Tue 1 Dec
 :::
 
 1. **Do it** in your own script, with the seed the set gives you.
 2. **Check your numbers on Blackboard**: test *Set 16*. Feedback the moment you submit — as many attempts as you like.
-3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them at the lab on Mon 30 Nov.
+3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them at the lab on Tue 1 Dec.
 
 [Not graded. The test is a mirror, not an exam.]{.muted}
 

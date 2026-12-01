@@ -7,28 +7,16 @@ date: 2026-12-04
 date-format: "dddd D MMMM YYYY"
 ---
 
-## Last time
-
-::: {.subtitle-frame}
-Lecture 20 · Interpretability · Tue 1 Dec
-:::
-
-- More accuracy usually means less explanation — and someone pays for the difference
-- Global tools describe the model; local tools explain one patient. Neither proves cause, and neither shows which group the model shortchanges
-- **A model you cannot explain is a decision you cannot defend**
-
 ## Today
 
 | Time | | Min |
 |---|---|---|
-| 10:00 | Last time · Set 17, the [In class]{.gold} questions | 15' |
-| 10:15 | Dashboards | 25' |
-| 10:40 | Uncertainty · **Drill 1** | 30' |
-| 11:10 | Charts that lie · **Drill 2** | 25' |
-| 11:35 | [**Break**]{.gold} | [15']{.gold} |
-| 11:50 | The story · **Drill 3** | 30' |
-| 12:20 | Human and AI | 15' |
-| 12:35 | Closing · Set 18 · the exam | 25' |
+| 11:35 | Objectives · dashboards: decisions, the panel, model output | 15' |
+| 11:50 | Uncertainty: how much to show · **Drill 1**, together | 15' |
+| 12:05 | Charts that lie: six ways · the honest chart | 10' |
+| 12:15 | The story · **Drill 2** | 20' |
+| 12:35 | Human and AI | 5' |
+| 12:40 | What Module 2 was · the exam · Set 18 | 20' |
 
 : {tbl-colwidths="[14,76,10]"}
 
@@ -40,24 +28,6 @@ Lecture 20 · Interpretability · Tue 1 Dec
 - Structure an analysis as a story with a decision at the end
 - Work with generative AI in the loop without letting it hold the pen
 - Close the course: what to bring to the exam, and what to bring to work
-
-## Why a manager cares
-
-::: {.subtitle-frame}
-The analysis that is not understood was not done
-:::
-
-| | The room where it is decided | What they need from you |
-|---|---|---|
-| **Company** | the CFO, fifteen minutes before the budget | which customers, how many euro, how sure |
-| **Hospital, health authority** | the board monthly, the ward manager every morning | which patients, how many beds, how sure |
-
-: {tbl-colwidths="[24,40,36]"}
-
-- Every model in this course ends in that room, with someone who has no R and a different question from yours
-- The difference between an analysis that changes a decision and one that is filed is almost never the model. It is the last slide.
-
-Twelve lectures of methods. This one is about the last slide.
 
 ## [Section 1]{.section-kicker} Dashboards {.section-slide background-color="#002f57"}
 
@@ -119,7 +89,7 @@ The last row is not style. Natural frequencies are understood correctly by most 
 ## [Drill 1]{.drill-kicker} Will we have enough beds?
 
 ::: {.subtitle-frame}
-In pairs · 10 minutes · an invented hospital: ten winters' peak occupied beds, a linear trend, this winter's forecast
+Together · 5 minutes · an invented hospital: ten winters' peak occupied beds, a linear trend, this winter's forecast
 :::
 
 | This winter's peak, medical beds | |
@@ -168,37 +138,6 @@ Each one is a legitimate technique in some context. The lie is in the mismatch b
 - Label the *n*
 - If a chart needs a paragraph to be read correctly, redraw it
 
-## [Drill 2]{.drill-kicker} The headline a health authority was sent
-
-::: {.subtitle-frame}
-In pairs · 10 minutes · `datasets::Seatbelts`: drivers killed per month, GB · belts compulsory from 31 Jan 1983
-:::
-
-The press release: **"Seat belt law: driver deaths down 61%"**
-
-| Comparison | Before | After | Change |
-|---|---|---|---|
-| Press release: Dec 1982 → Jul 1983 | 152 | 60 | −60.5% |
-| Feb–Dec, 1982 → 1983 | 1 357 | 1 078 | −20.6% |
-| Feb–Dec, 1981 → 1982, no new law | 1 235 | 1 357 | +9.9% |
-| Dec → Jul, average 1969–81, no law | | | −21.2% |
-
-: {tbl-colwidths="[52,14,14,20]"}
-
-1. Which of the six lies is the press release?
-2. Rewrite the headline so the health authority can print it
-3. Is the honest fall all the law's doing? What does row 3 warn you of?
-
-## [Drill 2 · answer]{.drill-kicker} Same months, and a control
-
-- **Cherry-picked window**: the worst month of 1982 against the best of 1983. Deaths fall from December to July every year, by a fifth on average, with no law at all
-- **The honest headline**: *driver deaths fell by a fifth in the eleven months after the law: 1 078, against 1 357 in the same months of 1982*
-- **Not all of it**: 1982 was a bad year, 9.9% above 1981, so part of the fall is a return to normal — against 1981 it is −12.7%. The law's signature is elsewhere: front-seat passengers, covered by the law, −31.3%; rear-seat passengers, not covered, −3.3%; kilometres driven +1.3%
-
-::: {.callout-tip title="A sentence that defends it"}
-"We print a fifth, not 61%: same months on both sides, and the rear seats the law did not cover barely moved."
-:::
-
 ## [Section 4]{.section-kicker} The story {.section-slide background-color="#002f57"}
 
 ## Structure that survives a fifteen-minute meeting
@@ -211,7 +150,7 @@ The press release: **"Seat belt law: driver deaths down 61%"**
 
 Fifteen minutes. Eight slides. If the decision-maker leaves after slide 1 they should still know what you want.
 
-## The four-line summary, from Tuesday
+## The four-line summary
 
 > We should contact the 2 000 highest-risk customers before their renewal date.
 > The model identifies 71% of churners in that group, against 27% by chance.
@@ -220,10 +159,10 @@ Fifteen minutes. Eight slides. If the decision-maker leaves after slide 1 they s
 
 That is the whole of Module 2, in four sentences a CFO can act on. Everything before today was so that the four sentences are *true*.
 
-## [Drill 3]{.drill-kicker} Rewrite the deck for the board
+## [Drill 2]{.drill-kicker} Rewrite the deck for the board
 
 ::: {.subtitle-frame}
-In pairs · 10 minutes · the analyst's slides on Tuesday's Drill 3, in the analyst's order
+In pairs · 10 minutes · the analyst's slides on this morning's Drill 3, *who gets the places*
 :::
 
 | The analyst's title | What the chart shows |
@@ -237,7 +176,7 @@ In pairs · 10 minutes · the analyst's slides on Tuesday's Drill 3, in the anal
 2. Rewrite titles 3 and 4 as findings, numbers included
 3. Write the four-line summary: decision, evidence, uncertainty, ask
 
-## [Drill 3 · answer]{.drill-kicker} The decision first
+## [Drill 2 · answer]{.drill-kicker} The decision first
 
 - **None of the four goes first**: slide 1 is the decision, and the analyst never wrote it. Slide 1 of the analyst's deck goes to the appendix; slide 2 shrinks to one line
 - **3** · *Ranked on cost, inner areas get 107 of 1 000 places for a quarter of the residents* · **4** · *To get a place, an inner-area patient needs one chronic condition more*
@@ -249,18 +188,7 @@ In pairs · 10 minutes · the analyst's slides on Tuesday's Drill 3, in the anal
 
 ## [Section 5]{.section-kicker} Human and AI {.section-slide background-color="#002f57"}
 
-## Generative AI in the analytics workflow
-
-Use it. Then check it. The rule of this course, from the first day.
-
-- **Good at**: writing the `ggplot` you can describe; explaining an error message; drafting the eight slides from your notes; the first version of any code you could write yourself in twenty minutes
-- **Bad at**: knowing your data; the difference between correlation and the thing you need; whether the `glmnet` matrix was standardised; anything you cannot check
-
-::: {.callout-important title="Attention"}
-It will write `glmnet` code that standardises the wrong matrix, confidently. The exam asks you to *read* code and say what it does, precisely because in your career you will be the one who checks.
-:::
-
-## Division of labour that works
+## Use it, then check it
 
 | The model, or the assistant, does | You do |
 |---|---|
@@ -269,7 +197,9 @@ It will write `glmnet` code that standardises the wrong matrix, confidently. The
 | Produce the chart | Decide what the chart is *for* |
 | Generate options | Own the recommendation |
 
-The last row is the whole thing. Nothing in this course transfers responsibility for a decision to a model, and nothing in your career will.
+::: {.callout-important title="Attention"}
+It will run `kmeans()` on unscaled columns, or keep the patient id as a predictor, and explain the result fluently. Check every number before it goes in a report: the exam asks you to read code and say what it does, because at work you are the one who checks.
+:::
 
 ## [Section 6]{.section-kicker} Closing {.section-slide background-color="#002f57"}
 
@@ -301,7 +231,7 @@ Marks are not discussed at office hours. The feedback on Blackboard says why eac
 
 1. **Do it** in your own script, or on paper — this set is mostly words.
 2. **Check your numbers on Blackboard**: test *Set 18*. Feedback the moment you submit — as many attempts as you like.
-3. **The sentences** have no number to check, and no lecture left to discuss them in: bring them to office hours — they are the closest thing to the exam's written part.
+3. **The sentences** have no number to check, and bring them to the review on Wed 9 Dec, or to office hours — they are the closest thing to the exam's written part.
 
 [Not graded. The test is a mirror, not an exam.]{.muted}
 

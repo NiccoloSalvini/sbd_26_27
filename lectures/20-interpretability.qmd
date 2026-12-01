@@ -3,14 +3,14 @@ title: "Interpretability"
 subtitle: "Lecture 20 · room 204"
 author: "Prof. Niccolò Salvini"
 institute: "HEMA · Università Cattolica del Sacro Cuore, Rome"
-date: 2026-12-01
+date: 2026-12-04
 date-format: "dddd D MMMM YYYY"
 ---
 
 ## Last time
 
 ::: {.subtitle-frame}
-Lecture 19 · Lab: neural networks · Mon 30 Nov
+Lecture 19 · Networks that see and read · Tue 1 Dec
 :::
 
 - Three sets, not two: tune on validation, report on test, touched once
@@ -21,13 +21,14 @@ Lecture 19 · Lab: neural networks · Mon 30 Nov
 
 | Time | | Min |
 |---|---|---|
-| 10:00 | Last time · questions | 10' |
-| 10:10 | The trade-off: accuracy against interpretability | 15' |
-| 10:25 | Global tools: importance, partial dependence · **Drill 1** | 35' |
-| 11:00 | [**Break**]{.gold} | [10']{.gold} |
-| 11:10 | Local tools: Shapley values, LIME · **Drill 2** | 25' |
-| 11:35 | Deciding: where to stand, who pays · **Drill 3** | 20' |
-| 11:55 | Set 17 | 5' |
+| 10:00 | Last time · objectives | 5' |
+| 10:05 | The trade-off: the line · two kinds of question | 10' |
+| 10:15 | Global tools: importance · partial dependence · in R | 15' |
+| 10:30 | **Drill 1** · what the diabetes score relies on | 10' |
+| 10:40 | Local tools: one patient · what none of this gives you · **Drill 2** | 15' |
+| 10:55 | Deciding: where to stand · who pays · **Drill 3** | 20' |
+| 11:15 | Set 17 | 5' |
+| 11:20 | [**Break** · then lecture 21, *Dashboards, uncertainty, and the story*]{.gold} | [15']{.gold} |
 
 : {tbl-colwidths="[14,76,10]"}
 
@@ -36,26 +37,6 @@ Lecture 19 · Lab: neural networks · Mon 30 Nov
 - Name the trade-off precisely: what you give up when accuracy goes up, and who pays
 - Open a black box with three tools — importance, partial dependence, local explanations — and know what each one *cannot* tell you
 - Decide, for a business or a clinical case, where on the accuracy–interpretability line to stand — and check which patients the model shortchanges
-- Say it to a non-technical decision-maker without either lying or losing them
-
-## Why a manager cares
-
-::: {.subtitle-frame}
-"The model said no. Why?" — and you must answer.
-:::
-
-| | The model decides | Who asks why |
-|---|---|---|
-| **Bank, retailer** | a declined loan · the 2 000 customers to call | the customer, the regulator, the sales director |
-| **Health authority** | a readmission flag · who gets a case manager | the clinician who must act on it, the patient, the auditor |
-
-: {tbl-colwidths="[20,42,38]"}
-
-- **Regulation**: in the EU you owe an explanation for an automated decision that affects a person
-- **Trust**: nobody acts on a score they cannot interrogate — a clinician least of all
-- **Debugging**: the model that wins by 3 AUC points may have learned that `id > 5000` churns
-
-Accuracy without interpretability is a liability you have not priced yet.
 
 ## [Section 1]{.section-kicker} The trade-off {.section-slide background-color="#002f57"}
 
@@ -103,25 +84,28 @@ $$
 $$
 
 - The *average* effect of variable $j$, with everything else as it is in the data
-- Read it like a coefficient that is allowed to curve: churn rises steeply until 12 months of tenure, then flattens
+- Read it like a coefficient that is allowed to curve: on last week's churn data, risk falls from 36% for a one-month customer to 29% at two years and 22% at six
 - Its blind spot: **interactions**. If the effect of `monthly_charge` reverses between contract types, the average shows nothing. ICE plots — one curve per row, not averaged — reveal that.
 
 ## In R — global
 
-```{.r code-line-numbers="1-2|4-5|7-8|10"}
-library(iml); library(ranger)
-rf <- ranger(churn ~ ., data = churn[tr, ], num.trees = 300, probability = TRUE)
+```{.r code-line-numbers="1-3|5-6|8-13"}
+library(ranger)
+rf <- ranger(churn ~ ., data = train, num.trees = 500, probability = TRUE,
+             importance = "permutation", seed = 17)
 
-pred <- Predictor$new(rf, data = churn[-tr, ], y = "churn", class = "yes")
-imp  <- FeatureImp$new(pred, loss = "logLoss"); plot(imp)        # permutation importance
+sort(rf$variable.importance, decreasing = TRUE)
+# contract 0.038 · support_calls 0.006 · tenure_months 0.005 · …
 
-pdp  <- FeatureEffect$new(pred, feature = "tenure_months", method = "pdp+ice")
-plot(pdp)                                                        # average curve + one per customer
-
-FeatureEffect$new(pred, feature = c("monthly_charge", "contract"), method = "pdp") |> plot()
+# partial dependence: every customer set to v months, predict, average
+pd <- sapply(c(1, 12, 24, 48, 72), function(v) {
+  s <- train; s$tenure_months <- v
+  mean(predict(rf, s)$predictions[, "yes"])
+})
+round(pd, 2)                     # 0.36 0.32 0.29 0.24 0.22
 ```
 
-The last line: a two-way partial dependence. If the surface is not additive, the one-way plot was hiding something.
+The code the exam gives you: `importance = "permutation"` in `ranger`, and partial dependence built by hand: set, predict, average. Last week's churn data, the lab's 70% split.
 
 ## [Drill 1]{.drill-kicker} What the diabetes score relies on
 
@@ -168,20 +152,6 @@ In pairs · 10 minutes · 500 bagged trees on `MASS::Pima.tr`, scored on 332 tes
 | Cost | cheap | expensive; `TreeSHAP` fixes that for trees |
 | Use it for | a quick "what drove this" | the answer you put in the letter |
 
-## In R — local
-
-```{.r code-line-numbers="1|3-4|6-7"}
-one <- churn[-tr, ][17, ]                              # a customer the model flagged
-
-sh <- Shapley$new(pred, x.interest = one)
-plot(sh)                                               # contribution of each variable, this row
-
-lime <- LocalModel$new(pred, x.interest = one, k = 5)  # 5-variable local linear model
-plot(lime)
-```
-
-The Shapley plot reads: *average churn probability 27%; this customer 71%; month-to-month contract +18 points, three support calls +12, fibre +9, tenure of 40 months −6…* That is a sentence you can send.
-
 ## What none of this gives you
 
 - **Causality.** *Tenure lowers churn* in the model does not mean *lengthening tenure would lower churn*. The model learned an association from customers who chose to stay.
@@ -195,7 +165,7 @@ The failure mode is *explanation theatre*: a SHAP plot next to a model nobody va
 ## [Drill 2]{.drill-kicker} One patient, one explanation
 
 ::: {.subtitle-frame}
-In pairs · 10 minutes · exact Shapley values, Drill 1's forest, test woman no. 101, aged 23
+Together · 5 minutes · exact Shapley values, Drill 1's forest, test woman no. 101, aged 23
 :::
 
 Average risk in the training data **34.0%** · her risk **82.2%**
@@ -246,15 +216,6 @@ A model can be well calibrated overall and still fail one group of patients. Bef
 Not hypothetical: Obermeyer and colleagues (*Science*, 2019) found exactly this in a cost-based algorithm used by US health systems to pick patients for extra care.
 :::
 
-## Saying it to the board
-
-- Lead with the **decision**, not the model: *we will contact these 2 000 customers first*
-- One number for accuracy, with its baseline: *71% of churners caught, versus 27% by contacting at random*
-- One picture: importance, or a partial dependence with a story — *risk is highest in the first year and after a support call*
-- One sentence on the limit: *the model finds patterns, it does not know causes; the retention offer's effect we will measure with a test*
-
-Everything else is for the appendix, and for you.
-
 ## [Drill 3]{.drill-kicker} Who gets the places
 
 ::: {.subtitle-frame}
@@ -282,21 +243,15 @@ In pairs · 10 minutes · a simulated district of 20 000 adults · 1 000 care-ma
 "We will rank patients on predicted illness, not predicted cost: on cost, inner-area patients needed one more chronic condition to get a place, because distance, not health, kept their bills low."
 :::
 
-## Before Friday
-
-- Run importance and PDP on last week's forest. Which top-3 variable has a *non-monotone* PDP? What does that mean for the offer?
-- Shapley for three customers: one high-risk, one low, one at the threshold. Write each a two-line explanation.
-- Read the last slide again, then draft the four-line board summary for the churn model. Friday is about delivering it.
-
 ## Practice: Set 17
 
 ::: {.subtitle-frame}
-[Interpretability](../homework/17-interpretability.html) · about 40 minutes · before Fri 4 Dec
+[Interpretability](../homework/17-interpretability.html) · about 40 minutes · before Wed 9 Dec
 :::
 
 1. **Do it** in your own script, with the seed the set gives you.
 2. **Check your numbers on Blackboard**: test *Set 17*. Feedback the moment you submit — as many attempts as you like.
-3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them on Fri 4 Dec, at the start of lecture 21.
+3. **Bring the sentences.** Questions marked [In class]{.gold} have no number to check: we discuss them at the review on Wed 9 Dec.
 
 [Not graded. The test is a mirror, not an exam.]{.muted}
 
@@ -305,4 +260,4 @@ In pairs · 10 minutes · a simulated district of 20 000 adults · 1 000 care-ma
 - **Molnar**, *Interpretable Machine Learning* — chapters 8 (PDP, ICE, permutation importance) and 9 (LIME, Shapley). Free online, and the reference for everything today
 - **Provost & Fawcett** chapter 12, *Analytical thinking* — the section on model comprehensibility
 - **Obermeyer et al.**, *Dissecting racial bias in an algorithm used to manage the health of populations*, Science 366 (2019) — Drill 3, in real life
-- Reference: the `iml` package vignette
+- Reference: `?ranger`, argument `importance`; the `iml` vignette, for Shapley values and LIME
